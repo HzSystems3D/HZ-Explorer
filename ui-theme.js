@@ -1,20 +1,6 @@
-// จัดกลุ่มปุ่มและกันแผงซ้อนกัน (ย้ายตำแหน่งปุ่มเท่านั้น id และ event เดิมอยู่ครบ)
+// กันแผงซ้อนกัน
 window.addEventListener("load", () => setTimeout(() => {
   const $ = id => document.getElementById(id);
-  const mode = $("btn-mode-2d")?.parentElement, row = mode?.parentElement;
-  if (row) {
-    const groups = [
-      [mode, "btn-scale-toggle", "btn-orbit-toggle", "btn-label-toggle", "btn-reset-camera"],
-      ["btn-hz-toggle", "btn-hz-theory", "btn-hz-analysis"],
-      ["btn-gravity-grid-toggle", "btn-hr-diagram-toggle", "btn-ruler-toggle"],
-      ["btn-settings-toggle"]
-    ].map(items => {
-      const g = document.createElement("div"); g.className = "tb-group";
-      items.forEach(x => { const el = typeof x === "string" ? $(x) : x; if (el) g.appendChild(el); });
-      return g;
-    });
-    row.classList.add("tb-row"); row.prepend(...groups);
-  }
   const top = $("ui-top-wrapper");
   const fit = () => document.documentElement.style.setProperty("--tb", top.getBoundingClientRect().bottom + 8 + "px");
   if (top) { new ResizeObserver(fit).observe(top); addEventListener("resize", fit); fit(); }
