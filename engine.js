@@ -3590,7 +3590,7 @@ function addPlanetRowToModal() {
   if (!container) return;
   const idx = container.children.length + 1, row = document.createElement("div");
   row.className = "grid grid-cols-12 gap-2 items-center bg-slate-900/90 p-2.5 rounded-lg border border-slate-800";
-  row.innerHTML = `<div class="col-span-4 sm:col-span-3"><input type="text" placeholder="${t("planetNamePlaceholder")} ${idx}" class="p-name w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white" required></div><div class="col-span-3 sm:col-span-2"><input type="number" step="0.01" min="0.01" placeholder="AU" value="${(idx * 0.45).toFixed(2)}" class="p-dist w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white" required></div><div class="col-span-3 sm:col-span-2"><input type="number" step="0.1" min="0.2" placeholder="R⊕" value="${idx === 2 ? 1.0 : 1.4}" class="p-size w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white" required></div><div class="col-span-2 sm:col-span-2 flex justify-center"><input type="color" value="${idx === 2 ? "#3b82f6" : "#38bdf8"}" class="p-color w-8 h-8 rounded cursor-pointer bg-transparent border-0"></div><div class="col-span-12 sm:col-span-2 flex items-center justify-end sm:justify-center gap-2"><label class="flex items-center gap-1 text-[11px] text-emerald-400 cursor-pointer"><input type="checkbox" class="p-hab rounded accent-emerald-500" ${idx === 2 ? "checked" : ""}> HZ</label><button type="button" onclick="this.parentElement.parentElement.remove()" class="text-slate-500 hover:text-rose-400 text-xs px-1"><i class="fa-solid fa-trash"></i></button></div>`;
+  row.innerHTML = `<div class="col-span-4 sm:col-span-3"><input type="text" placeholder="${t("planetNamePlaceholder")} ${idx}" class="p-name w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white" required></div><div class="col-span-3 sm:col-span-2"><input type="number" step="0.01" min="0.01" placeholder="AU" value="${(idx * 0.45).toFixed(2)}" class="p-dist w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white" required></div><div class="col-span-3 sm:col-span-2"><input type="number" step="0.1" min="0.2" placeholder="R⊕" value="${idx === 2 ? 1.0 : 1.4}" class="p-size w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white" required></div><div class="col-span-2 sm:col-span-2 flex justify-center"><input type="color" value="${idx === 2 ? "#3b82f6" : "#38bdf8"}" class="p-color w-8 h-8 rounded cursor-pointer bg-transparent border-0"></div><div class="col-span-12 sm:col-span-2 flex items-center justify-end sm:justify-center gap-2"><button type="button" onclick="this.parentElement.parentElement.remove()" class="text-slate-500 hover:text-rose-400 text-xs px-1"><i class="fa-solid fa-trash"></i></button></div>`;
   container.appendChild(row);
 }
 
@@ -3598,18 +3598,23 @@ function handleAddSystemSubmit(e) {
   e.preventDefault();
   const sysName = document.getElementById("inp-sys-name").value.trim(), sysYear = document.getElementById("inp-sys-year").value.trim() || "2026";
   const starName = document.getElementById("inp-star-name").value.trim(), starColor = document.getElementById("inp-star-color").value;
-  const starRadius = 1.0, starTemp = "5,200 K";
+  const starRadius = parseFloat(document.getElementById("inp-star-radius").value) || 1.0;
+  const tempK = parseFloat(document.getElementById("inp-star-teff").value) || 5772;
+  const starTemp = `${tempK.toLocaleString("en-US")} K`;
+  // L/L☉ = (R/R☉)² (T/5772)⁴ ; HZ = 0.752√L – 1.768√L AU (ค่าเดียวกับชุดข้อมูล NASA)
+  const lum = starRadius ** 2 * (tempK / 5772) ** 4;
+  const hzMinAU = Number((0.752 * Math.sqrt(lum)).toFixed(4)), hzMaxAU = Number((1.768 * Math.sqrt(lum)).toFixed(4));
   const rows = document.querySelectorAll("#planet-rows-container > div"), planets = [];
   rows.forEach((row, i) => {
     const pName = row.querySelector(".p-name").value.trim() || `Planet ${String.fromCharCode(98 + i)}`;
     const auDist = Math.max(0.01, parseFloat(row.querySelector(".p-dist").value) || (i + 1) * 0.5);
     const earthR = Math.max(0.2, parseFloat(row.querySelector(".p-size").value) || 1.0);
-    const pColor = row.querySelector(".p-color").value, pHab = row.querySelector(".p-hab").checked;
-    planets.push({ id: `custom_p_${Date.now()}_${i}`, name: pName, realDistAU: auDist, realRadiusEarth: earthR, dist: 55 + i * 42, size: Math.min(14, Math.max(4, earthR * 3.5)), periodDays: Math.round(Math.pow(auDist, 1.5) * 365.25), color: pColor, habitable: pHab, angle: Math.random() * Math.PI * 2, mass: `${earthR.toFixed(1)} M⊕`, radius: `${earthR.toFixed(1)} R⊕`, temp: pHab ? "285 K" : "420 K", desc: `Custom exoplanet in ${sysName}.`, funFact: "Added by user." });
+    const pColor = row.querySelector(".p-color").value, pHab = auDist >= hzMinAU && auDist <= hzMaxAU;
+    planets.push({ id: `custom_p_${Date.now()}_${i}`, name: pName, realDistAU: auDist, realRadiusEarth: earthR, dist: 55 + i * 42, size: Math.min(14, Math.max(4, earthR * 3.5)), periodDays: Math.round(Math.pow(auDist, 1.5) * 365.25), color: pColor, habitable: pHab, angle: Math.random() * Math.PI * 2, mass: `${earthR.toFixed(1)} M⊕`, radius: `${earthR.toFixed(1)} R⊕`, temp: `${Math.round(255 * Math.pow(lum, 0.25) / Math.sqrt(auDist))} K`, desc: `Custom exoplanet in ${sysName}.`, funFact: "Added by user." });
   });
   if (!planets.length) return;
-  const maxAU = Math.max(...planets.map(p => p.realDistAU)), newId = `custom_${Date.now()}`;
-  const newSys = { id: newId, name: sysName, discoveryYear: sysYear, type: "Custom System", hzMin: 80, hzMax: 150, hzMinAU: Number((maxAU * 0.35).toFixed(2)), hzMaxAU: Number((maxAU * 0.75).toFixed(2)), isCustom: true, star: { name: starName, radius: Math.min(34, Math.max(12, starRadius * 18)), realRadiusSolar: starRadius, color: starColor, mass: `${starRadius.toFixed(2)} M☉`, displayRadius: `${starRadius.toFixed(2)} R☉`, temp: starTemp, desc: `Host star of ${sysName}.`, funFact: "Custom star." }, planets };
+  const newId = `custom_${Date.now()}`;
+  const newSys = { id: newId, name: sysName, discoveryYear: sysYear, type: "Custom System", hzMin: 80, hzMax: 150, hzMinAU, hzMaxAU, isCustom: true, star: { name: starName, radius: Math.min(34, Math.max(12, starRadius * 18)), realRadiusSolar: starRadius, color: starColor, mass: `${starRadius.toFixed(2)} M☉`, displayRadius: `${starRadius.toFixed(2)} R☉`, temp: starTemp, desc: `Host star of ${sysName}.`, funFact: "Custom star." }, planets };
   calibrateSystemOrbits(newSys); newSys._featured = getFeaturedMeta(newSys); systemsData[newId] = newSys;
   const customOnly = {}; Object.keys(systemsData).forEach(k => { if (systemsData[k].isCustom) customOnly[k] = systemsData[k]; });
   localStorage.setItem("custom_stellar_systems", JSON.stringify(customOnly));
