@@ -15,6 +15,7 @@ window.addEventListener("load", () => setTimeout(() => {
   let was = panels.map(p => !!p.open()), busy = false;
   document.addEventListener("click", () => {
     if (busy) return;
+    was = panels.map(p => !!p.open()); // สถานะจริงก่อนกด
     setTimeout(() => {
       const now = panels.map(p => !!p.open());
       const fresh = now.findIndex((o, i) => o && !was[i]);
