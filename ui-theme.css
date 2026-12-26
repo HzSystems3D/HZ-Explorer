@@ -109,3 +109,27 @@ html.intro-on #labels-container-3d *,html.intro-on .relative.z-30 *{visibility:h
 #btn-open-planet-strip{border-radius:6px!important}
 #speed-controls-bar .fa-gauge-high{font-size:22px!important;color:#fff!important}
 #speed-label{border:1px solid #444c56;border-radius:6px;padding:3px 4px;background:#0d1117}
+
+/* HR Diagram: สีแผงให้ตรงกับธีมหลัก (ไม่แตะภาพกราฟ) */
+#hr-diagram-sidepanel>div:first-child{background:var(--pn)!important;border-color:var(--ln)!important}
+#hr-diagram-sidepanel #hr-canvas-wrapper,#hr-diagram-sidepanel #hr-panel-body{background:var(--bg)!important}
+#hr-diagram-sidepanel #hr-canvas-frame{border-color:var(--ln)!important}
+#hr-diagram-sidepanel #hr-details-wrapper div[class*="bg-"]{background:var(--pn)!important;border-color:var(--ln)!important}
+#hr-diagram-sidepanel #hr-details-wrapper div[class*="bg-"] div[class*="bg-"]{background:var(--bg)!important}
+#hr-diagram-sidepanel #hr-details-wrapper div[class*="border"]{border-color:var(--ln)!important}
+#hr-diagram-sidepanel button{background:var(--btn)!important;border:1px solid var(--ln)!important;color:var(--fg)!important;border-radius:8px!important}
+/* แผงวิเคราะห์ HZ ไม่บังแถบเครื่องมือ */
+#hza-panel{top:var(--tb)!important}
+/* iPad: เครื่องมือทั้งหมดอยู่แถวบนแถวเดียว */
+@media (min-width:900px) and (max-width:1400px) and (pointer:coarse){
+ #ui-top-wrapper{width:100%!important}
+ #top-toolbar-panel{gap:5px!important}
+ #top-toolbar-panel>div:nth-child(1){max-width:190px}
+ #top-toolbar-panel>div:nth-child(1) *{font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #top-toolbar-panel>div:nth-child(2){flex-wrap:nowrap!important;gap:3px!important}
+ #top-toolbar-panel>div:nth-child(2) div{gap:2px!important;flex-wrap:nowrap!important}
+ #top-toolbar-panel>div:nth-child(2) button{padding:7px 6px!important;font-size:11px!important;white-space:nowrap;min-width:0}
+ #top-toolbar-panel>div:nth-child(2) button span{font-size:11px!important}
+ #btn-gravity-grid-toggle span,#btn-ruler-toggle span,#btn-settings-toggle span{display:none!important}
+ #btn-hz-analysis{min-width:0!important;min-height:40px!important;padding:6px 9px!important;font-size:12px!important;white-space:nowrap;align-self:center}
+}
