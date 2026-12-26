@@ -461,6 +461,14 @@
               <input type="text" id="inp-star-name" required placeholder="e.g. Kepler-186 Star" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white">
             </div>
             <div>
+              <label class="block text-slate-400 mb-1">รัศมีดาว / Radius (R☉)</label>
+              <input type="number" id="inp-star-radius" value="1" min="0.08" max="100" step="0.01" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">อุณหภูมิผิว / Teff (K)</label>
+              <input type="number" id="inp-star-teff" value="5772" min="2300" max="50000" step="1" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+            </div>
+            <div>
               <label id="modal-star-color-label" class="block text-slate-400 mb-1">สีของดาวแม่</label>
               <div class="flex items-center gap-2.5 h-8">
                 <input type="color" id="inp-star-color" value="#ffaa00">
@@ -497,7 +505,7 @@
   <script src="filter_system.js?v=2026_105"></script>
   <script src="ruler_system.js?v=2026_105"></script>
   <script src="axial_tilt.js?v=2026_109"></script>
-  <script src="engine.js?v=2026_114"></script>
+  <script src="engine.js?v=2026_115"></script>
   <script src="planet_textures.js?v=2026_114"></script>
   <script src="surface_view.js?v=2026_110"></script>
   <script src="hr_diagram.js?v=2026_105"></script>
