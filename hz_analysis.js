@@ -6,7 +6,12 @@ const C = {
   mg: [0.356, 6.171e-5, 1.698e-9, -3.198e-12, -5.575e-16],  // Maximum Greenhouse
   em: [0.32, 5.547e-5, 1.526e-9, -2.874e-12, -5.011e-16]    // Early Mars
 };
-let mode = "opt", rockyOnly = false;
+let mode = "opt", view = "sys", habOnly = false, menu = false;
+const THEORY = {
+  cons: "Conservative HZ (Kopparapu 2014)",
+  opt: "Optimistic HZ (Kopparapu 2014)",
+  kas: "Kasting et al. 1993 (0.95–1.37 AU × √L)"
+};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -22,6 +27,7 @@ function star(sys) {
 function bounds(sys) {
   const { teff, L } = star(sys), T = Math.min(7200, Math.max(2600, teff)) - 5780;
   const d = c => Math.sqrt(L / c.reduce((s, k, i) => s + k * T ** i, 0));
+  if (mode === "kas") return { L, teff, outRange: false, min: 0.95 * Math.sqrt(L), max: 1.37 * Math.sqrt(L) };
   return { L, teff, outRange: teff < 2600 || teff > 7200, min: d(mode === "opt" ? C.rv : C.rg), max: d(mode === "opt" ? C.em : C.mg) };
 }
 function analyze(sys, p, b) {
@@ -52,45 +58,45 @@ function applyMode() {
   selectSystem(currentSystemId);
   if (typeof renderSystemList === "function") renderSystemList();
 }
-function ranking() {
-  const rows = [];
-  Object.entries(systemsData).forEach(([id, sys]) => {
-    if (!sys.star || !sys.planets) return;
+// แถวข้อมูลตามมุมมอง: ระบบที่เลือก หรือ ทุกระบบ (สุริยะก่อน ตามด้วยระบบเด่น)
+function tableRows() {
+  const rank = id => /^(sol|solar)/i.test(id) ? 0 : getFeaturedMeta(systemsData[id]) ? 1 : 2;
+  const ids = view === "sys" ? [currentSystemId] : Object.keys(systemsData).sort((x, y) => rank(x) - rank(y));
+  return ids.flatMap(id => {
+    const sys = systemsData[id]; if (!sys.star || !sys.planets) return [];
     const b = bounds(sys);
-    sys.planets.forEach(p => rows.push({ id, sys, p, b, ...analyze(sys, p, b) }));
+    let list = sys.planets.map(p => ({ id, sys, p, b, ...analyze(sys, p, b) }));
+    // อาจอาศัยได้ = เข้า HZ อย่างน้อยบางช่วง และรัศมี ≤1.6 R⊕
+    if (view === "all" && habOnly) list = list.filter(r => r.pct > 0 && r.rocky);
+    return list.sort((x, y) => x.a - y.a);
   });
-  // เรียงตาม % เวลาใน HZ แล้วตามขนาดที่ใกล้โลก
-  return rows.filter(r => r.pct > 0 && (!rockyOnly || r.rocky)).sort((x, y) => y.pct - x.pct || Math.abs(Math.log(x.R)) - Math.abs(Math.log(y.R)));
 }
+const sysName = (id, sys) => /^(sol|solar)/i.test(id) ? "สุริยะ" : sys.name;
 function exportCSV() {
-  const head = "system,planet,mode,L_Lsun,Teff_K,HZ_in_AU,HZ_out_AU,a_AU,e,periastron_AU,apastron_AU,time_in_HZ_pct,radius_Rearth,rocky,teff_out_of_range";
+  const head = "system,planet,hz_theory,L_Lsun,Teff_K,HZ_in_AU,HZ_out_AU,a_AU,e,periastron_AU,apastron_AU,time_in_HZ_pct,radius_Rearth,radius_le_1.6,teff_out_of_range";
   const cell = v => `"${String(v).replace(/"/g, '""')}"`;
-  const lines = ranking().map(r => [r.sys.name, r.p.name, mode === "opt" ? "Optimistic HZ" : "Conservative HZ", r.b.L.toPrecision(4), r.b.teff, r.b.min.toFixed(4), r.b.max.toFixed(4), r.a.toFixed(4), r.e.toFixed(3), r.q.toFixed(4), r.Q.toFixed(4), r.pct.toFixed(1), r.R.toFixed(2), r.rocky, r.b.outRange].map(cell).join(","));
+  const lines = tableRows().map(r => [r.sys.name, r.p.name, THEORY[mode], r.b.L.toPrecision(4), r.b.teff, r.b.min.toFixed(4), r.b.max.toFixed(4), r.a.toFixed(4), r.e.toFixed(3), r.q.toFixed(4), r.Q.toFixed(4), r.pct.toFixed(1), r.R.toFixed(2), r.rocky, r.b.outRange].map(cell).join(","));
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob(["\ufeff" + [head, ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" }));
-  link.download = `hz_ranking_${mode}.csv`; link.click();
+  link.download = `hz_${view}_${mode}.csv`; link.click();
 }
 function render() {
   const panel = $("hza-panel"); if (!panel || panel.hidden) return;
-  const btn = (act, label, on) => `<button data-act="${act}" style="padding:6px 10px;border-radius:8px;border:1px solid #334155;background:${on ? "#047857" : "#0f172a"};color:#fff">${label}</button>`;
+  const btn = (act, label, on) => `<button data-act="${act}" style="padding:6px 10px;margin:0 4px 6px 0;border-radius:8px;border:1px solid #334155;background:${on ? "#047857" : "#0f172a"};color:#fff">${label}</button>`;
   const td = "border:1px solid #334155;padding:5px 6px;";
-  // จัดกลุ่มตามระบบ เรียงลำดับเดียวกับรายชื่อระบบดาว
-  const groups = new Map();
-  ranking().forEach(r => { if (!groups.has(r.id)) groups.set(r.id, []); groups.get(r.id).push(r); });
-  let rows = "";
-  // สุริยะก่อน ตามด้วยระบบเด่น (เช่น TRAPPIST-1) แล้วจึงระบบอื่น
-  const rank = id => /^(sol|solar)/i.test(id) ? 0 : getFeaturedMeta(systemsData[id]) ? 1 : 2;
-  Object.keys(systemsData).sort((x, y) => rank(x) - rank(y)).forEach(id => {
-    const list = groups.get(id); if (!list) return;
-    list.sort((a, b) => a.a - b.a);
-    list.forEach((r, n) => {
-      const name = /^(sol|solar)/i.test(id) ? "สุริยะ" : esc(r.sys.name);
-      rows += `<tr data-sys="${esc(id)}" style="cursor:pointer">${n ? "" : `<td rowspan="${list.length}" style="${td}font-weight:700;vertical-align:top">${name}</td>`}<td style="${td}">${esc(r.p.name)}</td><td style="${td}text-align:center">${r.a.toFixed(3)}</td><td style="${td}text-align:center">${r.pct.toFixed(0)}</td><td style="${td}text-align:center">${r.R.toFixed(1)}</td></tr>`;
-    });
-  });
+  const cur = systemsData[currentSystemId], list = tableRows();
+  const count = new Map(); list.forEach(r => count.set(r.id, (count.get(r.id) || 0) + 1));
+  let last = null;
+  const rows = list.map(r => {
+    const first = r.id !== last; last = r.id;
+    return `<tr data-sys="${esc(r.id)}" style="cursor:pointer">${first ? `<td rowspan="${count.get(r.id)}" style="${td}font-weight:700;vertical-align:top">${esc(sysName(r.id, r.sys))}</td>` : ""}<td style="${td}${r.pct > 0 ? "color:#6ee7b7" : ""}">${esc(r.p.name)}</td><td style="${td}text-align:center">${r.a.toFixed(3)}</td><td style="${td}text-align:center">${r.pct.toFixed(0)}</td><td style="${td}text-align:center">${r.R.toFixed(1)}</td></tr>`;
+  }).join("");
   const head = ["ระบบ", "ดาวเคราะห์", "ระยะ (AU)", "เวลาใน HZ (%)", "รัศมี (R⊕)"].map(h => `<th style="${td}background:#064e3b">${h}</th>`).join("");
+  const b = bounds(cur);
+  const items = menu ? `<div style="border:1px solid #10b981;border-radius:10px;padding:6px;margin-bottom:6px">${Object.entries(THEORY).map(([k, v]) => `<div>${btn("th-" + k, v, mode === k)}</div>`).join("")}</div>` : "";
+  const info = view === "sys" ? `<p>ขอบ HZ ${b.min.toFixed(3)} – ${b.max.toFixed(3)} AU • L ${b.L.toPrecision(3)} L☉ • Teff ${b.teff} K${b.outRange ? " (นอกช่วงสูตร)" : ""}</p>` : `<p>${btn("hab", "ดาวเคราะห์ที่อาจอาศัยได้", habOnly)} พบ ${list.length} ดวง</p>`;
   const top = panel.scrollTop;
-  panel.innerHTML = `<p>${btn("cons", "Conservative Habitable Zone", mode === "cons")} ${btn("opt", "Optimistic Habitable Zone", mode === "opt")} ${btn("close", "✕", false)}</p><p>${btn("rocky", "เฉพาะดาวหิน ≤1.6 R⊕", rockyOnly)} ${btn("csv", "ส่งออก CSV", false)}</p><table style="width:100%;border-collapse:collapse"><tr>${head}</tr>${rows}</table>`;
+  panel.innerHTML = `<div>${btn("menu", `HZ: ${THEORY[mode]} ▼`, menu)}${btn("close", "✕", false)}</div>${items}<div>${btn("sys", `ระบบ | ${esc(sysName(currentSystemId, cur))}`, view === "sys")}${btn("all", `ทุกระบบ (${Object.keys(systemsData).length})`, view === "all")}${btn("csv", "ส่งออก CSV", false)}</div>${info}<table style="width:100%;border-collapse:collapse"><tr>${head}</tr>${rows}</table>`;
   panel.scrollTop = top;
 }
 window.addEventListener("load", () => setTimeout(() => {
@@ -107,8 +113,10 @@ window.addEventListener("load", () => setTimeout(() => {
     const act = ev.target.closest("[data-act]")?.dataset.act, row = ev.target.closest("[data-sys]");
     if (row) { selectSystem(row.dataset.sys); }
     else if (act === "close") panel.hidden = true;
-    else if (act === "cons" || act === "opt") { mode = act; applyMode(); }
-    else if (act === "rocky") rockyOnly = !rockyOnly;
+    else if (act === "menu") menu = !menu;
+    else if (act?.startsWith("th-")) { mode = act.slice(3); menu = false; applyMode(); }
+    else if (act === "sys" || act === "all") { view = act; panel.scrollTop = 0; }
+    else if (act === "hab") habOnly = !habOnly;
     else if (act === "csv") return exportCSV();
     else return;
     render();
