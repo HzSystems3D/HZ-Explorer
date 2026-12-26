@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:wght@600;700&family=Sarabun:wght@400;500;600;700&display=swap');
+:root{--bg:#0d1117;--pn:#161b22;--ln:#30363d;--fg:#e6edf3;--mu:#8b949e;--btn:#21262d;--tb:150px}
+html,body{background:var(--bg)!important;color:var(--fg)!important}
+*:not(i){font-family:'Sarabun',sans-serif!important}
+h1,h2,h3,#info-name{font-family:'STIX Two Text','Sarabun',serif!important;font-size:18px!important;background:none!important;-webkit-text-fill-color:var(--fg)!important;text-transform:none!important}
+button:not(i),button span,button strong,table,table *,input,select{font-family:'IBM Plex Sans','Sarabun',sans-serif!important;font-variant-numeric:tabular-nums}
+.text-xs,[class*="text-[9px]"],[class*="text-[10px]"],[class*="text-[11px]"],button,input,select{font-size:14px!important}
+.text-slate-400,.text-slate-500{color:var(--mu)!important}
+*{box-shadow:none!important;text-shadow:none!important}
+.glass-panel,#top-toolbar-panel,#settings-panel,#hr-diagram-sidepanel,#hza-panel,#add-system-modal>div,#advanced-filter-modal>div{background:var(--pn)!important;border:1px solid var(--ln)!important;border-radius:12px!important;backdrop-filter:none!important;color:var(--fg)}
+#settings-panel,#hr-diagram-sidepanel,#hza-panel,div[style*="z-index: 90"]{box-shadow:0 8px 24px #01040966!important}
+[class*="bg-gradient"]:not(#loader-progress-bar){background-image:none!important}
+input,select{background:var(--bg)!important;border:1px solid var(--ln)!important;border-radius:6px!important;color:var(--fg)!important;min-height:44px}
+input[type=range],input[type=color]{border:0!important;background-color:transparent!important}
+button{min-height:44px;min-width:44px;border-radius:6px!important;background:var(--btn)!important;border:1px solid var(--ln)!important;color:var(--fg)!important}
+button:hover,button:active{background:var(--ln)!important}
+button:focus-visible{outline:2px solid #1f6feb;outline-offset:2px}
+/* สถานะที่เลือก */
+#btn-mode-2d.bg-blue-600,#btn-mode-3d.bg-blue-600,#btn-orbit-toggle[class*="bg-blue-600/"],#btn-label-toggle[class*="bg-blue-600/"],#btn-gravity-grid-toggle[class*="bg-cyan"],#settings-panel button.bg-blue-600,.speed-preset-btn.bg-blue-600,#btn-play-pause{background:#1f6feb!important;border-color:#1f6feb!important}
+#btn-mode-2d.bg-blue-600,#btn-mode-3d.bg-blue-600{box-shadow:inset 0 -3px #f78166!important}
+#btn-hz-toggle[class*="bg-emerald-600/"],#btn-add-system,#modal-btn-submit{background:#238636!important;border-color:#238636!important}
+#btn-scale-toggle[class*="bg-amber"],#btn-hr-diagram-toggle[class*="bg-amber-500"]{background:#9e6a03!important;border-color:#9e6a03!important}
+#btn-ruler-toggle[class*="bg-rose"]{background:#da3633!important;border-color:#da3633!important}
+/* วิเคราะห์ HZ */
+#hza-panel [data-act][style*="#047857"]{background:#238636!important;box-shadow:inset 0 -3px #f78166!important}
+#hza-panel table{border-collapse:collapse;width:100%;font-size:14px}
+#hza-panel th,#hza-panel td{border:1px solid var(--ln)!important}
+#hza-panel th{position:sticky;top:-12px;background:var(--btn)!important;z-index:2}
+#hza-panel tr:nth-child(even) td{background:#1c2129}
+#hza-panel td[style*="#6ee7b7"]{color:var(--fg)!important}
+#hza-panel td[style*="#6ee7b7"]::after{content:"อยู่ใน HZ";display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:#238636;color:#fff;font-size:14px;white-space:nowrap}
+div[style*="z-index: 90"]{background:var(--pn)!important;border-color:var(--ln)!important}
+/* แถบบน */
+#ui-top-wrapper{max-width:100%!important}
+.tb-row{display:flex!important;flex-wrap:wrap!important;gap:8px!important;justify-content:flex-start!important}
+.tb-group{display:flex;gap:4px;align-items:center;padding-right:8px;border-right:1px solid var(--ln)}
+.tb-group:last-child{border:0}
+.tb-group button{white-space:nowrap}
+/* แผงด้านขวาอยู่ใต้แถบบน */
+#settings-panel,#hr-diagram-sidepanel,#hza-panel{top:var(--tb)!important;bottom:8px!important;right:8px!important;max-height:none!important;overflow:auto}
+#settings-panel{bottom:auto!important;max-height:calc(100dvh - var(--tb) - 8px)!important}
+/* โทรศัพท์ และจอเตี้ยแนวนอน */
+@media (max-width:700px),(max-height:500px){
+ .tb-row{flex-wrap:nowrap!important;overflow-x:auto;width:100%}
+ .tb-group{flex:none}
+ #current-system-subtitle,#ui-top-wrapper h1{display:none}
+}
+@media (max-width:700px){
+ #settings-panel,#hr-diagram-sidepanel,#hza-panel{left:8px!important;width:auto!important;max-width:none!important}
+}
+/* ทับสีน้ำเงินและไล่สีที่ค้างจาก style.css */
+#hz-preloader{background:var(--bg)!important}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--ln)}
