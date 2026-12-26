@@ -62,10 +62,10 @@ function getSystemHZStatus(sys) {
     const isAlwaysInside = perihelion >= hzMin && aphelion <= hzMax;
     const isPartiallyInside = !isAlwaysInside && (aphelion >= hzMin && perihelion <= hzMax);
 
-    if (isAlwaysInside || (p.habitable && e < 0.05 && a >= hzMin && a <= hzMax)) {
+    if (isAlwaysInside) {
       p._hzStatus = "permanent";
       hasPermanent = true;
-    } else if (isPartiallyInside || p.habitable) {
+    } else if (isPartiallyInside) {
       p._hzStatus = "partial";
       hasPartial = true;
     } else {
