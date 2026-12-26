@@ -923,28 +923,23 @@ function buildRealisticBeltsAndOort(sys) {
   return { probability: 0, belts: [], oortCloud: null };
 }
 
+// สเกล Schematic: ฟังก์ชันเพิ่มขึ้นทางเดียว AU -> พิกเซล ใช้ร่วมกันทั้งวงโคจรและแถบ HZ
+// จึงรักษา "อยู่ใน/ออกนอก HZ" ได้ตรงกับโหมด Realistic
 function auToSchematicDistance(sys, targetAU) {
   const starR = sys.star._safeSchematicRadius || Number(sys.star.radius) || 20;
-  const sorted = [...(sys.planets || [])].sort((a, b) => (a._resolvedAU || 0) - (b._resolvedAU || 0));
-  if (sorted.length === 0) return starR + 80;
-
-  const firstAU = Math.max(0.0001, sorted[0]._resolvedAU);
-  const firstDist = sorted[0]._safeSchematicDist || (starR + 30);
-  if (targetAU <= firstAU) return starR + 6 + (targetAU / firstAU) * Math.max(4, firstDist - (starR + 6));
-
-  for (let i = 0; i < sorted.length - 1; i++) {
-    const p1 = sorted[i], p2 = sorted[i + 1];
-    if (targetAU >= p1._resolvedAU && targetAU <= p2._resolvedAU) {
-      const t = (targetAU - p1._resolvedAU) / Math.max(0.00001, p2._resolvedAU - p1._resolvedAU);
-      return p1._safeSchematicDist + t * (p2._safeSchematicDist - p1._safeSchematicDist);
-    }
+  const knots = [[0, starR + 6]];
+  [...(sys.planets || [])].sort((a, b) => (a._resolvedAU || 0) - (b._resolvedAU || 0)).forEach(p => {
+    const [au, d] = knots[knots.length - 1];
+    if (p._resolvedAU > au * 1.001) knots.push([p._resolvedAU, Math.max(p._safeSchematicDist || d + 24, d + 4)]);
+  });
+  if (knots.length === 1) return starR + 80;
+  for (let i = 1; i < knots.length; i++) {
+    const [a0, d0] = knots[i - 1], [a1, d1] = knots[i];
+    if (targetAU <= a1) return d0 + (targetAU - a0) / (a1 - a0) * (d1 - d0);
   }
-
-  const last = sorted[sorted.length - 1];
-  const prevDist = sorted.length >= 2 ? sorted[sorted.length - 2]._safeSchematicDist : starR;
-  return last._safeSchematicDist + Math.log2(targetAU / Math.max(0.001, last._resolvedAU)) * Math.max(25, last._safeSchematicDist - prevDist);
+  const [lastAU, lastD] = knots[knots.length - 1];
+  return lastD + Math.log2(targetAU / lastAU) * Math.max(25, lastD - knots[knots.length - 2][1]);
 }
-
 function populateSparseBeltParticles(sys) {
   const data = buildRealisticBeltsAndOort(sys);
   sys._belts = [];
@@ -1119,8 +1114,8 @@ function calibrateSystemOrbits(sys) {
   if (sys.hzMinAU !== undefined && sys.hzMaxAU !== undefined && sorted.length > 0) {
     const hzMinAU = parseFloat(sys.hzMinAU), hzMaxAU = parseFloat(sys.hzMaxAU);
     if (!isNaN(hzMinAU) && !isNaN(hzMaxAU) && hzMaxAU > hzMinAU) {
-      sys._safeHzMin = Math.max(schematicStarR + 6, auToSchematicDistance(sys, hzMinAU));
-      sys._safeHzMax = Math.max(sys._safeHzMin + 14, auToSchematicDistance(sys, hzMaxAU));
+      sys._safeHzMin = auToSchematicDistance(sys, hzMinAU);
+      sys._safeHzMax = auToSchematicDistance(sys, hzMaxAU);
     }
   } else if (sys.hzMin !== undefined && sys.hzMax !== undefined) {
     sys._safeHzMin = Math.max(schematicStarR + 8, Number(sys.hzMin));
@@ -2376,7 +2371,14 @@ function getEllipticalRadiusAtAngle(semiMajorA, ecc, omegaRad, theta) {
   if (!ecc || ecc <= 0.0001) return semiMajorA;
   return (semiMajorA * (1 - ecc * ecc)) / Math.max(0.05, 1 + ecc * Math.cos(theta - omegaRad));
 }
-function getPlanetDist(sys, p, angleOverride) { return getEllipticalRadiusAtAngle(getPlanetSemiMajorAxis(sys, p), getActiveEccentricity(p), p._omegaRad || 0, angleOverride !== undefined ? angleOverride : (p.angle || 0)); }
+function getSchematicRadius(sys, p, theta) {
+  const e = Math.min(0.97, p._realEccentricity ?? p._eccentricity ?? 0);
+  return auToSchematicDistance(sys, getEllipticalRadiusAtAngle(p._resolvedAU, e, p._omegaRad || 0, theta));
+}
+function getPlanetDist(sys, p, angleOverride) {
+  if (!isRealisticScale && p._resolvedAU > 0 && sys.hzMinAU) return getSchematicRadius(sys, p, angleOverride !== undefined ? angleOverride : (p.angle || 0));
+  return getEllipticalRadiusAtAngle(getPlanetSemiMajorAxis(sys, p), getActiveEccentricity(p), p._omegaRad || 0, angleOverride !== undefined ? angleOverride : (p.angle || 0));
+}
 function getPlanetPosition3D(sys, p, angleOverride, targetVec) {
   const theta = angleOverride !== undefined ? angleOverride : (p.angle || 0), r = getPlanetDist(sys, p, theta), inc = p._incRad || 0;
   const x = Math.cos(theta) * r, y = Math.sin(theta - (p._omegaRad || 0)) * r * Math.sin(inc), z = Math.sin(theta) * r * Math.cos(inc);
@@ -2837,8 +2839,8 @@ function drawCrispScreenOrbit2D(centerX, centerY, screenRadius, strokeStyle, lin
   ctx2D.stroke(); ctx2D.restore();
 }
 
-function drawEllipticalOrbit2D(centerX, centerY, semiMajorScreen, ecc, omegaRad, strokeStyle, lineWidthPx) {
-  if (!ecc || ecc <= 0.0005) { drawCrispScreenOrbit2D(centerX, centerY, semiMajorScreen, strokeStyle, lineWidthPx); return; }
+function drawEllipticalOrbit2D(centerX, centerY, semiMajorScreen, ecc, omegaRad, strokeStyle, lineWidthPx, radiusAt) {
+  if (!radiusAt && (!ecc || ecc <= 0.0005)) { drawCrispScreenOrbit2D(centerX, centerY, semiMajorScreen, strokeStyle, lineWidthPx); return; }
   const w = canvas2D.width, h = canvas2D.height, maxR = semiMajorScreen * (1 + ecc), minR = semiMajorScreen * (1 - ecc);
   const diag = Math.hypot(w, h) * 0.72, distToCenter = Math.hypot(centerX - w * 0.5, centerY - h * 0.5);
   if (maxR < 0.5 || distToCenter - maxR > diag || minR - distToCenter > diag) return;
@@ -2847,7 +2849,7 @@ function drawEllipticalOrbit2D(centerX, centerY, semiMajorScreen, ecc, omegaRad,
   ctx2D.beginPath();
   const steps = maxR > 1800 ? 520 : 260;
   for (let i = 0; i <= steps; i++) {
-    const theta = (i / steps) * Math.PI * 2, r = getEllipticalRadiusAtAngle(semiMajorScreen, ecc, omegaRad, theta);
+    const theta = (i / steps) * Math.PI * 2, r = radiusAt ? radiusAt(theta) : getEllipticalRadiusAtAngle(semiMajorScreen, ecc, omegaRad, theta);
     const px = centerX + Math.cos(theta) * r, py = centerY + Math.sin(theta) * r;
     if (i === 0) ctx2D.moveTo(px, py); else ctx2D.lineTo(px, py);
   }
@@ -2904,7 +2906,7 @@ function render2D() {
   sys.planets.forEach(p => {
     const semiMajorScreen = getPlanetSemiMajorAxis(sys, p) * zoom2D, ecc = getActiveEccentricity(p), omega = p._omegaRad || 0;
     const isHighlighted = (trackedObject && trackedObject.id === p.id) || (selectedObject && selectedObject.id === p.id);
-    if (showOrbits || isHighlighted) drawEllipticalOrbit2D(centerX, centerY, semiMajorScreen, ecc, omega, isHighlighted ? "rgba(56, 189, 248, 0.9)" : (p.habitable ? "rgba(74, 222, 128, 0.45)" : "rgba(148, 163, 184, 0.25)"), isHighlighted ? 2.2 : 1);
+    if (showOrbits || isHighlighted) drawEllipticalOrbit2D(centerX, centerY, semiMajorScreen, ecc, omega, isHighlighted ? "rgba(56, 189, 248, 0.9)" : (p.habitable ? "rgba(74, 222, 128, 0.45)" : "rgba(148, 163, 184, 0.25)"), isHighlighted ? 2.2 : 1, isRealisticScale ? null : th => getPlanetDist(sys, p, th) * zoom2D);
   });
 
   // Always keep host star visible when zoomed out in 2D
@@ -3221,7 +3223,7 @@ function build3DScene() {
   sys.planets.forEach(p => {
     const semiMajorA = getPlanetSemiMajorAxis(sys, p), ecc = getActiveEccentricity(p), omega = p._omegaRad || 0, inc = p._incRad || 0;
     const pts = [];
-    for (let i = 0; i <= 160; i++) { const theta = (i / 160) * Math.PI * 2, r = getEllipticalRadiusAtAngle(semiMajorA, ecc, omega, theta); pts.push(new THREE.Vector3(Math.cos(theta) * r, Math.sin(theta - omega) * r * Math.sin(inc), Math.sin(theta) * r * Math.cos(inc))); }
+    for (let i = 0; i <= 160; i++) { const theta = (i / 160) * Math.PI * 2, r = getPlanetDist(sys, p, theta); pts.push(new THREE.Vector3(Math.cos(theta) * r, Math.sin(theta - omega) * r * Math.sin(inc), Math.sin(theta) * r * Math.cos(inc))); }
     const lineMat = new THREE.LineBasicMaterial({ color: p.habitable ? 0x4ade80 : 0x93c5fd, transparent: true, opacity: showOrbits ? (p.habitable ? 0.52 : 0.30) : 0 });
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat);
     line.userData = { planetId: p.id, habitable: p.habitable, planet: p }; line.frustumCulled = false; scene3D.add(line); orbitLines3D.push(line);
