@@ -23,3 +23,12 @@ window.addEventListener("load", () => setTimeout(() => {
     }, 80);
   }, true);
 }, 400));
+
+// จัดตำแหน่งปุ่ม (id และ event เดิม)
+window.addEventListener("load", () => setTimeout(() => {
+  const $ = id => document.getElementById(id);
+  const panel = $("top-toolbar-panel"), big = $("btn-hz-analysis");
+  if (panel && big) panel.appendChild(big);
+  const hz = $("btn-hz-toggle"), pick = $("btn-hz-theory");
+  if (hz && pick) { const seg = document.createElement("div"); seg.className = "hz-seg"; hz.before(seg); seg.append(hz, pick); }
+}, 500));
