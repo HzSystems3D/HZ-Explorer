@@ -78,3 +78,34 @@ h1,h2,h3,#info-name{font-size:14px!important}
 #hz-intro.ready .in-view{background:transparent!important}
 html.intro-on #labels-container-3d,html.intro-on #ruler-labels-container-3d,html.intro-on .relative.z-30{visibility:hidden!important}
 html.intro-on #labels-container-3d *,html.intro-on .relative.z-30 *{visibility:hidden!important}
+
+/* ไอคอน */
+#top-toolbar-panel .fa-globe{display:none}
+#top-toolbar-panel div:has(>.fa-globe){display:none}
+#btn-toggle-systems i,#btn-settings-toggle i,#btn-scale-toggle i,#system-sidebar .fa-filter,#system-sidebar .fa-sliders{color:#fff!important}
+#system-list span:has(>.fa-star){display:none!important}
+/* HZ กับสามเหลี่ยม: กรอบเดียว ปุ่มซ้อนด้านใน */
+.hz-seg{display:flex;gap:0!important;padding:3px;border:1px solid #30363d;border-radius:8px;background:#0d1117}
+.hz-seg button{border-color:transparent!important}
+.hz-seg button+button{border-left-color:#30363d!important}
+.hz-seg button:active,.hz-seg button:hover{border-color:#8b949e!important}
+/* ปุ่มวิเคราะห์ HZ: ปุ่มหลัก */
+#btn-hz-analysis{margin-left:auto;align-self:stretch;min-width:120px!important;min-height:48px!important;font-size:15px!important;font-weight:600;background:#1f3d33!important;border:1px solid #3fb950!important;border-radius:8px!important;flex-shrink:0}
+#btn-hz-analysis:hover,#btn-hz-analysis:active{background:#285043!important}
+/* iPad และจอกว้าง: ย้ายแถบปุ่มขึ้นข้างชื่อเว็บ */
+@media (min-width:900px) and (max-width:1400px) and (pointer:coarse){
+ #top-toolbar-panel{flex-wrap:nowrap!important;align-items:center}
+ #top-toolbar-panel>div:nth-child(1){width:auto!important;flex:none;flex-direction:column;align-items:flex-start!important}
+ #top-toolbar-panel>div:nth-child(2){flex:1;min-width:0;width:auto!important;flex-wrap:wrap!important;justify-content:flex-start!important;row-gap:6px}
+}
+/* แถบเลือกระบบ กว้าง 1.5 เท่า */
+#system-sidebar{width:min(300px,82vw)!important}
+/* แถบล่าง: รวมเป็นแถบเดียว ปุ่มปิดยาวปุ่มเดียว */
+#bottom-unified-group{position:relative}
+#planet-selector-strip{position:static!important;padding-right:44px!important;border-bottom:0!important;border-radius:12px 12px 0 0!important}
+#speed-controls-bar{margin-top:0!important;border-top:0!important;border-radius:0 0 12px 12px!important}
+#btn-close-speed-bar{visibility:hidden}
+#btn-close-planet-strip{position:absolute!important;right:8px;top:8px;bottom:8px;height:auto!important;width:30px!important;z-index:2}
+#btn-open-planet-strip{border-radius:6px!important}
+#speed-controls-bar .fa-gauge-high{font-size:22px!important;color:#fff!important}
+#speed-label{border:1px solid #444c56;border-radius:6px;padding:3px 4px;background:#0d1117}
