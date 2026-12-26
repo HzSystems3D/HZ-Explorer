@@ -37,8 +37,8 @@ const I18N = {
     planetShortUnit: "ดาว",
     featuredTagShort: "เด่น",
     solarTagShort: "สุริยะ",
-    ourSolarTag: "สุริยะของเรา",
-    addSystemBtn: "➕ เพิ่มระบบดาวใหม่",
+    ourSolarTag: "ระบบสุริยะ",
+    addSystemBtn: "เพิ่มระบบดาวใหม่",
     emptySearch: "ไม่พบระบบดาวที่ตรงกับเงื่อนไขการค้นหา",
     clearFilterBtn: "ล้างตัวกรองทั้งหมด",
     typeStar: "ดาวฤกษ์ (Host Star)",
@@ -85,8 +85,8 @@ const I18N = {
     modalPlanetColor: "สีดาว",
     modalPlanetSpeed: "ความเร็วโคจร",
     deleteConfirm: "ต้องการลบระบบดาวนี้ใช่หรือไม่?",
-    solarSystemName: "ระบบสุริยะ (Solar System)",
-    sunName: "ดวงอาทิตย์ (Sun)"
+    solarSystemName: "ระบบสุริยะ",
+    sunName: "ดวงอาทิตย์"
   },
   en: {
     appSubtitle: "Interactive 2D / 3D Stellar Systems Simulation",
@@ -115,7 +115,7 @@ const I18N = {
     featuredTagShort: "Top",
     solarTagShort: "Home",
     ourSolarTag: "Our Solar System",
-    addSystemBtn: "+ Add Custom System",
+    addSystemBtn: "Add Custom System",
     emptySearch: "No stellar systems match your search.",
     clearFilterBtn: "Reset All Filters",
     typeStar: "Host Star",
@@ -220,8 +220,8 @@ const FAMOUS_SYSTEMS_META = [
 const defaultSystemsData = {
   "sol": {
     id: "sol",
-    name: "ระบบสุริยะ (Solar System)",
-    type: "สุริยะของเรา",
+    name: "ระบบสุริยะ",
+    type: "ระบบสุริยะ",
     discoveryYear: "โบราณกาล",
     hzMin: 121.5,
     hzMax: 164.7,
@@ -229,7 +229,7 @@ const defaultSystemsData = {
     hzMaxAU: 1.22,
     realAuScale: REAL_AU_BASE_PX,
     star: {
-      name: "ดวงอาทิตย์ (Sun)",
+      name: "ดวงอาทิตย์",
       radius: 26,
       realRadiusSolar: 1.00,
       color: "#ffaa00",
@@ -247,7 +247,7 @@ const defaultSystemsData = {
     planets: [
       { id: "mercury", name: "ดาวพุธ", nameEn: "Mercury", dist: 55, speed: 0.04, size: 4, realRadiusEarth: 0.38, color: "#a6a6a6", hasRing: false, realDistAU: 0.39, periodDays: 88, rotation: "58.6 วันโลก", rotationEn: "58.6 Earth days", mass: "0.055 M⊕", radius: "0.38 R⊕", temp: "440 K", habitable: false, desc: "ดาวเคราะห์ที่อยู่ใกล้ดวงอาทิตย์ที่สุด ไม่มีชั้นบรรยากาศหนาแน่น", descEn: "The closest planet to the Sun with virtually no atmosphere to retain heat.", funFact: "1 ปีบนดาวพุธยาวเพียง 88 วันของโลก", funFactEn: "One year on Mercury lasts just 88 Earth days." },
       { id: "venus", name: "ดาวศุกร์", nameEn: "Venus", dist: 85, speed: 0.025, size: 7, realRadiusEarth: 0.95, color: "#e3bb76", hasRing: false, realDistAU: 0.72, periodDays: 225, rotation: "243 วันโลก (หมุนย้อนศร)", rotationEn: "243 Earth days (Retrograde)", mass: "0.815 M⊕", radius: "0.95 R⊕", temp: "737 K", habitable: false, desc: "ดาวเคราะห์ที่ร้อนที่สุดในระบบสุริยะเนื่องจากสภาวะเรือนกระจกแบบกู้อย่างไม่ได้", descEn: "The hottest planet in our Solar System due to a runaway greenhouse atmosphere.", funFact: "หมุนรอบตัวเองกลับทิศทางกับดาวเคราะห์ส่วนใหญ่", funFactEn: "Venus rotates backwards compared to most other planets in the Solar System." },
-      { id: "earth", name: "โลก (Earth)", nameEn: "Earth", dist: 135, speed: 0.018, size: 8, realRadiusEarth: 1.00, color: "#4b9cd3", hasRing: false, realDistAU: 1.0, periodDays: 365.25, rotation: "23 ชม. 56 นาที", rotationEn: "23 hrs 56 mins", mass: "1.0 M⊕", radius: "1.0 R⊕", temp: "288 K", habitable: true, desc: "บ้านของเรา ดาวเคราะห์ดวงเดียวที่ยืนยันว่ามีสิ่งมีชีวิตและน้ำสถานะของเหลว", descEn: "Our home world and the only astronomical object confirmed to harbor life and liquid oceans.", funFact: "เป็นดาวเคราะห์หินดวงเดียวที่มีสนามแม่เหล็กรุนแรงปกป้องรังสีสุริยะ", funFactEn: "Earth has a powerful magnetic field that shields its atmosphere from solar wind." },
+      { id: "earth", name: "โลก", nameEn: "Earth", dist: 135, speed: 0.018, size: 8, realRadiusEarth: 1.00, color: "#4b9cd3", hasRing: false, realDistAU: 1.0, periodDays: 365.25, rotation: "23 ชม. 56 นาที", rotationEn: "23 hrs 56 mins", mass: "1.0 M⊕", radius: "1.0 R⊕", temp: "288 K", habitable: true, desc: "บ้านของเรา ดาวเคราะห์ดวงเดียวที่ยืนยันว่ามีสิ่งมีชีวิตและน้ำสถานะของเหลว", descEn: "Our home world and the only astronomical object confirmed to harbor life and liquid oceans.", funFact: "เป็นดาวเคราะห์หินดวงเดียวที่มีสนามแม่เหล็กรุนแรงปกป้องรังสีสุริยะ", funFactEn: "Earth has a powerful magnetic field that shields its atmosphere from solar wind." },
       { id: "mars", name: "ดาวอังคาร", nameEn: "Mars", dist: 175, speed: 0.014, size: 6, realRadiusEarth: 0.53, color: "#cc5533", hasRing: false, realDistAU: 1.52, periodDays: 687, rotation: "24 ชม. 37 นาที", rotationEn: "24 hrs 37 mins", mass: "0.107 M⊕", radius: "0.53 R⊕", temp: "210 K", habitable: false, desc: "ดาวเคราะห์แดงที่มีภูเขาไฟสูงสุดในระบบสุริยะ (Olympus Mons)", descEn: "The Red Planet, home to Olympus Mons, the largest volcano in the Solar System.", funFact: "มีหิมะที่เป็นน้ำแข็งแห้ง (คาร์บอนไดออกไซด์) ตกที่ขั้วดาว", funFactEn: "Dry-ice (carbon dioxide) snow falls near the Martian poles during winter." },
       { id: "jupiter", name: "ดาวพฤหัสบดี", nameEn: "Jupiter", dist: 225, speed: 0.009, size: 15, realRadiusEarth: 11.2, color: "#d9a066", hasRing: true, realDistAU: 5.20, periodDays: 4333, rotation: "9 ชม. 55 นาที", rotationEn: "9 hrs 55 mins", mass: "317.8 M⊕", radius: "11.2 R⊕", temp: "120 K", habitable: false, desc: "ดาวเคราะห์แก๊สยักษ์ขนาดใหญ่ที่สุด มีจุดแดงใหญ่ที่เป็นพายุขนาดมหึมา", descEn: "The largest gas giant in the Solar System, famous for its Great Red Spot storm.", funFact: "มวลของดาวพฤหัสฯ มากกว่าดาวเคราะห์ดวงอื่นในระบบสุริยะรวมกันถึง 2.5 เท่า", funFactEn: "Jupiter is more than twice as massive as all the other planets combined." },
       { id: "saturn", name: "ดาวเสาร์", nameEn: "Saturn", dist: 275, speed: 0.006, size: 12, realRadiusEarth: 9.45, color: "#e6c280", hasRing: true, realDistAU: 9.58, periodDays: 10759, rotation: "10 ชม. 33 นาที", rotationEn: "10 hrs 33 mins", mass: "95.2 M⊕", radius: "9.45 R⊕", temp: "88 K", habitable: false, desc: "โดดเด่นด้วยระบบวงแหวนน้ำแข็งที่กว้างใหญ่และสวยงาม", descEn: "Adorned with an extensive, bright ring system made mostly of ice particles.", funFact: "ความหนาแน่นต่ำมากจนสามารถลอยน้ำได้หากมีอ่างน้ำใหญ่พอ", funFactEn: "Saturn's average density is lower than water." },
