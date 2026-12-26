@@ -6,7 +6,7 @@ const C = {
   mg: [0.356, 6.171e-5, 1.698e-9, -3.198e-12, -5.575e-16],  // Maximum Greenhouse
   em: [0.32, 5.547e-5, 1.526e-9, -2.874e-12, -5.011e-16]    // Early Mars
 };
-let mode = "opt", rockyOnly = false, tab = "sys";
+let mode = "opt", rockyOnly = false;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -65,7 +65,7 @@ function ranking() {
 function exportCSV() {
   const head = "system,planet,mode,L_Lsun,Teff_K,HZ_in_AU,HZ_out_AU,a_AU,e,periastron_AU,apastron_AU,time_in_HZ_pct,radius_Rearth,rocky,teff_out_of_range";
   const cell = v => `"${String(v).replace(/"/g, '""')}"`;
-  const lines = ranking().map(r => [r.sys.name, r.p.name, mode === "opt" ? "optimistic" : "conservative", r.b.L.toPrecision(4), r.b.teff, r.b.min.toFixed(4), r.b.max.toFixed(4), r.a.toFixed(4), r.e.toFixed(3), r.q.toFixed(4), r.Q.toFixed(4), r.pct.toFixed(1), r.R.toFixed(2), r.rocky, r.b.outRange].map(cell).join(","));
+  const lines = ranking().map(r => [r.sys.name, r.p.name, mode === "opt" ? "Optimistic HZ" : "Conservative HZ", r.b.L.toPrecision(4), r.b.teff, r.b.min.toFixed(4), r.b.max.toFixed(4), r.a.toFixed(4), r.e.toFixed(3), r.q.toFixed(4), r.Q.toFixed(4), r.pct.toFixed(1), r.R.toFixed(2), r.rocky, r.b.outRange].map(cell).join(","));
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob(["\ufeff" + [head, ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" }));
   link.download = `hz_ranking_${mode}.csv`; link.click();
@@ -73,17 +73,25 @@ function exportCSV() {
 function render() {
   const panel = $("hza-panel"); if (!panel || panel.hidden) return;
   const btn = (act, label, on) => `<button data-act="${act}" style="padding:6px 10px;border-radius:8px;border:1px solid #334155;background:${on ? "#047857" : "#0f172a"};color:#fff">${label}</button>`;
-  let body;
-  if (tab === "sys") {
-    const sys = systemsData[currentSystemId], b = bounds(sys);
-    body = `<p><b>${esc(sys.name)}</b><br>L = ${b.L.toPrecision(3)} L☉ • Teff = ${b.teff} K<br>ขอบใน ${b.min.toFixed(3)} AU • ขอบนอก ${b.max.toFixed(3)} AU<br>d = √(L / S_eff)</p>${b.outRange ? "<p style='color:#fbbf24'>Teff อยู่นอกช่วงของสูตร ค่านี้เป็นการประมาณ</p>" : ""}` +
-      sys.planets.map(p => { const r = analyze(sys, p, b); return `<p style="border-top:1px solid #1e293b;padding-top:6px"><b>${esc(p.name)}</b> — อยู่ใน HZ ${r.pct.toFixed(0)}% ของคาบ<br>a ${r.a.toFixed(3)} • e ${r.e.toFixed(2)} • ใกล้สุด ${r.q.toFixed(3)} • ไกลสุด ${r.Q.toFixed(3)} AU<br>R ${r.R.toFixed(2)} R⊕ ${r.rocky ? "(อาจเป็นดาวหิน)" : "(น่าจะมีชั้นก๊าซหนา)"}</p>`; }).join("");
-  } else {
-    const rows = ranking();
-    body = `<p>${btn("rocky", "เฉพาะดาวหิน ≤1.6 R⊕", rockyOnly)} ${btn("csv", "ส่งออก CSV", false)}</p><p>พบ ${rows.length} ดวง (แสดง 50 อันดับแรก)</p><table style="width:100%;border-collapse:collapse"><tr><th align="left">ดาวเคราะห์</th><th>% HZ</th><th>R⊕</th></tr>` +
-      rows.slice(0, 50).map(r => `<tr data-sys="${esc(r.id)}" style="cursor:pointer;border-top:1px solid #1e293b"><td style="padding:5px 0">${esc(r.p.name)}</td><td align="center">${r.pct.toFixed(0)}</td><td align="center">${r.R.toFixed(1)}</td></tr>`).join("") + "</table>";
-  }
-  panel.innerHTML = `<p>${btn("cons", "อนุรักษ์นิยม", mode === "cons")} ${btn("opt", "มองในแง่ดี", mode === "opt")} ${btn("close", "✕", false)}</p><p>${btn("sys", "ระบบนี้", tab === "sys")} ${btn("rank", "จัดอันดับ", tab === "rank")}</p>${body}`;
+  const td = "border:1px solid #334155;padding:5px 6px;";
+  // จัดกลุ่มตามระบบ เรียงลำดับเดียวกับรายชื่อระบบดาว
+  const groups = new Map();
+  ranking().forEach(r => { if (!groups.has(r.id)) groups.set(r.id, []); groups.get(r.id).push(r); });
+  let rows = "";
+  // สุริยะก่อน ตามด้วยระบบเด่น (เช่น TRAPPIST-1) แล้วจึงระบบอื่น
+  const rank = id => /^(sol|solar)/i.test(id) ? 0 : getFeaturedMeta(systemsData[id]) ? 1 : 2;
+  Object.keys(systemsData).sort((x, y) => rank(x) - rank(y)).forEach(id => {
+    const list = groups.get(id); if (!list) return;
+    list.sort((a, b) => a.a - b.a);
+    list.forEach((r, n) => {
+      const name = /^(sol|solar)/i.test(id) ? "สุริยะ" : esc(r.sys.name);
+      rows += `<tr data-sys="${esc(id)}" style="cursor:pointer">${n ? "" : `<td rowspan="${list.length}" style="${td}font-weight:700;vertical-align:top">${name}</td>`}<td style="${td}">${esc(r.p.name)}</td><td style="${td}text-align:center">${r.a.toFixed(3)}</td><td style="${td}text-align:center">${r.pct.toFixed(0)}</td><td style="${td}text-align:center">${r.R.toFixed(1)}</td></tr>`;
+    });
+  });
+  const head = ["ระบบ", "ดาวเคราะห์", "ระยะ (AU)", "เวลาใน HZ (%)", "รัศมี (R⊕)"].map(h => `<th style="${td}background:#064e3b">${h}</th>`).join("");
+  const top = panel.scrollTop;
+  panel.innerHTML = `<p>${btn("cons", "Conservative Habitable Zone", mode === "cons")} ${btn("opt", "Optimistic Habitable Zone", mode === "opt")} ${btn("close", "✕", false)}</p><p>${btn("rocky", "เฉพาะดาวหิน ≤1.6 R⊕", rockyOnly)} ${btn("csv", "ส่งออก CSV", false)}</p><table style="width:100%;border-collapse:collapse"><tr>${head}</tr>${rows}</table>`;
+  panel.scrollTop = top;
 }
 window.addEventListener("load", () => setTimeout(() => {
   const open = document.createElement("button");
@@ -92,15 +100,14 @@ window.addEventListener("load", () => setTimeout(() => {
   $("btn-settings-toggle").parentElement.appendChild(open);
   const panel = document.createElement("div");
   panel.id = "hza-panel"; panel.hidden = true;
-  panel.style.cssText = "position:fixed;z-index:80;right:8px;top:max(90px,12vh);bottom:8px;width:min(340px,calc(100vw - 16px));overflow:auto;padding:12px;border-radius:14px;background:#070d1cf2;border:1px solid #10b981;color:#e2e8f0;font-size:12px;line-height:1.7";
+  panel.style.cssText = "position:fixed;z-index:80;right:8px;top:max(90px,12vh);bottom:8px;width:min(520px,calc(100vw - 16px));overflow:auto;padding:12px;border-radius:14px;background:#070d1cf2;border:1px solid #10b981;color:#e2e8f0;font-size:12px;line-height:1.7";
   document.body.appendChild(panel);
   open.onclick = () => { panel.hidden = !panel.hidden; render(); };
   panel.onclick = ev => {
     const act = ev.target.closest("[data-act]")?.dataset.act, row = ev.target.closest("[data-sys]");
-    if (row) { selectSystem(row.dataset.sys); tab = "sys"; }
+    if (row) { selectSystem(row.dataset.sys); }
     else if (act === "close") panel.hidden = true;
     else if (act === "cons" || act === "opt") { mode = act; applyMode(); }
-    else if (act === "sys" || act === "rank") tab = act;
     else if (act === "rocky") rockyOnly = !rockyOnly;
     else if (act === "csv") return exportCSV();
     else return;
