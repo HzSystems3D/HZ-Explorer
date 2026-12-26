@@ -925,8 +925,21 @@ function buildRealisticBeltsAndOort(sys) {
 
 // สเกล Schematic: ฟังก์ชันเพิ่มขึ้นทางเดียว AU -> พิกเซล ใช้ร่วมกันทั้งวงโคจรและแถบ HZ
 // จึงรักษา "อยู่ใน/ออกนอก HZ" ได้ตรงกับโหมด Realistic
+// ระบบที่มีวงโคจรรีชัดเจน ใช้สเกลเดียวทั้งระบบ เพื่อให้วงรีเป็นวงรีจริง (ดาวฤกษ์อยู่ที่จุดโฟกัส)
+function getLinearSchematicScale(sys, starR) {
+  const planets = (sys.planets || []).filter(p => p._resolvedAU > 0 && p._safeSchematicDist > 0);
+  const eccOf = p => p._realEccentricity ?? p._eccentricity ?? 0;
+  if (sys === systemsData.sol || !planets.some(p => eccOf(p) >= 0.1)) return 0;
+  const ratios = planets.map(p => p._safeSchematicDist / p._resolvedAU).sort((a, b) => a - b);
+  const fit = ratios[Math.floor(ratios.length / 2)];
+  const clear = (starR + 14) / Math.min(...planets.map(p => p._resolvedAU * (1 - Math.min(0.95, eccOf(p)))));
+  return Math.max(fit, clear);
+}
+
 function auToSchematicDistance(sys, targetAU) {
   const starR = sys.star._safeSchematicRadius || Number(sys.star.radius) || 20;
+  const linear = getLinearSchematicScale(sys, starR);
+  if (linear) return targetAU * linear;
   const knots = [[0, starR + 6]];
   [...(sys.planets || [])].sort((a, b) => (a._resolvedAU || 0) - (b._resolvedAU || 0)).forEach(p => {
     const [au, d] = knots[knots.length - 1];
