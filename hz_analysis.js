@@ -6,7 +6,7 @@ const C = {
   mg: [0.356, 6.171e-5, 1.698e-9, -3.198e-12, -5.575e-16],  // Maximum Greenhouse
   em: [0.32, 5.547e-5, 1.526e-9, -2.874e-12, -5.011e-16]    // Early Mars
 };
-let mode = "opt", view = "sys", habOnly = false, menu = false;
+let mode = "cons", view = "sys", habOnly = false, menu = false;
 const THEORY = {
   cons: "Conservative HZ (Kopparapu 2014)",
   opt: "Optimistic HZ (Kopparapu 2014)",
@@ -53,6 +53,14 @@ function applyMode() {
     sys.planets.forEach(p => {
       const a = parseFloat(p._resolvedAU || p.realDistAU) || resolvePlanetAU(sys, p);
       p.habitable = a >= sys.hzMinAU && a <= sys.hzMaxAU;
+    });
+  });
+  Object.values(systemsData).forEach(sys => {
+    const meta = getFeaturedMeta(sys); if (!meta || !sys.planets) return;
+    const inHZ = sys.planets.filter(p => p.habitable).map(p => String(p.name).trim().split(" ").pop());
+    ["tagTh", "tagEn", "noteTh", "noteEn"].forEach(k => {
+      if (meta[k]) meta[k] = meta[k].replace(/\d+ ดวงใน HZ/, `${inHZ.length} ดวงใน HZ`).replace(/\d+ in HZ/, `${inHZ.length} in HZ`)
+        .replace(/อยู่ใน HZ ถึง \d+ ดวง \([^)]*\)/, `อยู่ใน HZ ${inHZ.length} ดวง (${inHZ.join(", ")})`);
     });
   });
   selectSystem(currentSystemId);
@@ -123,6 +131,27 @@ window.addEventListener("load", () => setTimeout(() => {
   };
   $("system-list")?.addEventListener("click", () => setTimeout(render, 50));
   $("custom-system-form")?.addEventListener("submit", () => setTimeout(applyMode, 0));
+  const hzBtn = $("btn-hz-toggle"), pick = document.createElement("button"), list = document.createElement("div");
+  pick.id = "btn-hz-theory"; pick.type = "button"; pick.textContent = "▼";
+  pick.setAttribute("aria-label", "เลือกทฤษฎี HZ");
+  pick.className = "px-2.5 py-1.5 text-xs rounded-lg bg-emerald-950 text-emerald-400 border border-emerald-600";
+  hzBtn.after(pick);
+  list.hidden = true;
+  list.style.cssText = "position:fixed;z-index:90;padding:8px;border-radius:12px;background:#070d1c;border:1px solid #10b981;font-size:12px;width:min(290px,calc(100vw - 16px))";
+  document.body.appendChild(list);
+  pick.onclick = ev => {
+    ev.stopPropagation();
+    list.innerHTML = Object.entries(THEORY).map(([k, v]) => `<button type="button" data-th="${k}" style="display:block;width:100%;text-align:left;margin:3px 0;padding:8px;border-radius:8px;color:#fff;background:${mode === k ? "#047857" : "#0f172a"}">${mode === k ? "✓ " : ""}${v}</button>`).join("");
+    const r = pick.getBoundingClientRect();
+    list.style.top = `${r.bottom + 6}px`; list.style.left = `${Math.max(8, Math.min(r.left - 100, window.innerWidth - 298))}px`;
+    list.hidden = !list.hidden;
+  };
+  list.onclick = ev => {
+    ev.stopPropagation();
+    const k = ev.target.closest("[data-th]")?.dataset.th; if (!k) return;
+    mode = k; list.hidden = true; applyMode(); render();
+  };
+  document.addEventListener("click", () => { list.hidden = true; });
   applyMode();
 }, 0));
 })();
