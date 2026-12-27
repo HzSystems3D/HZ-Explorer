@@ -82,6 +82,12 @@
 #in-skip{color:#fff}
 #in-skip[hidden]{display:none}
 @media (max-width:600px){.in-foot{flex-direction:column}}
+/* แยก 3 กรอบ และปุ่มข้ามกว้างเท่าปุ่มโหลด */
+#in-info{display:flex;flex-direction:column;gap:4px;padding:0;border:0;background:transparent}
+#in-info div{height:28px;box-sizing:border-box;align-items:center;padding:0 10px;border:1px solid #30363d;border-radius:8px;background:#21262d}
+.in-side{width:230px;flex:none;align-items:stretch;justify-content:space-between}
+#in-skip,#in-load{width:100%;align-self:stretch;min-height:36px!important;border-radius:8px!important}
+@media (max-width:600px){.in-side{width:100%;gap:4px}}
 </style>
 </head>
 <body class="relative h-[100dvh] w-screen overflow-hidden bg-[#010206]">
