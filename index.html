@@ -86,7 +86,26 @@
   var intro=document.getElementById('hz-intro'), label=document.querySelector('#in-load span'), bar=document.querySelector('#in-load i');
   var root=document.documentElement, t0=0, last=0, prevMode='2d', home=null;
   root.classList.add('intro-on');
-  function show(p){ bar.style.width=p*100+'%'; label.textContent=(p<.1?'กำลังโหลดไฟล์':p<.6?'กำลังเตรียมข้อมูลระบบดาว':p<1?'กำลังจัดฉาก 3 มิติ':'พร้อมแล้ว')+' '+Math.floor(p*100)+'%'; }
+  var info=document.createElement('div'), lines=null, shown=-1;
+info.style.cssText='position:absolute;left:16px;right:260px;bottom:8px;height:64px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:11px;line-height:16px;color:#94a3b8;';
+intro.appendChild(info);
+function describe(p){
+ try{
+  var stage=p<.1?0:p<.6?1:2;
+  if(!lines) lines=[null,null,null];
+  if(!lines[stage]){
+   var all=Object.values(systemsData);
+   if(stage===0) lines[0]=[].map.call(document.querySelectorAll('script[src],link[rel=stylesheet]'),function(e){ return (e.getAttribute('src')||e.getAttribute('href')).split('?')[0].split('/').pop(); });
+   else if(stage===1) lines[1]=all.map(function(s){ return s.name; });
+   else { var sun=all.filter(function(s){ return /สุริยะ|solar/i.test(s.name); })[0]||all[0];
+    lines[2]=['โหลดโมเดลดวงอาทิตย์'].concat((sun.planets||[]).map(function(q){ var au=Number(q._resolvedAU||resolvePlanetAU(sun,q)); return 'คำนวณโมเดล '+q.name+' (ห่าง '+au.toFixed(2)+' AU)'; })); }
+  }
+  var from=[0,.1,.6][stage], to=[.1,.6,1][stage], n=Math.ceil(lines[stage].length*Math.min(1,(p-from)/(to-from)*1.05));
+  var key=stage*10000+n; if(key===shown) return; shown=key;
+  info.textContent=lines[stage].slice(Math.max(0,n-60),n).join(stage===2?'  •  ':' · ');
+ }catch(e){}
+}
+function show(p){ describe(p); bar.style.width=p*100+'%'; label.textContent=(p<.1?'กำลังโหลดไฟล์':p<.6?'กำลังเตรียมข้อมูลระบบดาว':p<1?'กำลังจัดฉาก 3 มิติ':'พร้อมแล้ว')+' '+Math.floor(p*100)+'%'; }
   function finish(){
     try{ camera3D.up.set(0,1,0); if(home){ camera3D.position.copy(home); controls3D.update(); } switchViewMode(prevMode); }catch(e){ console.warn(e); }
     intro.style.opacity=0; root.classList.remove('intro-on');
@@ -497,7 +516,7 @@
   <script src="axial_tilt.js?v=2026_109"></script>
   <script src="engine.js?v=20261227b"></script>
   <script src="planet_textures.js?v=20261227f"></script>
-  <script src="surface_view.js?v=20261227g"></script>
+  <script src="surface_view.js?v=20261227h"></script>
   <script src="hr_diagram.js?v=2026_105"></script>
   <script src="space_audio.js?v=2026_113"></script>
   <script src="hz_analysis.js?v=4"></script>
