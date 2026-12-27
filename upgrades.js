@@ -78,10 +78,10 @@ function shutterSound(){
  const rate=shutterCtx.sampleRate,buf=shutterCtx.createBuffer(1,rate*0.16,rate),d=buf.getChannelData(0);
  for(let i=0;i<d.length;i++){const t=i/rate,k=t<0.09?t:t-0.09;d[i]=(Math.random()*2-1)*Math.exp(-k*110)*0.5;} // คลิก-แชะ
  const s=shutterCtx.createBufferSource(),f=shutterCtx.createBiquadFilter();f.type="highpass";f.frequency.value=1200;
- s.buffer=buf;s.connect(f).connect(shutterCtx.destination);s.start();
+ s.buffer=buf;s.connect(f).connect(shutterCtx.destination);s.start(shutterCtx.currentTime+0.35);
 }
 function flash(){
- const w=document.createElement("div");
+ const w=document.createElement("div");w.className="cap-flash";
  w.style.cssText="position:fixed;inset:0;background:#fff;z-index:2147483647;pointer-events:none;opacity:1";
  document.body.append(w);
  w.animate([{opacity:1},{opacity:1,offset:0.15},{opacity:0}],{duration:1000,easing:"ease-out",fill:"forwards"});
@@ -90,6 +90,17 @@ function flash(){
 const cam=document.createElement("button");cam.type="button";cam.title="ถ่ายภาพ";
 cam.innerHTML='<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 cam.style.cssText="position:fixed;right:20px;bottom:28px;z-index:40;width:60px;height:60px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#1e293b;border:1px solid #64748b;color:#fff";
-cam.onclick=()=>{shutterSound();snap();flash();};document.body.append(cam);
+const capCss=document.createElement("style");
+capCss.textContent="body.cap-anim>*:not(.cap-flash){transition:opacity .35s ease!important}body.cap-hide>*:not(#canvas-container-2d):not(#canvas-container-3d):not(.cap-flash){opacity:0!important;pointer-events:none!important}";
+document.head.append(capCss);
+let capturing=false;
+cam.onclick=()=>{
+ if(capturing)return;capturing=true;
+ shutterSound(); // ต้องเรียกตอนแตะ iPad จึงยอมให้เล่นเสียง
+ document.body.classList.add("cap-anim","cap-hide"); // ยูไอค่อยๆ จางหาย
+ setTimeout(()=>{try{snap();}finally{flash();}},350);
+ setTimeout(()=>document.body.classList.remove("cap-hide"),1400); // ค่อยๆ กลับมา
+ setTimeout(()=>{document.body.classList.remove("cap-anim");capturing=false;},1800);
+};document.body.append(cam);
 renderSystemList();
 })();
