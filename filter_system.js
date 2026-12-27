@@ -415,6 +415,14 @@ function clearSystemSearch() {
   handleSystemSearch("");
 }
 
+// ความดังจัดลำดับเอง (ดังมากอยู่บน) แก้ลำดับหรือเพิ่มชื่อได้ ชื่อที่ไม่อยู่ในรายการจะเรียงตามตัวอักษรต่อท้ายกลุ่ม
+const FAME_ORDER = [
+  "TOI-700", "Kepler-22", "Kepler-62", "LHS 1140", "Teegarden's Star", "GJ 667 C", "Kepler-442", "Ross 128",
+  "Kepler-1649", "Wolf 1061", "55 Cnc", "Gliese 12", "TOI-715", "GJ 1061", "GJ 1002", "GJ 273", "Kepler-1229",
+  "47 UMa", "GJ 876", "HD 40307", "ups And", "bet Pic", "Kepler-47", "Kepler-296", "Kepler-440", "GJ 357",
+  "L 98-59", "HD 10180", "HD 20794", "GJ 887", "16 Cyg B", "HD 69830", "GJ 163", "GJ 180", "K2-3", "K2-72"
+];
+
 function renderSystemList() {
   const container = document.getElementById("system-list");
   if (!container) return;
@@ -442,16 +450,21 @@ function renderSystemList() {
     return true;
   });
 
-  filteredKeys.sort((a, b) => {
-    if (a === "sol") return -1;
-    if (b === "sol") return 1;
-    const fa = systemsData[a]._featured;
-    const fb = systemsData[b]._featured;
-    if (fa && fb) return fa.rank - fb.rank;
-    if (fa) return -1;
-    if (fb) return 1;
-    return 0;
+  // ลำดับ: สุริยะ > ระบบเด่น > ใน HZ ตลอด > บางช่วง > เฉพาะทฤษฎีอื่น ; ในกลุ่มเดียวกันเรียงตามความดัง
+  const group = {};
+  filteredKeys.forEach(k => {
+    const sys = systemsData[k];
+    group[k] = k === "sol" ? 0 : sys._featured ? 1 : window.hzListGroup ? window.hzListGroup(sys) : 5;
   });
+  const fame = k => {
+    const i = FAME_ORDER.indexOf(String(systemsData[k].name || "").trim());
+    return i < 0 ? FAME_ORDER.length : i;
+  };
+  filteredKeys.sort((a, b) =>
+    group[a] - group[b] ||
+    (group[a] === 1 ? systemsData[a]._featured.rank - systemsData[b]._featured.rank : 0) ||
+    fame(a) - fame(b) ||
+    String(systemsData[a].name).localeCompare(String(systemsData[b].name), "en", { numeric: true }));
 
   const isFiltering = Boolean(q || activeFilterCount > 0);
   const countBadge = document.getElementById("system-count-badge");
