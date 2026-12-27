@@ -36,7 +36,7 @@ function getActiveFilterCount() {
   if (advancedFilters.earthLikeHZ) count++;
   if (advancedFilters.multiPlanetHZ) count++;
   if (advancedFilters.highEccentricity) count++;
-  if (advancedFilters.hasDebrisBelt) count++;
+  count += window.hzTypes ? hzTypes.size : 0;
   count += advancedFilters.spectralClasses.size;
   count += advancedFilters.prefixes.size;
   return count;
@@ -115,10 +115,7 @@ function systemMatchesAdvancedFilters(sys) {
     if (!hasHighEcc) return false;
   }
 
-  if (advancedFilters.hasDebrisBelt) {
-    const hasBelt = (Array.isArray(sys._belts) && sys._belts.length > 0) || Boolean(sys._oortCloud);
-    if (!hasBelt) return false;
-  }
+  if (window.hzTypeMatch && !hzTypeMatch(sys)) return false;
 
   if (advancedFilters.spectralClasses.size > 0) {
     const sp = getStarSpectralClass(sys);
@@ -138,7 +135,7 @@ function resetAllAdvancedFilters() {
   advancedFilters.earthLikeHZ = false;
   advancedFilters.multiPlanetHZ = false;
   advancedFilters.highEccentricity = false;
-  advancedFilters.hasDebrisBelt = false;
+  window.hzTypes && hzTypes.clear();
   advancedFilters.spectralClasses.clear();
   advancedFilters.prefixes.clear();
   renderPrefixFilterChips();
@@ -232,7 +229,7 @@ function renderAdvancedFilterModalBody() {
   const titleEl = document.getElementById("adv-filter-modal-title");
   const resetBtn = document.getElementById("adv-filter-reset-btn");
   const applyBtn = document.getElementById("adv-filter-apply-btn");
-  if (titleEl) titleEl.textContent = isEn ? "Advanced System Filter (Multi-Select)" : "ตัวกรองระบบดาวขั้นสูง (เลือกผสมได้หลายข้อ)";
+  if (titleEl) titleEl.textContent = isEn ? "Advanced System Filter (Multi-Select)" : "ตัวกรองระบบดาวขั้นสูง";
   if (resetBtn) resetBtn.textContent = isEn ? "Reset All" : "ล้างตัวกรองทั้งหมด";
 
   const allKeys = Object.keys(systemsData);
@@ -243,10 +240,9 @@ function renderAdvancedFilterModalBody() {
 
   const featureItems = [
     { key: "earthLikeHZ", icon: "fa-earth-americas", color: "emerald", label: isEn ? "Earth-like / Rocky Planet in HZ (≤ 1.6 R⊕)" : "มีดาวคล้ายโลก / ดาวหินใน HZ (≤ 1.6 R⊕)" },
-    { key: "featuredOnly", icon: "fa-star", color: "amber", label: isEn ? "Featured / Iconic Systems" : "ระบบดาวเด่นน่าสนใจ (Featured)" },
+    { key: "featuredOnly", icon: "fa-star", color: "amber", label: isEn ? "Featured / Iconic Systems" : "ระบบดาวเด่น (Featured)" },
     { key: "multiPlanetHZ", icon: "fa-layer-group", color: "cyan", label: isEn ? "Multiple Planets in HZ (≥ 2)" : "มีดาวเคราะห์ในโซน HZ หลายดวง (≥ 2 ดวง)" },
     { key: "highEccentricity", icon: "fa-circle-notch", color: "purple", label: isEn ? "High Elliptical Orbit (e ≥ 0.30)" : "วงโคจรวงรีชัดเจน (Eccentricity ≥ 0.30)" },
-    { key: "hasDebrisBelt", icon: "fa-ring", color: "sky", label: isEn ? "Has Asteroid / Debris Belt" : "มีแถบดาวเคราะห์น้อย / วงแหวนฝุ่น" }
   ];
 
   const spectralItems = [
@@ -320,7 +316,7 @@ function renderAdvancedFilterModalBody() {
     <div>
       <div class="text-[11px] font-semibold text-slate-300 mb-2 flex items-center gap-1.5">
         <i class="fa-solid fa-tag text-cyan-400 text-[10px]"></i>
-        <span>${isEn ? "Catalog Name Prefix (Multi-Select)" : "คำขึ้นต้นชื่อระบบดาว (เลือกได้หลายรายการ)"}</span>
+        <span>${isEn ? "Catalog Name Prefix (Multi-Select)" : "คำขึ้นต้นชื่อระบบดาว"}</span>
       </div>
       <div class="flex flex-wrap gap-1.5">
         ${sortedPrefixes.map(([pfx, cnt]) => {
@@ -355,7 +351,7 @@ function renderPrefixFilterChips() {
   advBtn.innerHTML = `
     <span class="flex items-center gap-1.5">
       <i class="fa-solid fa-sliders text-blue-400 text-[10px]"></i>
-      <span>${isEn ? "Advanced Filters" : "ตัวกรองขั้นสูง (Advanced)"}</span>
+      <span>${isEn ? "Advanced Filters" : "ตัวกรองขั้นสูง"}</span>
     </span>
     <span class="flex items-center gap-1.5">
       ${activeCount > 0
@@ -551,6 +547,7 @@ function renderSystemList() {
         </div>
       ` : ''}
     `;
+    if (window.hzInfoBtn) row.appendChild(hzInfoBtn(key));
     container.appendChild(row);
   });
 }
