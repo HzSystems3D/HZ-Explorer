@@ -235,11 +235,18 @@
     const ambientLightIntensity = Math.max(0.1, Math.min(0.75, 0.45 * Math.pow(irradianceRatio, 0.22))) * air[1];
     const exposure = Math.max(0.65, Math.min(1.05, 0.9 + 0.12 * Math.log10(irradianceRatio + 0.05)));
 
-    const ringStyle = biome === "saturn" ? { opacity: 0.95, color: "#e8d3a6" }
-      : biome === "jupiter" ? { opacity: 0.22, color: "#b9987a" }
-      : biome === "uranus" ? { opacity: 0.45, color: "#b8dbe6" }
-      : biome === "neptune" ? { opacity: 0.25, color: "#a9bfe8" }
-      : (!base.solid && planet?.hasRing) ? { opacity: 0.85, color: "#dcc9a4" } : null;
+    // ระบบสุริยะใช้ค่าตามลักษณะวงแหวนจริง ; ดาวนอกระบบเป็นภาพจำลอง สุ่มคงที่ตามชื่อดาว
+    const solarRings = { saturn: { opacity: 0.95, color: "#e8d3a6" }, jupiter: { opacity: 0.18, color: "#b9987a" },
+      uranus: { opacity: 0.3, color: "#b8dbe6" }, neptune: { opacity: 0.2, color: "#a9bfe8" } };
+    let ringStyle = solarRings[String(planet?.id || "").toLowerCase()] || null;
+    if (!ringStyle && ((!base.solid && planet?.hasRing) || solarRings[biome])) {
+      let h = 2166136261;
+      for (const ch of String(planet?.name || planet?.id || biome)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+      const rnd = () => (h = (Math.imul(h, 1664525) + 1013904223) >>> 0) / 4294967296;
+      const inner = 1.2 + 0.3 * rnd();
+      ringStyle = { opacity: 0.55 + 0.35 * rnd(), radii: [inner, inner + 0.6 + 0.4 * rnd()],
+        color: ["#dcc9a4", "#c9b8a0", "#b8dbe6", "#d8b48c"][Math.floor(rnd() * 4)] };
+    }
 
     return {
       ...base,
@@ -635,8 +642,8 @@
 
   // วงแหวนพาดฟ้า เหมือนมองจากละติจูดกลางของดาว (ศูนย์กลางวงอยู่ใต้ผู้สังเกต)
   function createRingArch(profile) {
-    const [ri, ro] = ({ jupiter: [1.4, 1.81], uranus: [1.64, 2.0], neptune: [1.7, 2.55] })[profile.biome] || [1.11, 2.35];
-    const R = 320, inner = R * ri, outer = R * ro, lat = 36 * Math.PI / 180;
+    const [ri, ro] = profile.ringStyle.radii || ({ jupiter: [1.3, 2.3], uranus: [1.64, 2.0], neptune: [1.7, 2.55] })[profile.biome] || [1.11, 2.35];
+    const R = 320, inner = R * ri, outer = R * ro, lat = 28 * Math.PI / 180;
     const mat = new THREE.ShaderMaterial({
       side: THREE.DoubleSide, transparent: true, depthWrite: false, fog: false,
       uniforms: { uColor: { value: new THREE.Color(profile.ringStyle.color) }, uOpacity: { value: profile.ringStyle.opacity },
@@ -667,7 +674,7 @@
     ring.rotation.x = -lat;
     ring.position.set(0, -R, 0);
     const holder = new THREE.Group();
-    holder.rotation.y = -0.32;
+    holder.rotation.y = -0.12;
     holder.add(ring);
     return holder;
   }
@@ -990,7 +997,7 @@
     skyScene.fog = surfaceScene.fog;
 
     surfaceCamera = new THREE.PerspectiveCamera(72, w / h, 0.1, 2400);
-    const startY = sampleTerrainHeight(0, 0, profile) + (profile.oceanOnly ? 2.4 : profile.biome === "cratered" ? 9 : 4.2);
+    const startY = sampleTerrainHeight(0, 0, profile) + (profile.oceanOnly ? 4.5 : profile.biome === "cratered" ? 12 : 7.5);
     surfaceCamera.position.set(0, startY, 0);
 
     // === GROUND / OCEAN ===
@@ -1600,8 +1607,8 @@
         if (d > lim) { p.x *= lim / d; p.z *= lim / d; }
         if (wallMesh) wallMesh.material.opacity = Math.max(0, Math.min(1, (d - lim + 15) / 15)) * 0.16;
         const groundY = sampleTerrainHeight(surfaceCamera.position.x, surfaceCamera.position.z, profile);
-        const eyeHeight = profile.oceanOnly ? 2.4 : profile.biome === "cratered" ? 9 : 4.2;
-        surfaceCamera.position.y = profile.isEarth ? Math.max(groundY, WATER_Y) + 2.4 : groundY + eyeHeight;
+        const eyeHeight = profile.oceanOnly ? 4.5 : profile.biome === "cratered" ? 12 : 7.5;
+        surfaceCamera.position.y = profile.isEarth ? Math.max(groundY, WATER_Y) + 4.5 : groundY + eyeHeight;
       }
 
       gasLayers.forEach((l) => {
