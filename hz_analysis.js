@@ -30,6 +30,22 @@ function bounds(sys) {
   if (mode === "kas") return { L, teff, outRange: false, min: 0.95 * Math.sqrt(L), max: 1.37 * Math.sqrt(L) };
   return { L, teff, outRange: teff < 2600 || teff > 7200, min: d(mode === "opt" ? C.rv : C.rg), max: d(mode === "opt" ? C.em : C.mg) };
 }
+// กลุ่มสำหรับเรียงรายชื่อ โดยยึดทฤษฎีตั้งต้น (cons) เสมอ ไม่ว่าจะเลือกทฤษฎีไหนอยู่
+// 2 = อยู่ใน HZ ตลอด, 3 = บางช่วง, 4 = เข้า HZ เฉพาะทฤษฎีอื่น, 5 = ไม่เข้าเลย
+window.hzListGroup = sys => {
+  if (!sys.star || !sys.planets) return 5;
+  const current = mode;
+  const status = m => {
+    mode = m;
+    const b = bounds(sys);
+    return getSystemHZStatus({ hzMinAU: b.min, hzMaxAU: b.max, planets: sys.planets.map(p => ({ ...p })) });
+  };
+  const base = status("cons");
+  let group = base.hasPermanent ? 2 : base.hasPartial ? 3 : 5;
+  if (group === 5 && ["opt", "kas"].some(m => { const s = status(m); return s.hasPermanent || s.hasPartial; })) group = 4;
+  mode = current;
+  return group;
+};
 function analyze(sys, p, b) {
   const a = parseFloat(p._resolvedAU || p.realDistAU) || resolvePlanetAU(sys, p);
   const e = Math.min(0.97, p._realEccentricity ?? resolvePlanetOrbitalElements(p).e ?? 0);
