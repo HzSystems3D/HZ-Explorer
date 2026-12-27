@@ -58,6 +58,7 @@ window.hzListGroup = sys => {
   mode = current;
   return group;
 };
+window.HZA = { THEORY, boundsFor(sys, k) { const old = mode; mode = k; const b = bounds(sys); mode = old; return b; } };
 function analyze(sys, p, b) {
   const a = parseFloat(p._resolvedAU || p.realDistAU) || resolvePlanetAU(sys, p);
   const e = Math.min(0.97, p._realEccentricity ?? resolvePlanetOrbitalElements(p).e ?? 0);
@@ -169,7 +170,7 @@ window.addEventListener("load", () => setTimeout(() => {
   document.body.appendChild(list);
   pick.onclick = ev => {
     ev.stopPropagation();
-    list.innerHTML = Object.entries(THEORY).map(([k, v]) => `<button type="button" data-th="${k}" style="display:block;width:100%;text-align:left;margin:3px 0;padding:8px;border-radius:8px;color:#fff;background:${mode === k ? "#047857" : "#0f172a"}">${mode === k ? "✓ " : ""}${v}</button>`).join("");
+    list.innerHTML = Object.entries(THEORY).map(([k, v]) => `<button type="button" data-th="${k}" style="display:block;width:100%;text-align:left;margin:3px 0;padding:8px;border-radius:8px;color:#fff;background:${mode === k ? "#047857" : "#0f172a"}">${mode === k ? "✓ " : ""}${v}</button>`).join("") + `<button type="button" data-th="cmp" style="display:block;width:100%;text-align:left;margin:3px 0;padding:8px;border-radius:8px;color:#fff;background:#334155">เปรียบเทียบทั้ง 5 (วงคนละสี)</button>`;
     const r = pick.getBoundingClientRect();
     list.style.top = `${r.bottom + 6}px`; list.style.left = `${Math.max(8, Math.min(r.left - 100, window.innerWidth - 298))}px`;
     list.hidden = !list.hidden;
@@ -177,7 +178,9 @@ window.addEventListener("load", () => setTimeout(() => {
   list.onclick = ev => {
     ev.stopPropagation();
     const k = ev.target.closest("[data-th]")?.dataset.th; if (!k) return;
-    mode = k; list.hidden = true; applyMode(); render();
+    list.hidden = true;
+    if (k === "cmp") return hzCompare.toggle();
+    hzCompare.toggle(false); mode = k; applyMode(); render();
   };
   document.addEventListener("click", () => { list.hidden = true; });
   applyMode();
