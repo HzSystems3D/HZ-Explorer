@@ -6,7 +6,13 @@
   #tb { flex: 1 1 0; min-width: 0; flex-wrap: wrap !important; }
   #tb .tb-tools { display: contents; }
   .tb-break { display: block; flex-basis: 100%; height: 0; }
-  #btn-hz-analysis { align-self: center; flex-shrink: 0; margin-left: 8px; }
+  #tb { gap: 6px !important; }
+  #tb button { font-size: 11px !important; }
+  .hz-logo { display: none !important; }
+  .hz-brandcol { flex-direction: column !important; align-items: flex-start !important; gap: 6px !important; flex-shrink: 0; }
+  .hz-brand { border: 1px solid #64748b; border-radius: 10px; padding: 5px 10px; max-width: 210px; }
+  .tb-side { display: flex; align-self: center; flex-shrink: 0; gap: 8px; margin-left: 8px; }
+  .tb-side > button { border: 1px solid #94a3b8 !important; border-radius: 10px; min-height: 42px; }
 }
 
 /* โทรศัพท์ (แนวตั้งและแนวนอน) : ย่อปุ่มและเรียงให้แน่น */
@@ -16,4 +22,12 @@
   #tb button, #btn-hz-analysis { font-size: 10px !important; padding: 4px 6px !important; min-height: 28px; }
   #tb-header { padding: 6px !important; gap: 4px !important; }
   #planet-drawer { max-height: 45vh !important; }
+}
+
+.speed-frame { display: contents; }
+
+/* จอสัมผัสทุกขนาด : กรอบตัวเลือกความเร็วและตัวเลือกดาว */
+@media (pointer: coarse) {
+  .speed-frame { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border: 1px solid #64748b; border-radius: 12px; }
+  #planet-selector-list > :not([class*="border-blue"]) { border: 1px solid #94a3b8 !important; }
 }
