@@ -1338,7 +1338,7 @@
       const nightTop = new THREE.Color(0x02040c), nightHor = new THREE.Color(0x0a1022);
       const sunBase = sunLight.color.clone(), discBase = star.material.color.clone(), warm = new THREE.Color(dSun);
       dayTick = () => {
-        const h = profile.tidalLocked ? 0.45 : -0.45 + ((performance.now() - started) / 240000) * Math.PI * 2; // กลางวัน 2 นาที กลางคืน 2 นาที
+        const h = window.HZHour != null && !profile.tidalLocked ? window.HZHour : profile.tidalLocked ? 0.45 : -0.45 + ((performance.now() - started) / 240000) * Math.PI * 2; // กลางวัน 2 นาที กลางคืน 2 นาที
         dir.copy(u).multiplyScalar(Math.cos(h)).addScaledVector(west, Math.sin(h));
         const day = THREE.MathUtils.smoothstep(dir.y, -0.12, 0.2);
         star.position.copy(dir).multiplyScalar(D); glow.position.copy(star.position); glow.quaternion.copy(skyCamera.quaternion);
