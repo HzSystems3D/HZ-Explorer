@@ -2400,8 +2400,10 @@ function getEllipticalRadiusAtAngle(semiMajorA, ecc, omegaRad, theta) {
   return (semiMajorA * (1 - ecc * ecc)) / Math.max(0.05, 1 + ecc * Math.cos(theta - omegaRad));
 }
 function getSchematicRadius(sys, p, theta) {
-  const e = Math.min(0.97, p._realEccentricity ?? p._eccentricity ?? 0);
-  return auToSchematicDistance(sys, getEllipticalRadiusAtAngle(p._resolvedAU, e, p._omegaRad || 0, theta));
+  // วงรีจริงที่มีดาวฤกษ์อยู่ที่จุดโฟกัส: ย่อระยะเฉพาะจุดใกล้สุดและไกลสุด
+  const ecc = Math.min(0.97, p._realEccentricity ?? p._eccentricity ?? 0);
+  const rp = auToSchematicDistance(sys, p._resolvedAU * (1 - ecc)), ra = auToSchematicDistance(sys, p._resolvedAU * (1 + ecc));
+  return getEllipticalRadiusAtAngle((rp + ra) / 2, (ra - rp) / (ra + rp), p._omegaRad || 0, theta);
 }
 function getPlanetDist(sys, p, angleOverride) {
   if (!isRealisticScale && p._resolvedAU > 0 && sys.hzMinAU) return getSchematicRadius(sys, p, angleOverride !== undefined ? angleOverride : (p.angle || 0));
