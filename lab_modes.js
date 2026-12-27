@@ -1,38 +1,54 @@
 // โหมดทดลอง: วงเปรียบเทียบ 5 ทฤษฎี, สถิติ, ที่มาและสูตร, ESI, เทียบกับโลก
 (() => {
 const DATA_DATE = "(ยังไม่ได้ระบุ)"; // ใส่วันที่ดึงข้อมูลจาก NASA ตรงนี้
-const COL = { cons: "#34d399", opt: "#facc15", kas: "#60a5fa", sel: "#f472b6", m5: "#fb923c" };
+const COL = { kas: "#22c55e", cons: "#3b82f6", opt: "#a855f7" };
 const $ = id => document.getElementById(id);
 const el = (tag, css, parent = document.body) => { const e = document.createElement(tag); e.style.cssText = css; parent.appendChild(e); return e; };
-const box = "position:fixed;z-index:85;border-radius:14px;background:#070d1cf2;border:1px solid #334155;color:#e2e8f0;font-size:12px;line-height:1.7;overflow:auto;";
+const box = "position:fixed;z-index:85;border-radius:14px;background:#171a21f2;border:1px solid #333a46;color:#e2e8f0;font-size:12px;line-height:1.7;overflow:auto;";
 const radius = (sys, au) => isRealisticScale ? au * getAuScale(sys) : auToSchematicDistance(sys, au);
 const au = (sys, p) => parseFloat(p._resolvedAU || p.realDistAU) || resolvePlanetAU(sys, p);
 let on = false, legend, group, key = "";
 
+// ช่วงรัศมีแต่ละช่วงใช้สีของทฤษฎีที่แคบที่สุดซึ่งครอบคลุม สีจึงไม่ผสมกัน
 function rings() {
   const sys = systemsData[currentSystemId];
   return Object.keys(COL).map(k => { const b = HZA.boundsFor(sys, k); return { k, b, r: [radius(sys, b.min), radius(sys, b.max)] }; });
 }
+function bands() {
+  const list = rings().sort((a, b) => (a.b.max - a.b.min) - (b.b.max - b.b.min));
+  const edges = list.flatMap(t => t.r).sort((a, b) => a - b);
+  return edges.slice(1).map((outer, i) => {
+    const inner = edges[i], mid = (inner + outer) / 2, top = list.find(t => mid >= t.r[0] && mid <= t.r[1]);
+    return top && outer > inner ? { inner, outer, color: COL[top.k] } : null;
+  }).filter(Boolean);
+}
 function showLegend() {
   legend.hidden = !on; if (!on) return;
-  legend.innerHTML = "<b>เปรียบเทียบ 5 ทฤษฎี</b> <button data-x style='float:right'>✕</button>" + rings().map(x =>
-    `<div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${COL[x.k]}"></span> ${HZA.THEORY[x.k]}<br><small>${x.b.min.toFixed(3)} – ${x.b.max.toFixed(3)} AU${x.b.outRange ? " (นอกช่วงสูตร)" : ""}</small></div>`).join("");
+  legend.innerHTML = "<button data-x style='float:right'>✕</button><b>เปรียบเทียบ 3 ทฤษฎี</b>" + rings().map(x =>
+    `<div style="margin-top:6px"><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:${COL[x.k]}"></span> ${HZA.THEORY[x.k]}<br><small style="color:#94a3b8">${x.b.min.toFixed(3)} – ${x.b.max.toFixed(3)} AU</small></div>`).join("");
+  place();
+}
+// วางมุมขวาบนใต้แถบเครื่องมือ และเลื่อนซ้ายเมื่อแผงข้อมูลดาวเปิดอยู่
+function place() {
+  const bar = $("btn-settings-toggle").closest(".glass-panel") || $("btn-settings-toggle").parentElement;
+  const drawer = $("planet-drawer"), open = !drawer.classList.contains("translate-x-full") && innerWidth > 900;
+  legend.style.top = bar.getBoundingClientRect().bottom + 10 + "px";
+  legend.style.right = (open ? drawer.offsetWidth + 28 : 16) + "px";
 }
 function toggle(v = !on) {
   on = v;
   if (on && showHabitableZone) toggleHabitableZone();
   key = ""; showLegend();
 }
-// เส้นประสลับช่วงกัน ทฤษฎีที่ขอบทับกันจึงยังเห็นครบทุกสี
-function draw2D() {
-  const x = canvas2D.width / 2 + panX, y = canvas2D.height / 2 + panY;
-  ctx2D.save(); ctx2D.lineWidth = 2.5;
-  rings().forEach((t, i) => t.r.forEach(r => {
-    ctx2D.strokeStyle = COL[t.k]; ctx2D.setLineDash([12, 48]); ctx2D.lineDashOffset = -i * 12;
-    ctx2D.beginPath(); ctx2D.arc(x, y, r * zoom2D, 0, Math.PI * 2); ctx2D.stroke();
-  }));
+window.hzCompareDraw = (x, y) => {
+  if (!on) return;
+  ctx2D.save();
+  bands().forEach(b => {
+    ctx2D.beginPath(); ctx2D.arc(x, y, b.outer * zoom2D, 0, Math.PI * 2); ctx2D.arc(x, y, b.inner * zoom2D, 0, Math.PI * 2, true);
+    ctx2D.globalAlpha = 0.5; ctx2D.fillStyle = b.color; ctx2D.fill();
+  });
   ctx2D.restore();
-}
+};
 function sync3D() {
   const next = on ? currentSystemId + isRealisticScale : "";
   if (next !== key && scene3D) {
@@ -40,14 +56,14 @@ function sync3D() {
     if (group) { scene3D.remove(group); group.children.forEach(c => { c.geometry.dispose(); c.material.dispose(); }); group = null; }
     if (on) {
       group = new THREE.Group();
-      rings().forEach((t, i) => t.r.forEach(r => {
-        const pts = [], at = j => new THREE.Vector3(r * Math.cos(j / 300 * 2 * Math.PI), 0, r * Math.sin(j / 300 * 2 * Math.PI));
-        for (let j = i; j < 300; j += 5) pts.push(at(j), at(j + 1));
-        group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: COL[t.k] })));
-      }));
+      bands().forEach(b => {
+        const geo = new THREE.RingGeometry(b.inner, b.outer, 128); geo.rotateX(-Math.PI / 2);
+        group.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: b.color, side: THREE.DoubleSide, transparent: true, opacity: 0.45, depthWrite: false })));
+      });
       scene3D.add(group);
     }
   }
+  if (on) place();
   requestAnimationFrame(sync3D);
 }
 
@@ -72,8 +88,7 @@ function sources() {
   return `<h3><b>ที่มาของข้อมูลและสูตร</b></h3><p><b>ข้อมูล:</b> NASA Exoplanet Archive<br><b>วันที่ดึงข้อมูล:</b> ${DATA_DATE}</p>
   <p><b>ขอบ HZ</b></p><ul>
   <li>Kopparapu et al. (2013; 2014): d = √(L / S_eff), S_eff เป็นพหุนามของ Teff−5780</li>
-  <li>Kasting et al. (1993): 0.95–1.37 AU × √L</li>
-  <li>Selsis et al. (2007): ขอบกรณีไม่มีเมฆ ปรับตาม Teff</li></ul>
+  <li>Kasting et al. (1993): 0.95–1.37 AU × √L</li></ul>
   <p><b>ESI (สูตร 2 ตัวแปรของ PHL @ UPR Arecibo)</b><br>ESI = 1 − √{½[((S−1)/(S+1))² + ((R−1)/(R+1))²]}<br>S = L/a² (โลก = 1), R = รัศมี (โลก = 1)</p>
   <p><b>ข้อจำกัด</b></p><ul><li>อันดับความดังจัดเอง</li><li>รัศมีบางดวงอาจเป็นค่าประมาณ</li><li>อยู่ใน HZ หรือ ESI สูง ไม่ได้แปลว่าอยู่อาศัยได้</li></ul>`;
 }
@@ -92,7 +107,7 @@ function planetInfo(p) {
 
 window.hzCompare = { toggle };
 window.addEventListener("load", () => setTimeout(() => {
-  legend = el("div", box + "left:8px;bottom:110px;padding:10px;max-width:280px;max-height:40vh"); legend.hidden = true;
+  legend = el("div", box + "padding:12px 14px;width:270px;max-height:50vh"); legend.hidden = true;
   legend.onclick = e => { if (e.target.closest("[data-x]")) toggle(false); };
   const panel = el("div", box + "right:8px;top:max(90px,12vh);bottom:8px;width:min(460px,calc(100vw - 16px));padding:14px;z-index:88"); panel.hidden = true;
   let open = "";
@@ -102,8 +117,6 @@ window.addEventListener("load", () => setTimeout(() => {
     b.onclick = () => { panel.hidden = !panel.hidden && open === name; open = name; panel.innerHTML = "<button data-x style='float:right'>✕</button>" + page(); };
   });
   panel.onclick = e => { if (e.target.closest("[data-x]")) panel.hidden = true; };
-
-  const r2 = window.render2D; window.render2D = (...args) => { r2(...args); if (on) draw2D(); };
   const card = el("div", "padding:10px;border-radius:10px;border:1px solid #334155;font-size:12px", $("info-hz-badge").parentElement);
   $("info-hz-badge").before(card); card.hidden = true;
   const show = window.showInfoDrawer;
