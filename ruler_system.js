@@ -22,8 +22,8 @@ function injectOrbitRulerButton() {
   rulerBtn.type = "button";
   rulerBtn.title = currentLang === "en" ? "Toggle Orbital AU Distance Ruler" : "เปิด/ปิด ไม้บรรทัดวัดระยะ AU ของดาว";
   rulerBtn.className = getRulerButtonClasses(showOrbitRuler);
-  const label = currentLang === "en" ? "Orbit Ruler" : "ไม้บรรทัดวงโคจร";
-  rulerBtn.innerHTML = `<i class="fa-solid fa-ruler text-xs"></i><span id="orbit-ruler-btn-label" class="hidden sm:inline">${label}</span>`;
+  const label = currentLang === "en" ? "Orbit Ruler" : "วัดระยะห่างดาว";
+  rulerBtn.innerHTML = `<i class="fa-solid fa-ruler text-xs"></i><span id="orbit-ruler-btn-label">${label}</span>`;
   rulerBtn.addEventListener("click", toggleOrbitRuler);
 
   anchorBtn.insertAdjacentElement("afterend", rulerBtn);
