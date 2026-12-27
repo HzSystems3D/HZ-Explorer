@@ -1233,20 +1233,29 @@ function getSystemOuterBoundary(sys) {
   return maxOuterR * (isRealisticScale ? 1.28 : 1.32);
 }
 
+// ระยะซูมออกไกลสุด = 1.5 เท่าของจุดไกลสุดของดาวดวงนอกสุด หรือขอบนอก HZ ถ้า HZ กว้างกว่า
+function getViewLimitRadius(sys) {
+  let outer = 0;
+  (sys.planets || []).forEach(p => {
+    for (let k = 0; k < 72; k++) outer = Math.max(outer, getPlanetDist(sys, p, k * Math.PI / 36) || 0);
+  });
+  const hz = getHZBounds(sys);
+  outer = Math.max(outer, hz.max || 0);
+  return outer > 0 ? outer * 1.5 : getSystemOuterBoundary(sys);
+}
+
 function getMinZoom2D(sys) {
-  const outerR = Math.max(10, getSystemOuterBoundary(sys || systemsData[currentSystemId]));
-  const halfMinDim = Math.max(180, Math.min(window.innerWidth || 1024, window.innerHeight || 768) * 0.48);
-  return Math.max(0.00005, Math.min(10, (halfMinDim / outerR) / ZOOM_FACTOR_MULT));
+  const limit = Math.max(10, getViewLimitRadius(sys || systemsData[currentSystemId]));
+  const halfMinDim = Math.max(180, Math.min(window.innerWidth || 1024, window.innerHeight || 768) * 0.5);
+  return Math.max(0.0000001, Math.min(10, halfMinDim / limit));
 }
 
 function getMaxCameraDistance3D(sys) {
-  const outerR = Math.max(20, getSystemOuterBoundary(sys || systemsData[currentSystemId]));
+  const limit = Math.max(10, getViewLimitRadius(sys || systemsData[currentSystemId]));
   const fovRad = ((camera3D && camera3D.fov) || 45) * Math.PI / 180;
   const aspect = Math.max(0.6, (window.innerWidth || 1024) / Math.max(1, window.innerHeight || 768));
   const tanHalfV = Math.tan(fovRad * 0.5);
-  const tanHalfH = tanHalfV * aspect;
-  const fitDist = outerR / Math.max(0.15, Math.min(tanHalfV, tanHalfH));
-  return Math.max(240, Math.min(3600000, fitDist * 1.25 * ZOOM_FACTOR_MULT));
+  return Math.min(3600000, limit / Math.min(tanHalfV, tanHalfV * aspect));
 }
 
 function clampViewZoomAndCamera() {
@@ -1953,7 +1962,7 @@ function injectGravityGridButton() {
   btn.type = "button";
   btn.title = currentLang === "en" ? "Toggle Spacetime Gravity Grid" : "เปิด/ปิด ตารางกาล-อวกาศจำลองแรงโน้มถ่วง";
   btn.className = "px-2 md:px-2.5 py-1.5 md:py-2 text-xs rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all border border-slate-700 flex items-center gap-1.5 relative z-[62] pointer-events-auto cursor-pointer";
-  btn.innerHTML = `<i class="fa-solid fa-border-all text-xs"></i><span id="gravity-grid-btn-label" class="hidden sm:inline">${currentLang === "en" ? "Spacetime Grid" : "ตารางแรงโน้มถ่วง"}</span>`;
+  btn.innerHTML = `<i class="fa-solid fa-border-all text-xs"></i><span id="gravity-grid-btn-label">${currentLang === "en" ? "Spacetime Grid" : "ตารางแรงโน้มถ่วง"}</span>`;
   btn.addEventListener("click", toggleGravityGrid);
   anchorBtn.insertAdjacentElement("afterend", btn);
 }
