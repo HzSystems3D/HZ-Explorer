@@ -1535,7 +1535,13 @@ function getIceGiantSpectralPalette(tempK, seed) {
   return { primary: new THREE.Color(0x5b7694), secondary: new THREE.Color(0x9eb2c4), deep: new THREE.Color(0x314359), accent: new THREE.Color(0xc4b093) };
 }
 
+// ยังไม่มีดาวเคราะห์นอกระบบดวงใดยืนยันว่ามีน้ำบนพื้นผิว จึงไม่วาดน้ำ/น้ำแข็ง (ยกเว้นโลก)
 function analyzePlanetComposition(p) {
+  const comp = classifyPlanetComposition(p);
+  if (comp && ["ocean_world", "temperate_rocky", "tundra_world", "ice_world"].includes(comp.biome) && !/^earth$/i.test(p?.id || "")) return { ...comp, biome: "rocky", waterRatio: 0 };
+  return comp;
+}
+function classifyPlanetComposition(p) {
   const idLower = String(p.id || "").toLowerCase();
   const nameLower = `${p.name || ""} ${p.nameEn || ""}`.toLowerCase();
   const textAll = `${p.desc || ""} ${p.descEn || ""} ${p.funFact || ""} ${p.funFactEn || ""}`.toLowerCase();
@@ -1567,7 +1573,7 @@ function analyzePlanetComposition(p) {
     return { biome: "temperate_rocky", tempK, densityGcm3: densityGcm3 || 5.3, waterRatio: densityGcm3 ? Math.max(0.22, Math.min(0.75, (6.2 - densityGcm3) / 2.2)) : 0.48 };
   }
   if (tempK > 450) return { biome: "venus", tempK, densityGcm3: densityGcm3 || 5.1, waterRatio: 0 };
-  if (tempK >= 250 || earthR < 0.9) return { biome: "cratered", tempK, densityGcm3: densityGcm3 || 5.0, waterRatio: 0 };
+  if (earthR < 0.9) return { biome: "cratered", tempK, densityGcm3: densityGcm3 || 5.0, waterRatio: 0 };
   return { biome: "rocky", tempK, densityGcm3: densityGcm3 || 5.0, waterRatio: 0 };
 }
 
