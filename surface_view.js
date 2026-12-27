@@ -31,6 +31,7 @@
   let stormBands = [];
   let windOffset = 0;
   let currentProfile = null;
+  let dayTick = null;
   let currentGroundMesh = null;
   let boundLookCleanup = null;
 
@@ -690,12 +691,13 @@
     }
     geo.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
     geo.setAttribute("normal", new THREE.Float32BufferAttribute(v.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0x5f8f32, roughness: 1, side: THREE.DoubleSide }), 9000);
+    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0x5f8f32, roughness: 1, side: THREE.DoubleSide }), 32000);
     const o = new THREE.Object3D(); let n = 0;
-    for (let i = 0; i < 12000 && n < 9000; i++) {
-      const x = (Math.random() - 0.5) * 120, z = (Math.random() - 0.5) * 120;
+    for (let i = 0; i < 40000 && n < 32000; i++) {
+      const r = 3 + 520 * Math.pow(Math.random(), 1.5), a = Math.random() * 6.283;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
       if (riverOffset(x, z) < 14) continue;
-      o.position.set(x, sampleTerrainHeight(x, z, profile), z); o.rotation.y = Math.random() * 6.28; o.scale.setScalar(0.7 + Math.random());
+      o.position.set(x, sampleTerrainHeight(x, z, profile), z); o.rotation.y = Math.random() * 6.28; o.scale.setScalar((0.7 + Math.random()) * (1 + r / 160));
       o.updateMatrix(); mesh.setMatrixAt(n++, o.matrix);
     }
     mesh.count = n; return mesh;
@@ -732,6 +734,7 @@
 
     const profile = getSurfaceProfile(planet, sys);
     currentProfile = profile;
+    profile.moons = (planet && planet._moons) || [];
 
     surfaceCanvas = document.createElement("canvas");
     surfaceCanvas.id = "surface-view-canvas";
@@ -1144,7 +1147,57 @@
     if (profile.isGas && currentGroundMesh) buildGas(profile);
 
     const ambientColor = profile.atmosphere === "none" ? 0x2a2e38 : 0x7a8a9c;
-    surfaceScene.add(new THREE.AmbientLight(ambientColor, profile.ambientLightIntensity));
+    const ambient = new THREE.AmbientLight(ambientColor, profile.ambientLightIntensity);
+    surfaceScene.add(ambient);
+
+    // === กลางวัน/กลางคืน: ดาวหมุนรอบตัวเอง 1 รอบ = 60 วินาที (ค่าจำลอง) ===
+    {
+      const D = star.position.length(), skyR = (skyScene.children[0].geometry.parameters.radius || D * 1.2) * 0.97;
+      const u = new THREE.Vector3(0, 0.5, -0.866), west = new THREE.Vector3(1, 0, 0), pole = u.clone().cross(west).normalize();
+      const airlessSky = profile.atmosphere === "none";
+      haloSprite.visible = core.visible = rays.visible = false;
+      // แสงเรืองคำนวณในเชดเดอร์ ไม่ใช้รูปภาพ จึงไม่มีเม็ดสีเพี้ยน
+      const size = Math.min(starRadius * 7, D * 1.6);
+      const glow = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+        uniforms: { uColor: { value: new THREE.Color(profile.starColor) }, uRays: { value: bigStar ? 0 : 1 }, uPower: { value: bigStar ? 0.3 : haloOpacity } },
+        vertexShader: "varying vec2 p; void main(){ p = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+        fragmentShader: "uniform vec3 uColor; uniform float uRays, uPower; varying vec2 p; void main(){ float r = length(p), k = max(0.0, 1.0 - r); float ray = uRays * pow(abs(cos(atan(p.y, p.x) * 6.0)), 160.0) * k; float a = pow(k, 2.6) * uPower + ray * 0.6; gl_FragColor = vec4(mix(uColor, vec3(1.0), pow(k, 4.0)), a); }"
+      }));
+      glow.renderOrder = 3; skyScene.add(glow);
+      const heavens = new THREE.Group(); skyScene.add(heavens);
+      const pts = [];
+      for (let n = 0; n < 2500; n++) {
+        const y = Math.random() * 2 - 1, a = Math.random() * 6.283, q = Math.sqrt(1 - y * y);
+        pts.push(skyR * q * Math.cos(a), skyR * y, skyR * q * Math.sin(a));
+      }
+      const starGeo = new THREE.BufferGeometry(); starGeo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+      const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false });
+      heavens.add(new THREE.Points(starGeo, starMat));
+      (profile.moons || []).slice(0, 5).forEach((m, n) => { // มีเฉพาะดาวบริวารที่ยืนยันแล้วของระบบสุริยะ
+        const moon = new THREE.Mesh(new THREE.SphereGeometry(n ? skyR * 0.007 : skyR * 0.016, 24, 16), new THREE.MeshBasicMaterial({ color: m.color || 0xc9ccd1, fog: false }));
+        const a = 0.55 + n * 0.5;
+        moon.position.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(west, -Math.sin(a)).addScaledVector(pole, 0.12 * (n % 3)).normalize().multiplyScalar(skyR * 0.92);
+        heavens.add(moon);
+      });
+      const base = { irr: skyMat.uniforms.uIrradiance.value, sun: sunLight.intensity, amb: ambient.intensity, fog: surfaceScene.fog.color.clone() };
+      const started = performance.now(), dir = new THREE.Vector3();
+      dayTick = () => {
+        const h = -0.45 + ((performance.now() - started) / 60000) * Math.PI * 2;
+        dir.copy(u).multiplyScalar(Math.cos(h)).addScaledVector(west, Math.sin(h));
+        const day = THREE.MathUtils.smoothstep(dir.y, -0.12, 0.2);
+        star.position.copy(dir).multiplyScalar(D); glow.position.copy(star.position); glow.quaternion.copy(skyCamera.quaternion);
+        star.visible = glow.visible = dir.y > -0.1;
+        heavens.quaternion.setFromAxisAngle(pole, h);
+        starMat.opacity = airlessSky ? 0.9 : 1 - day;
+        skyMat.uniforms.uIrradiance.value = base.irr * (0.04 + 0.96 * day);
+        surfaceScene.fog.color.copy(base.fog).multiplyScalar(0.05 + 0.95 * day);
+        sunLight.position.copy(dir).multiplyScalar(500);
+        sunLight.intensity = base.sun * THREE.MathUtils.clamp(dir.y * 5, 0, 1);
+        ambient.intensity = base.amb * (0.3 + 0.7 * day);
+        clouds.forEach(c => { c.material.color.setScalar(0.08 + 0.92 * day); });
+      };
+    }
 
     // === CLOUDS / GAS MIST ===
     if (profile.hasClouds) {
@@ -1416,6 +1469,7 @@
       skyCamera.position.set(0, surfaceCamera.position.y, 0);
       skyCamera.updateMatrixWorld();
       [dustParticles, rainParticles].forEach((o) => o && o.position.set(surfaceCamera.position.x, 0, surfaceCamera.position.z));
+      if (dayTick) dayTick();
       surfaceRenderer.clear();
       surfaceRenderer.render(skyScene, skyCamera);
       surfaceRenderer.clearDepth();
