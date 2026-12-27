@@ -11,12 +11,56 @@
 @media(orientation:portrait){#tr .main{grid-template:minmax(0,1fr) minmax(0,1.2fr)/1fr}}`;
   document.head.append(css);
 
+  // ผิวดาวฤกษ์: มืดคล้ำที่ขอบ + แกรนูล + จุดมืด ปรับตามอุณหภูมิดาว
+  function starSurface(color, temp, seed) {
+    const n = 640, c = document.createElement("canvas"); c.width = c.height = n;
+    const g = c.getContext("2d"); g.fillStyle = color; g.fillRect(0, 0, 1, 1);
+    const base = [...g.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    let s = seed % 2147483646 + 1;
+    const rand = () => (s = s * 16807 % 2147483647) / 2147483647;
+    const hash = (x, y, z) => { const v = Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + seed % 97) * 43758.5453; return v - Math.floor(v); };
+    const noise = (x, y, z) => {
+      const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), f = (t) => t * t * (3 - 2 * t), m = (a, b, t) => a + (b - a) * t;
+      const u = f(x - i), v = f(y - j), w = f(z - k);
+      const q = (d) => m(m(hash(i, j, k + d), hash(i + 1, j, k + d), u), m(hash(i, j + 1, k + d), hash(i + 1, j + 1, k + d), u), v);
+      return m(q(0), q(1), w);
+    };
+    // M/K จุดมืดมาก เม็ดแกรนูลเล็กใหญ่ชัด, A/F ผิวเรียบกว่า
+    const count = temp < 4000 ? 11 : temp < 5300 ? 7 : temp < 6300 ? 4 : temp < 7500 ? 1 : 0;
+    const grain = temp > 7500 ? 0.05 : temp > 6300 ? 0.1 : 0.17;
+    const spots = Array.from({ length: count }, () => {
+      const lat = (rand() < 0.5 ? -1 : 1) * (0.1 + rand() * 0.4), lon = (rand() - 0.5) * 2.4;
+      return [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon), 0.02 + rand() * rand() * (temp < 4000 ? 0.12 : 0.07)];
+    });
+    const img = g.createImageData(n, n);
+    for (let py = 0; py < n; py++) for (let px = 0; px < n; px++) {
+      const x = (px + 0.5) / n * 2 - 1, y = (py + 0.5) / n * 2 - 1, r2 = x * x + y * y;
+      if (r2 > 1) continue;
+      const z = Math.sqrt(1 - r2), m = 1 - z;
+      const limb = 1 - 0.4 * m - 0.26 * m * m;
+      let v = limb * (1 + grain * ((noise(x * 55, y * 55, z * 55) - 0.5) * 1.3 + (noise(x * 120, y * 120, z * 120) - 0.5) * 0.7));
+      v *= 1 + 0.12 * (noise(x * 5, y * 5, z * 5) - 0.5);
+      v += Math.max(0, noise(x * 14 + 9, y * 14, z * 14) - 0.66) * m * 0.9; // ฟาคูลาสว่างใกล้ขอบ
+      const wobble = 1 + 0.5 * (noise(x * 40, y * 40, z * 40) - 0.5);
+      for (const [sx, sy, sz, size] of spots) {
+        const d = Math.hypot(x - sx, y - sy, z - sz) * wobble / size;
+        if (d < 1) v *= d < 0.5 ? 0.32 : 0.62 + 0.1 * noise(x * 200, y * 200, z * 200);
+      }
+      const o = (py * n + px) * 4, hot = Math.max(0, z - 0.55) * 0.55;
+      const tint = [1, 1 - 0.18 * m, 1 - 0.42 * m]; // ขอบดาวอมส้มแดง
+      for (let ch = 0; ch < 3; ch++) img.data[o + ch] = (base[ch] + (255 - base[ch]) * hot) * tint[ch] * v * 1.06;
+      img.data[o + 3] = 255 * Math.min(1, (1 - Math.sqrt(r2)) * n / 2);
+    }
+    g.putImageData(img, 0, 0);
+    return c;
+  }
+
   function open() {
     const sys = systemsData[currentSystemId], p = selectedObject;
     if (!sys || !p || p === sys.star || document.getElementById("tr")) return;
     const Rs = parseStarSolarRadius(sys), Rp = parsePlanetEarthRadius(p), M = parseStarSolarMass(sys);
     const a = p._resolvedAU || resolvePlanetAU(sys, p), k = Rp * 0.009158 / Rs, aR = a * 215.03 / Rs;
-    const P = 365.25 * Math.sqrt(a ** 3 / M), color = sys.star.color || "#ffd27a";
+    const P = Number(p.periodDays) > 0 ? Number(p.periodDays) : 365.25 * Math.sqrt(a ** 3 / M), color = sys.star.color || "#ffd27a";
     const el = document.createElement("div"); el.id = "tr";
     el.innerHTML = `<div class="top"><b></b><button type="button" data-x>✕ กลับ</button></div><div class="main">
 <div class="box"><canvas data-sky></canvas><small>ภาพจำลองมุมมองที่ขยายให้เห็นผิวดาว กล้องจริงเห็นดาวฤกษ์เป็นจุดแสง และวัดได้เพียงความสว่างที่ลดลง</small></div>
@@ -25,7 +69,7 @@
 <label>พารามิเตอร์การกระทบ (Impact parameter) <input data-b type="range" min="0" max="0.95" step="0.05" value="0" style="flex:1"><span data-bv>0</span></label>
 <label><input data-noise type="checkbox" checked> จุดข้อมูลแบบมีสัญญาณรบกวน (จำลอง)</label>
 <button type="button" data-play>หยุดชั่วคราว</button><dl></dl>
-<small>ความลึก ≈ (Rp/R★)² • คาบคำนวณจากกฎเคปเลอร์ข้อสาม • คิดการมืดคล้ำที่ขอบดาว (limb darkening) ด้วยค่าประมาณ u₁=0.4, u₂=0.26 • สมมติวงโคจรกลมและแนวโคจรตัดหน้าดาวพอดี ของจริงดาวเคราะห์นี้อาจไม่ผ่านหน้าเมื่อมองจากโลก • ช่วงแกน Y ปรับตามดาวแต่ละดวง ให้เทียบความลึกจากตัวเลขเปอร์เซ็นต์ • ระดับสัญญาณรบกวนเป็นค่าสุ่มจำลอง • วงบรรยากาศรอบดาวเคราะห์เป็นภาพประกอบ ไม่ได้ยืนยันว่าดาวดวงนั้นมีบรรยากาศ</small></div></div>`;
+<small>ความลึก ≈ (Rp/R★)² • คาบใช้ค่าจากข้อมูลดาว (ถ้าไม่มีจะคำนวณจากกฎเคปเลอร์ข้อสาม) • ลายผิวดาวเป็นภาพจำลอง ไม่นำไปคิดในกราฟ • คิดการมืดคล้ำที่ขอบดาว (limb darkening) ด้วยค่าประมาณ u₁=0.4, u₂=0.26 • สมมติวงโคจรกลมและแนวโคจรตัดหน้าดาวพอดี ของจริงดาวเคราะห์นี้อาจไม่ผ่านหน้าเมื่อมองจากโลก • ช่วงแกน Y ปรับตามดาวแต่ละดวง ให้เทียบความลึกจากตัวเลขเปอร์เซ็นต์ • ระดับสัญญาณรบกวนเป็นค่าสุ่มจำลอง • วงบรรยากาศรอบดาวเคราะห์เป็นภาพประกอบ ไม่ได้ยืนยันว่าดาวดวงนั้นมีบรรยากาศ</small></div></div>`;
     el.querySelector(".top b").textContent = `Transit: ${p.name} ผ่านหน้า ${sys.star.name || sys.name}`;
     document.body.append(el);
     const $ = s => el.querySelector(s), sky = $("[data-sky]"), lc = $("[data-lc]");
@@ -34,7 +78,8 @@
     const rnd = (lo, hi) => lo + (hi - lo) * ((seed = seed * 16807 % 2147483647) / 2147483647);
     rnd(0, 1); rnd(0, 1);
     const below = rnd(1.15, 2.3), above = rnd(0.2, 0.9), noise = rnd(0.04, 0.3);
-    let b = 0, t = 0, last = performance.now(), paused = false, pts = [];
+    const surface = starSurface(color, Number(sys.star.temp) || 5778, [...String(sys.star.name || p.name)].reduce((v, ch) => (v * 31 + ch.codePointAt(0)) % 2147483647, 7));
+let b = 0, t = 0, last = performance.now(), paused = false, pts = [];
     const S = 1.5 + k; // ระยะเริ่มและจบ หน่วยรัศมีดาว
     const flux = x => {
       let sum = 0, n = 0;
@@ -63,6 +108,7 @@
       g.save(); g.shadowColor = color; g.shadowBlur = R * 0.3 * glow * dpr; g.fillStyle = color;
       for (let i = 0; i < (glow > 0.75 ? 2 : 1); i++) { g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill(); }
       g.restore();
+      g.drawImage(surface, cx - R, cy - R, 2 * R, 2 * R);
       const px = cx + x * R, py = cy + b * R, pr = Math.max(2, k * R);
       g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip(); // แสงดาวหักเหผ่านบรรยากาศ เห็นเฉพาะตอนอยู่หน้าดาว
       const air = g.createRadialGradient(px, py, pr, px, py, pr * 1.45);
