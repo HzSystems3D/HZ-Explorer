@@ -262,7 +262,7 @@ function syncToolbarStates() {
           ? "px-2 md:px-2.5 py-1.5 md:py-2 text-xs rounded-lg bg-rose-600/35 text-rose-200 hover:bg-rose-600/45 transition-all border border-rose-400/70 shadow-[0_0_12px_rgba(251,113,133,0.28)] flex items-center gap-1.5 relative z-[62] pointer-events-auto cursor-pointer"
           : "px-2 md:px-2.5 py-1.5 md:py-2 text-xs rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all border border-slate-700 flex items-center gap-1.5 relative z-[62] pointer-events-auto cursor-pointer");
     const rulerLabel = rulerBtn.querySelector("#orbit-ruler-btn-label") || rulerBtn.querySelector("span");
-    if (rulerLabel) rulerLabel.textContent = currentLang === "en" ? "Orbit Ruler" : "ที่วัดระยะห่างดาว";
+    if (rulerLabel) rulerLabel.textContent = currentLang === "en" ? "Orbit Ruler" : "เครื่องมือวัดระยะห่าง";
   }
 
   const iconPlay = document.getElementById("icon-play-pause");
@@ -339,11 +339,11 @@ function setLanguage(lang) {
   if (gridBtnLabel) gridBtnLabel.textContent = currentLang === "en" ? "Spacetime Grid" : "ตารางแรงโน้มถ่วง";
 
   const rulerBtnLabel = document.getElementById("orbit-ruler-btn-label");
-  if (rulerBtnLabel) rulerBtnLabel.textContent = currentLang === "en" ? "Orbit Ruler" : "ที่วัดระยะห่างดาว";
+  if (rulerBtnLabel) rulerBtnLabel.textContent = currentLang === "en" ? "Orbit Ruler" : "เครื่องมือวัดระยะห่าง";
 
   const rulerBtn = document.getElementById("btn-ruler-toggle");
   if (rulerBtn) {
-    rulerBtn.title = currentLang === "en" ? "Toggle Orbital AU Distance Ruler" : "เปิด/ปิด ที่วัดระยะห่างดาว";
+    rulerBtn.title = currentLang === "en" ? "Toggle Orbital AU Distance Ruler" : "เปิด/ปิด เครื่องมือวัดระยะห่าง";
   }
 
   const searchInput = document.getElementById("system-search-input");
@@ -2915,6 +2915,7 @@ function render2D() {
   const starBaseR = getStarBaseRadius(sys), starRadiusScreen = isRealisticScale ? starBaseR * zoom2D : Math.min(24, Math.max(16, starBaseR)) * zoom2D;
 
   draw2DGravityGrid(sys, centerX, centerY, starRadiusScreen);
+  if (window.hzCompareDraw) hzCompareDraw(centerX, centerY);
 
   if (showHabitableZone) {
     const hz = getHZBounds(sys);
@@ -3630,7 +3631,7 @@ function addPlanetRowToModal() {
   if (!container) return;
   const idx = container.children.length + 1, row = document.createElement("div");
   row.className = "grid grid-cols-12 gap-2 items-center bg-slate-900/90 p-2.5 rounded-lg border border-slate-800";
-  row.innerHTML = `<input type="text" placeholder="${t("planetNamePlaceholder")} ${idx}" class="p-name col-span-8 w-full min-w-0 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white" required><input type="color" value="${idx === 2 ? "#3b82f6" : "#38bdf8"}" class="p-color col-span-2 w-8 h-8 rounded cursor-pointer bg-transparent border-0"><button type="button" onclick="this.parentElement.remove()" class="col-span-2 text-slate-500 hover:text-rose-400 text-xs px-1"><i class="fa-solid fa-trash"></i></button><input type="number" step="0.001" min="0.001" placeholder="ระยะ AU" value="${(idx * 0.45).toFixed(2)}" class="p-dist col-span-4 w-full min-w-0 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white" required><input type="number" step="0.01" min="0.2" placeholder="รัศมี R⊕" value="${idx === 2 ? 1.0 : 1.4}" class="p-size col-span-4 w-full min-w-0 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white" required><input type="number" step="any" min="0" placeholder="มวล M⊕ (ถ้ารู้)" class="p-mass col-span-4 w-full min-w-0 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white">`;
+  row.innerHTML = `<input type="text" placeholder="${currentLang === "en" ? "Planet name" : "ชื่อดาวเคราะห์"} ${idx}" class="p-name col-span-8 w-full min-w-0 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white" required><input type="color" value="${idx === 2 ? "#3b82f6" : "#38bdf8"}" class="p-color col-span-2 w-8 h-8 rounded cursor-pointer bg-transparent border-0"><button type="button" onclick="this.parentElement.remove()" class="col-span-2 text-slate-500 hover:text-rose-400 text-xs px-1"><i class="fa-solid fa-trash"></i></button><input type="number" step="0.001" min="0.001" placeholder="ระยะ AU" value="${(idx * 0.45).toFixed(2)}" class="p-dist col-span-4 w-full min-w-0 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white" required><input type="number" step="0.01" min="0.2" placeholder="รัศมี R⊕" value="${idx === 2 ? 1.0 : 1.4}" class="p-size col-span-4 w-full min-w-0 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white" required><input type="number" step="any" min="0" placeholder="มวล M⊕" class="p-mass col-span-4 w-full min-w-0 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white">`;
   container.appendChild(row);
 }
 
