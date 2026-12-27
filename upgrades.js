@@ -3,16 +3,18 @@ const $=id=>document.getElementById(id), n=v=>parseFloat(String(v??"").replace(/
 const esc=s=>String(s??"—").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const R=p=>n(p.realRadiusEarth)||parsePlanetEarthRadius(p);
 // ประเภทดาวเคราะห์ (เกณฑ์รัศมีและอุณหภูมิอย่างง่าย)
-const TYPES={rocky:["ดาวเคราะห์หิน",r=>r<1.6],hotRock:["ดาวเคราะห์หินร้อน",(r,t)=>r<1.6&&t>=700],mini:["ดาวเคราะห์มินิเนปจูน",r=>r>=1.6&&r<3.5],
-gasS:["ดาวเคราะห์ประเภทเนปจูน",r=>r>=3.5&&r<8],gasL:["ดาวเคราะห์แก๊สยักษ์",r=>r>=8],hotJ:["ดาวพฤหัสบดีร้อน",(r,t)=>r>=8&&t>=1000],
-temp:["ดาวเคราะห์อุณหภูมิปานกลาง",(r,t)=>t>=200&&t<=320],cold:["ดาวเคราะห์เย็น",(r,t)=>t<200]};
+const TYPES={rocky:["ดาวเคราะห์หิน (Terrestrial)",r=>r<1.6],hotRock:["ดาวเคราะห์หินร้อน (Hot rocky)",(r,t)=>r<1.6&&t>=700],mini:["มินิเนปจูน (Sub-Neptune)",r=>r>=1.6&&r<3.5],
+gasS:["ดาวเคราะห์คล้ายเนปจูน (Neptune-like)",r=>r>=3.5&&r<8],gasL:["ดาวเคราะห์แก๊สยักษ์ (Gas giant)",r=>r>=8],hotJ:["Hot Jupiter",(r,t)=>r>=8&&t>=1000],
+temp:["ดาวเคราะห์เขตอบอุ่น (Temperate)",(r,t)=>t>=200&&t<=320],cold:["ดาวเคราะห์เขตเย็น (Cold)",(r,t)=>t<200]};
 const is=(p,k)=>TYPES[k][1](R(p),n(p.temp));
 window.hzTypes=new Set();
+window.hzTypeLabels=()=>[...hzTypes].map(k=>TYPES[k][0]);
 window.hzTypeMatch=s=>!hzTypes.size||(s.planets||[]).some(p=>[...hzTypes].some(k=>is(p,k)));
 const render=window.renderAdvancedFilterModalBody;
 window.renderAdvancedFilterModalBody=()=>{render();const h=[...document.querySelectorAll("span")].find(e=>/^(คำขึ้นต้น|Catalog Name)/.test(e.textContent.trim()));if(!h)return;
 const sec=h.closest("div").parentElement,box=document.createElement("div");box.innerHTML='<p class="text-xs font-bold text-slate-200 mb-2">ประเภทดาวเคราะห์ในระบบ (มีอย่างน้อย 1 ดวง)</p>';
-for(const k in TYPES){const b=document.createElement("button");b.type="button";b.textContent=TYPES[k][0];b.className="mr-1.5 mb-1.5 px-2.5 py-1.5 rounded-lg text-[11px] border "+(hzTypes.has(k)?"bg-blue-600 border-blue-400 text-white":"bg-slate-800 border-slate-700 text-slate-300");
+for(const k in TYPES){const b=document.createElement("button");b.type="button";b.textContent=(hzTypes.has(k)?"☑ ":"☐ ")+TYPES[k][0];b.className="mr-1.5 mb-1.5 px-2.5 py-1.5 rounded-lg text-[11px] border "+(hzTypes.has(k)?"bg-blue-600 border-blue-400 text-white":"bg-slate-800 border-slate-700 text-slate-300");
+if(hzTypes.has(k)){b.style.setProperty("background","#345a96","important");b.style.setProperty("color","#fff","important");}
 b.onclick=()=>{hzTypes.has(k)?hzTypes.delete(k):hzTypes.add(k);renderAdvancedFilterModalBody();renderSystemList();};box.append(b);}sec.before(box);};
 // แผงข้อมูลระบบ
 function info(key){
@@ -54,6 +56,20 @@ const css="width:60px!important;height:60px!important;min-width:60px!important;f
 o.style.cssText="position:fixed;top:12px;right:12px;z-index:50;background:#1e293b;color:#fff;border:1px solid #475569;"+css+"display:none";
 x.onclick=()=>{bar.style.setProperty("display","none","important");o.style.display="flex"};o.onclick=()=>{bar.style.display="";o.style.display="none";dispatchEvent(new Event("resize"))};document.body.append(o);
 const place=()=>{gear.before(x,a);x.style.cssText=css+"background:#1e293b;border:1px solid #475569;color:#fff";a.style.cssText+=css;gear.style.cssText+=css;gear.parentElement.style.flexWrap="nowrap";gear.parentElement.style.gap="8px";};
-place();matchMedia("(pointer: coarse) and (min-width: 700px) and (max-width: 1400px) and (min-height: 501px)").addEventListener("change",()=>setTimeout(place));},500));
+place();x.style.setProperty("font-size","30px","important");o.style.setProperty("font-size","40px","important");
+const gi=gear.querySelector("i,svg");if(gi){gi.style.setProperty("font-size","28px","important");}matchMedia("(pointer: coarse) and (min-width: 700px) and (max-width: 1400px) and (min-height: 501px)").addEventListener("change",()=>setTimeout(()=>{place();x.style.setProperty("font-size","30px","important")}));},500));
+function snap(){
+ const is3D=!$("canvas-container-3d").classList.contains("hidden");
+ if(is3D)renderer3D.render(scene3D,camera3D);
+ const src=is3D?renderer3D.domElement:canvas2D,c=document.createElement("canvas");c.width=src.width;c.height=src.height;
+ const g=c.getContext("2d");g.fillStyle="#02040a";g.fillRect(0,0,c.width,c.height);g.drawImage(src,0,0);
+ const url=c.toDataURL("image/png"),bin=atob(url.split(",")[1]),file=new File([Uint8Array.from(bin,ch=>ch.charCodeAt(0))],"hz-"+Date.now()+".png",{type:"image/png"});
+ if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});
+ else{const a=document.createElement("a");a.href=url;a.download=file.name;a.click();}
+}
+const cam=document.createElement("button");cam.type="button";cam.title="ถ่ายภาพ";
+cam.innerHTML='<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+cam.style.cssText="position:fixed;right:20px;bottom:28px;z-index:40;width:60px;height:60px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#1e293b;border:1px solid #64748b;color:#fff";
+cam.onclick=snap;document.body.append(cam);
 renderSystemList();
 })();
