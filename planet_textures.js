@@ -25,6 +25,7 @@
       const c = tex.image;
       c.width = img.width; c.height = img.height;
       c.getContext("2d").drawImage(img, 0, 0);
+      c._real = true;
       tex.dispose();
       tex.needsUpdate = true;
     };
@@ -139,8 +140,8 @@
   const original2D = window.get2DPlanetSprite, sprites = new WeakMap();
   window.get2DPlanetSprite = function (p) {
     const name = String(p?.name || "").trim(), id = String(p?.id || "").trim();
-    if (MAPS.some(([re]) => re.test(name) || re.test(id))) return original2D.apply(this, arguments);
     const map = window.get3DPlanetTexture(p).image;
+    if (!map._real && MAPS.some(([re]) => re.test(name) || re.test(id))) return original2D.apply(this, arguments);
     if (sprites.has(map)) return sprites.get(map);
     const size = 256, half = (size - 1) / 2, radius = half - 1;
     const out = document.createElement("canvas");
