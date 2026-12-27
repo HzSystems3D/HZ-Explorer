@@ -45,7 +45,7 @@ function toggle(v = !on) {
   if (on) wasOn = showHabitableZone;
   if (showHabitableZone !== (on || wasOn)) toggleHabitableZone();
   else if (hzMesh3D) hzMesh3D.visible = showHabitableZone && !on;
-  key = ""; showLegend();
+  key = null; showLegend();
 }
 window.hzCompareDraw = (x, y) => {
   if (!on) return;
@@ -99,21 +99,34 @@ function stats() {
     res.map(r => `<tr><td style="color:${COL[r.k]}">${r.k}</td>${Object.values(r.by).map(v => `<td>${v}</td>`).join("")}</tr>`).join("") + "</table>";
 }
 function sources() {
-  return `<h3><b>ที่มาของข้อมูลและสูตร</b></h3><p><b>ข้อมูล:</b> NASA Exoplanet Archive<br><b>วันที่ดึงข้อมูล:</b> ${DATA_DATE}</p>
-  <p><b>ขอบ HZ</b></p><ul>
-  <li>Kopparapu et al. (2013; 2014): d = √(L / S_eff), S_eff เป็นพหุนามของ Teff−5780</li>
-  <li>Kasting et al. (1993): 0.95–1.37 AU × √L</li></ul>
-  <p><b>ESI (สูตร 2 ตัวแปรของ PHL @ UPR Arecibo)</b><br>ESI = 1 − √{½[((S−1)/(S+1))² + ((R−1)/(R+1))²]}<br>S = L/a² (โลก = 1), R = รัศมี (โลก = 1)</p>
-  <p><b>ข้อจำกัด</b></p><ul><li>อันดับความดังจัดเอง</li><li>รัศมีบางดวงอาจเป็นค่าประมาณ</li><li>อยู่ใน HZ หรือ ค่า ESI สูง มิได้บ่งชี้ว่าดาวเคราะห์เอื้อต่อการอยู่อาศัย</li></ul>`;
+  const item = (title, body) => `<div style="${FRAME}"><b>${title}</b><br>${body}</div>`;
+  const group = (title, body) => `<div style="margin-top:12px;padding:10px;border:1px solid #94a3b8;border-radius:12px"><b style="font-size:13px">${title}</b>${body}</div>`;
+  return `<h3><b>ที่มาของข้อมูลและสูตร</b></h3>` +
+    group("แหล่งข้อมูล", item("NASA Exoplanet Archive", `วันที่ดึงข้อมูล: ${DATA_DATE}`)) +
+    group("ข้อมูลระยะและวงโคจร", item("ค่าที่ใช้", "ครึ่งแกนเอก (a), ความรี (e), คาบการโคจร (P)")) +
+    group("ข้อมูลระบบดาว", item("ดาวฤกษ์แม่", "อุณหภูมิผิว (Teff), รัศมี, มวล, กำลังส่องสว่าง (L), ชนิดสเปกตรัม")) +
+    group("ข้อมูลดาวเคราะห์", item("ค่าที่ใช้", "รัศมี, มวล, อุณหภูมิ บางค่าอาจเป็นค่าประมาณ")) +
+    group("สูตรที่ใช้คำนวณ",
+      item("กำลังส่องสว่าง (กรณีไม่มีค่าในข้อมูล)", "L = R² (Teff / 5772)⁴") +
+      item("ขอบ HZ: Kopparapu et al. (2013; 2014)", "d = √(L / S_eff)<br>S_eff = S₀ + aT + bT² + cT³ + dT⁴<br>T = Teff − 5780 (Teff อยู่ในช่วง 2600–7200 K)<br>ค่าสัมประสิทธิ์อยู่ในไฟล์ hz_analysis.js") +
+      item("ขอบ HZ: Kasting et al. (1993)", "0.95√L ถึง 1.37√L (หน่วย AU)") +
+      item("ครึ่งแกนเอก (กรณีไม่มีค่าในข้อมูล)", "a = ∛(M P²) โดย P มีหน่วยเป็นปี") +
+      item("จุดใกล้และไกลดาวฤกษ์ที่สุด", "q = a(1 − e), Q = a(1 + e)") +
+      item("ร้อยละของเวลาที่อยู่ใน HZ", "M = E − e sin E, r = a(1 − e cos E)<br>สุ่มตำแหน่งตามเวลา 720 จุด") +
+      item("พลังงานที่ได้รับเทียบโลก", "S = L / a²") +
+      item("รัศมีจากหน่วยดาวพฤหัสบดี", "R⊕ = R_J × 11.209") +
+      item("ความหนาแน่น", "ρ = 5.51 × M / R³ (g/cm³)") +
+      item("ดัชนีความคล้ายโลก: PHL @ UPR Arecibo (2 ตัวแปร)", "ESI = 1 − √{½[((S−1)/(S+1))² + ((R−1)/(R+1))²]}")) +
+    group("ข้อจำกัด", item("ข้อควรทราบ", "อันดับความมีชื่อเสียงจัดโดยผู้พัฒนา<br>การอยู่ใน HZ หรือมีค่า ESI สูง มิได้บ่งชี้ว่าดาวเคราะห์เอื้อต่อการอยู่อาศัย"));
 }
 
 function planetInfo(p) {
   const sys = systemsData[currentSystemId], a = au(sys, p), R = p._parsedEarthR ?? parsePlanetEarthRadius(p);
   const S = HZA.boundsFor(sys, "cons").L / (a * a), d = v => (v - 1) / (v + 1);
   const esi = 1 - Math.sqrt((d(S) ** 2 + d(R) ** 2) / 2), yr = parseFloat(p.periodDays);
-  const size = v => Math.max(6, 64 * v / Math.max(1, R));
+  const size = v => Math.max(10, 64 * v / Math.max(1, R));
   const name = String(getDisplayPlanetName(p));
-  const dot = (v, c, label) => `<div style="${FRAME};flex:1;min-width:0;text-align:center"><div style="height:70px;display:flex;align-items:center;justify-content:center"><div style="width:${size(v)}px;height:${size(v)}px;border-radius:50%;background:${c};border:3px solid #000;box-shadow:0 0 0 1px #94a3b8"></div></div><div style="white-space:nowrap;overflow:hidden;font-size:${Math.max(8, Math.min(12, 150 / label.length))}px">${label}</div></div>`;
+  const dot = (v, c, label) => `<div style="${FRAME};flex:1;min-width:0;text-align:center"><div style="height:70px;display:flex;align-items:center;justify-content:center"><div style="width:${size(v)}px;height:${size(v)}px;border-radius:50%;background:${c};box-shadow:0 0 0 2px #000,0 0 0 3px #94a3b8"></div></div><div style="white-space:nowrap;overflow:hidden;font-size:${Math.max(8, Math.min(12, 150 / label.length))}px">${label}</div></div>`;
   const num = v => v >= 10 ? v.toFixed(1) : v >= 0.1 ? v.toFixed(2) : String(Number(v.toPrecision(2)));
   const line = (label, v, max, c) => `<div>${label}: <b>~${num(v)} เท่า</b></div><div style="height:12px;border:1px solid #64748b;border-radius:6px;overflow:hidden"><div style="height:100%;width:${v / max * 100}%;min-width:4px;background:${c}"></div></div>`;
   const cmp = (title, v) => !(v > 0) ? "" : `<div style="${FRAME}"><b>${title}</b>${line(name, v, Math.max(1, v), "#38bdf8")}${line("โลก", 1, Math.max(1, v), "#34d399")}</div>`;
@@ -146,9 +159,21 @@ window.addEventListener("load", () => setTimeout(() => {
   tb.id = "tb"; tools.classList.add("tb-tools");
   (tb.closest(".glass-panel") || tb.parentElement).id = "tb-header";
   const br = document.createElement("span"); br.className = "tb-break";
-  tools.insertBefore(br, [...tools.children].find(c => c.textContent === "สถิติ"));
+  const ruler = [...tb.querySelectorAll("button")].find(c => c.textContent.includes("เครื่องมือวัดระยะ"));
+  if (ruler) ruler.before(br);
+  const logo = $("tb-header").querySelector(".fa-globe")?.parentElement;
+  if (logo) { logo.classList.add("hz-logo"); logo.parentElement.classList.add("hz-brand"); logo.parentElement.parentElement.classList.add("hz-brandcol"); }
+  const play = $("btn-play-pause"), frame = document.createElement("div");
+  frame.className = "speed-frame"; play.before(frame); frame.append(play, frame.nextElementSibling);
+  // แท็บเล็ต: ย้ายปุ่มตั้งค่าและปุ่มวิเคราะห์ไปรวมด้านขวา
+  const gear = $("btn-settings-toggle"), home = document.createComment("gear"), side = document.createElement("div");
+  gear.before(home); side.className = "tb-side";
   const tablet = matchMedia("(pointer: coarse) and (min-width: 700px) and (max-width: 1400px) and (min-height: 501px)");
-  const move = () => { const a = $("btn-hz-analysis"); if (a) tablet.matches ? tb.after(a) : tools.appendChild(a); };
+  const move = () => {
+    const a = $("btn-hz-analysis");
+    if (tablet.matches) { tb.after(side); side.append(gear, ...(a ? [a] : [])); }
+    else { home.after(gear); if (a) tools.appendChild(a); side.remove(); }
+  };
   tablet.addEventListener("change", move); move();
   sync3D();
 }, 50));
