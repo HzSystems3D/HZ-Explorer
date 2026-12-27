@@ -70,7 +70,7 @@
       cursor: pointer;
     }
   </style>
-<link rel="stylesheet" href="ui-theme.css?v=7">
+<link rel="stylesheet" href="ui-theme.css?v=8">
 </head>
 <body class="relative h-[100dvh] w-screen overflow-hidden bg-[#010206]">
 
@@ -88,13 +88,14 @@
   root.classList.add('intro-on');
   function show(p){ bar.style.width=p*100+'%'; label.textContent=(p<.1?'กำลังโหลดไฟล์':p<.6?'กำลังเตรียมข้อมูลระบบดาว':p<1?'กำลังจัดฉาก 3 มิติ':'พร้อมแล้ว')+' '+Math.floor(p*100)+'%'; }
   function finish(){
-    try{ if(home){ camera3D.position.copy(home); controls3D.update(); } switchViewMode(prevMode); }catch(e){ console.warn(e); }
+    try{ camera3D.up.set(0,1,0); if(home){ camera3D.position.copy(home); controls3D.update(); } switchViewMode(prevMode); }catch(e){ console.warn(e); }
     intro.style.opacity=0; root.classList.remove('intro-on');
     setTimeout(function(){ intro.remove(); },600);
   }
+  var tilt=Math.PI/8; // ระนาบกล้องเอียง 22.5 องศา แบบดวงจันทร์โคจรรอบโลก
   function frame(now){
     var p=Math.min(1,(now-t0)/10000), da=(now-last)/15000*Math.PI*2; last=now;
-    try{ var c=controls3D.target; camera3D.position.sub(c).applyAxisAngle(new THREE.Vector3(0,1,0),da).add(c); camera3D.lookAt(c); camera3D.rotateZ(Math.PI/8); }catch(e){}
+    try{ var c=controls3D.target; var axis=new THREE.Vector3(Math.sin(tilt),Math.cos(tilt),0); camera3D.position.sub(c).applyAxisAngle(axis,da).add(c); var dir=c.clone().sub(camera3D.position).normalize(), up=new THREE.Vector3(0,1,0); up.addScaledVector(dir,-up.dot(dir)).normalize().applyAxisAngle(dir,tilt); camera3D.up.copy(up); camera3D.lookAt(c); }catch(e){}
     show(p);
     if(p<1) requestAnimationFrame(frame); else finish();
   }
@@ -494,7 +495,7 @@
   <script src="filter_system.js?v=2026_117"></script>
   <script src="ruler_system.js?v=2026_105"></script>
   <script src="axial_tilt.js?v=2026_109"></script>
-  <script src="engine.js?v=2026_118"></script>
+  <script src="engine.js?v=2026_119"></script>
   <script src="planet_textures.js?v=2026_114"></script>
   <script src="surface_view.js?v=2026_110"></script>
   <script src="hr_diagram.js?v=2026_105"></script>
