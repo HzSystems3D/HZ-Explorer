@@ -79,6 +79,7 @@
 #in-info b{flex:none;width:64px;color:#3fb950}
 #in-info span{flex:1;min-width:0;white-space:nowrap;overflow:hidden}
 .in-side{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;gap:6px}
+#in-skip{color:#fff}
 #in-skip[hidden]{display:none}
 @media (max-width:600px){.in-foot{flex-direction:column}}
 </style>
@@ -96,7 +97,7 @@
       <div><b>โมเดล</b><span id="in-models">รอคิว</span></div>
     </div>
     <div class="in-side">
-      <button type="button" id="in-skip" hidden>ข้าม »</button>
+      <button type="button" id="in-skip" hidden>ข้าม <svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true" style="display:inline-block;vertical-align:-0.5px;margin-left:3px"><path d="M1 0l9 5-9 5z" fill="#fff"/></svg></button>
       <button type="button" class="in-load" id="in-load"><i></i><span>กำลังเตรียมข้อมูล 0%</span></button>
     </div>
   </div>
