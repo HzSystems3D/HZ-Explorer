@@ -884,6 +884,7 @@ const CONFIRMED_DEBRIS_BELT_SYSTEMS = [
 
 function buildRealisticBeltsAndOort(sys) {
   if (!sys) return { belts: [], oortCloud: null };
+  if (!/^(sol|solar)/i.test(sys.id || "")) return { belts: [], oortCloud: null };
   const sysName = String(sys.name || "").trim();
 
   if (sys.id === "sol") {
@@ -1644,7 +1645,7 @@ function computePlanetSurfaceRGB(comp, nx, ny, nz, baseCol, seed) {
     const cLow = pal.deep.clone().lerp(pal.primary, 0.55);
     r = cLow.r + (pal.secondary.r - cLow.r) * mixT; g = cLow.g + (pal.secondary.g - cLow.g) * mixT; b = cLow.b + (pal.secondary.b - cLow.b) * mixT;
   } else if (biome === "uranus" || biome === "neptune" || biome === "ice_giant") {
-    const pal = biome === "uranus" ? { primary: new THREE.Color(0x7fd4de), secondary: new THREE.Color(0xb8f0f5), deep: new THREE.Color(0x4ea3b0), accent: new THREE.Color(0xdcf9fc) }
+    const pal = biome === "uranus" ? { primary: new THREE.Color(0x3fa9bd), secondary: new THREE.Color(0x8fd9e3), deep: new THREE.Color(0x1f6578), accent: new THREE.Color(0xcdf4f8) }
       : biome === "neptune" ? { primary: new THREE.Color(0x3668d4), secondary: new THREE.Color(0x6398f2), deep: new THREE.Color(0x1e3f9e), accent: new THREE.Color(0xcfe4ff) }
       : getIceGiantSpectralPalette(comp.tempK, seed);
     const band = Math.sin((ny + n * 0.14) * 10.0) * 0.5 + 0.5, streak = detail > 0.36 ? (detail - 0.36) * 0.85 : 0;
