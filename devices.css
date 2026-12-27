@@ -31,3 +31,6 @@
   .speed-frame { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border: 1px solid #64748b; border-radius: 12px; }
   #planet-selector-list > :not([class*="border-blue"]) { border: 1px solid #94a3b8 !important; }
 }
+
+/* ซ่อนแถบเครื่องมือแล้ว: เว้นที่ให้ปุ่ม ☰ ไม่ให้ทับแถบข้อมูล */
+body.hz-tb-closed #planet-drawer, body.hz-tb-closed #sys-info { margin-top: 68px !important; max-height: calc(100% - 68px) !important; height: auto !important; }
