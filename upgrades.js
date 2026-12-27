@@ -21,8 +21,8 @@ function info(key){
  const P=s.planets.map(p=>{const a=n(p.realDistAU)||resolvePlanetAU(s,p),o=resolvePlanetOrbitalElements(p)||{};return{p,a,e:o.e||0,w:o.omega||0,r:R(p),m:n(p.mass)}});
  const far=Math.max(B[1].max,...P.map(q=>q.a*(1+q.e))),k=140/far;
  const ring=(b,c)=>`<circle r="${(b.min+b.max)/2*k}" fill="none" stroke="${c}" stroke-width="${(b.max-b.min)*k}"/>`;
- const orbit=`<svg viewBox="-150 -150 300 300" width="100%">${ring(B[1],"#22c55e22")}${ring(B[0],"#22c55e44")}<circle r="3" fill="${st.color||"#fb0"}"/>`+
- P.map(q=>`<g transform="rotate(${-q.w})"><ellipse cx="${-q.a*q.e*k}" rx="${q.a*k}" ry="${q.a*Math.sqrt(1-q.e*q.e)*k}" fill="none" stroke="#94a3b8" stroke-width=".7"/><circle cx="${q.a*(1-q.e)*k}" r="3" fill="${q.p.color}"/></g>`).join("")+"</svg>";
+ const orbit=`<svg viewBox="-150 -150 300 300" width="100%" id="orb" style="touch-action:pan-y;display:block">${ring(B[1],"#22c55e22")}${ring(B[0],"#22c55e44")}<circle r="3" data-r="3" fill="${st.color||"#fb0"}"/>`+
+ P.map(q=>`<g transform="rotate(${-q.w})"><ellipse cx="${-q.a*q.e*k}" rx="${q.a*k}" ry="${q.a*Math.sqrt(1-q.e*q.e)*k}" fill="none" stroke="#94a3b8" stroke-width=".7"/><circle cx="${q.a*(1-q.e)*k}" r="3" data-r="3" fill="${q.p.color}"/></g>`).join("")+"</svg>";
  const big=Math.max(1,...P.map(q=>q.r||1)),sz=(r,c,t)=>`<div style="text-align:center;font-size:10px;flex:none"><div style="width:${r/big*56}px;height:${r/big*56}px;min-width:2px;min-height:2px;border-radius:50%;background:${c};margin:auto"></div>${esc(t)}<br>${f(r)} R⊕</div>`;
  const row=(a,b)=>`<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #334155;padding:3px 0"><span>${a}</span><b style="text-align:right">${b}</b></div>`;
  let el=$("sys-info");if(!el){el=document.createElement("div");el.id="sys-info";document.body.append(el);}
@@ -31,11 +31,22 @@ function info(key){
  row("ดาวแม่",esc(st.name))+row("ชนิด",esc(st.type))+row("อุณหภูมิผิว",esc(st.temp))+row("รัศมี",f(n(st.realRadiusSolar))+" R☉")+row("มวล",esc(st.mass))+row("กำลังส่องสว่าง",f(L,4)+" L☉")+
  row("อายุดาวแม่",sol?"ประมาณ 4.6 พันล้านปี":X.age!=null?X.age+" พันล้านปี":"—")+row("ระยะจากโลก",X.dist!=null?f(X.dist*3.2616)+" ปีแสง":"—")+row("องค์ประกอบ [ธาตุ]",sol?"[Fe/H] 0":X.feh!=null?"[Fe/H] "+X.feh:"—")+row("ปีที่ค้นพบ",esc(s.discoveryYear))+row("จำนวนดาวเคราะห์",P.length)+
  ["Conservative","Optimistic","Kasting"].map((t,i)=>row("HZ "+t,f(B[i].min,3)+"–"+f(B[i].max,3)+" AU")).join("")+
- `</div>${BOX}${head("ผังวงโคจร")}${orbit}</div>${BOX}${head("ขนาดเทียบกับโลก")}<div style="display:flex;gap:10px;align-items:flex-end;overflow:auto">${sol?"":sz(1,"#4aa3df","โลก")}${P.map(q=>sz(q.r,q.p.color,q.p.name)).join("")}</div></div>`+
+ `</div>${BOX}${head("ผังวงโคจร")}<div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" id="zo" style="width:36px;height:36px;border:1px solid #64748b;border-radius:10px;font-size:20px">−</button><button type="button" id="zi" style="width:36px;height:36px;border:1px solid #64748b;border-radius:10px;font-size:20px">+</button></div>${orbit}</div>${BOX}${head("ขนาดเทียบกับโลก")}<div style="display:flex;gap:10px;align-items:flex-end;overflow:auto">${sol?"":sz(1,"#4aa3df","โลก")}${P.map(q=>sz(q.r,q.p.color,q.p.name)).join("")}</div></div>`+
  P.map(q=>BOX+head(esc(q.p.name))+row("ประเภท",sol&&/uranus|neptune/i.test(q.p.id)?"ดาวเคราะห์น้ำแข็งยักษ์":Object.keys(TYPES).filter(t=>!["temp","cold"].includes(t)&&is(q.p,t)).map(t=>TYPES[t][0]).join(", ")||"—")+row("ครึ่งแกนเอก",f(q.a,4)+" AU")+row("ความรี",f(q.e,3))+row("ใกล้สุด / ไกลสุด",f(q.a*(1-q.e),3)+" / "+f(q.a*(1+q.e),3)+" AU")+row("คาบ",f(n(q.p.periodDays))+" วัน")+row("รัศมี",f(q.r)+" R⊕")+row("มวล",f(q.m)+" M⊕")+row("ความหนาแน่น (คำนวณ)",f(5.51*q.m/q.r**3)+" g/cm³")+row("แรงโน้มถ่วง (คำนวณ)",f(q.m/q.r**2)+" g")+row("อุณหภูมิ",esc(q.p.temp))+row("แสงที่ได้รับ (โลก = 1)",f(L/q.a**2))+row("อยู่ในช่วง Conservative HZ (ที่ระยะ a)",q.a>=B[0].min&&q.a<=B[0].max?"ใช่":"ไม่")+"</div>").join("");
  $("sys-x").onclick=()=>el.remove();
+ el.dataset.key=key;
+ const svg=$("orb");let z=1,d0=0,z0=1;
+ const zoom=v=>{z=Math.min(80,Math.max(1,v));const h=150/z;svg.setAttribute("viewBox",`${-h} ${-h} ${2*h} ${2*h}`);
+  svg.querySelectorAll("circle[r][data-r]").forEach(c=>c.setAttribute("r",c.dataset.r/z));svg.querySelectorAll("ellipse").forEach(c=>c.setAttribute("stroke-width",.7/z));};
+ const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ svg.addEventListener("touchstart",e=>{if(e.touches.length===2){d0=dist(e.touches);z0=z}},{passive:true});
+ svg.addEventListener("touchmove",e=>{if(e.touches.length===2&&d0){e.preventDefault();zoom(z0*dist(e.touches)/d0)}},{passive:false});
+ svg.addEventListener("wheel",e=>{e.preventDefault();zoom(z*(e.deltaY<0?1.2:1/1.2))},{passive:false});
+ $("zi").onclick=()=>zoom(z*1.6);$("zo").onclick=()=>zoom(z/1.6);
 }
-window.hzInfoBtn=key=>{const b=document.createElement("button");b.type="button";b.textContent="!";b.title="ข้อมูลระบบ";b.style.cssText="flex:none;width:28px;height:28px;margin-left:8px;border-radius:8px;border:1px solid #60a5fa;background:#2563eb;color:#fff;font-weight:700";b.onclick=e=>{e.stopPropagation();info(key)};return b;};
+const pick=window.selectSystem;
+window.selectSystem=(...a)=>{pick(...a);const el=$("sys-info");if(el&&el.dataset.key!==a[0]&&systemsData[a[0]]){info(a[0]);el.scrollTop=0;}};
+window.hzInfoBtn=key=>{const b=document.createElement("button");b.type="button";b.textContent="!";b.title="ข้อมูลระบบ";b.style.cssText="flex:none;width:28px;height:28px;margin-left:8px;border-radius:8px;border:1px solid #60a5fa;background:#2563eb;color:#fff;font-weight:700";b.style.setProperty("background","#0ea5e9","important");b.style.setProperty("border-color","#7dd3fc","important");b.style.setProperty("color","#fff","important");b.onclick=e=>{e.stopPropagation();info(key)};return b;};
 // แถบเครื่องมือ: ปิด | วิเคราะห์ HZ | ตั้งค่า
 setTimeout(()=>{const gear=$("btn-settings-toggle"),a=$("btn-hz-analysis"),bar=$("tb-header");if(!a||!bar)return;
 const x=document.createElement("button"),o=document.createElement("button");x.type=o.type="button";x.textContent="✕";x.title="ปิดแถบเครื่องมือ";o.textContent="☰";o.title="เปิดแถบเครื่องมือ";
