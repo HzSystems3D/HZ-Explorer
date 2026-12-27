@@ -31,7 +31,7 @@
       if (on) ctx.resume();
       master.gain.setTargetAtTime(on ? VOLUME : 0, ctx.currentTime, 0.6);
     }
-    button.textContent = on ? "🔊 เสียงอวกาศ: เปิด" : "🔇 เสียงอวกาศ: ปิด";
+    button.innerHTML = `<i class="fa-solid fa-volume-${on ? "high" : "xmark"}" style="color:#fff;margin-right:6px"></i>เสียงอวกาศ: ${on ? "เปิด" : "ปิด"}`;
     button.setAttribute("aria-pressed", String(on));
   }
 
@@ -45,7 +45,7 @@
   panel.appendChild(button);
   let wanted = true;
   try { wanted = localStorage.getItem("hz-audio") !== "off"; } catch (e) {}
-  button.textContent = wanted ? "🔊 เสียงอวกาศ: เปิด" : "🔇 เสียงอวกาศ: ปิด";
+  button.innerHTML = `<i class="fa-solid fa-volume-${wanted ? "high" : "xmark"}" style="color:#fff;margin-right:6px"></i>เสียงอวกาศ: ${wanted ? "เปิด" : "ปิด"}`;
   on = wanted;
 
   // เริ่มเพลงเมื่อหน้าโหลดหายไป ถ้าเบราว์เซอร์ยังไม่ยอม จะเริ่มตอนแตะครั้งแรก
