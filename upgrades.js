@@ -46,14 +46,14 @@ function info(key){
 }
 const pick=window.selectSystem;
 window.selectSystem=(...a)=>{pick(...a);const el=$("sys-info");if(el&&el.dataset.key!==a[0]&&systemsData[a[0]]){info(a[0]);el.scrollTop=0;}};
-window.hzInfoBtn=key=>{const b=document.createElement("button");b.type="button";b.textContent="!";b.title="ข้อมูลระบบ";b.style.cssText="flex:none;width:28px;height:28px;margin-left:8px;border-radius:8px;border:1px solid #60a5fa;background:#2563eb;color:#fff;font-weight:700";b.style.setProperty("background","#0ea5e9","important");b.style.setProperty("border-color","#7dd3fc","important");b.style.setProperty("color","#fff","important");b.onclick=e=>{e.stopPropagation();info(key)};return b;};
+window.hzInfoBtn=key=>{const b=document.createElement("button");b.type="button";b.textContent="!";b.title="ข้อมูลระบบ";b.style.cssText="flex:none;width:28px;height:28px;margin-left:8px;border-radius:8px;border:1px solid #60a5fa;background:#2563eb;color:#fff;font-weight:700";b.style.setProperty("background","#345a96","important");b.style.setProperty("border-color","#5b7fb8","important");b.style.setProperty("color","#fff","important");b.onclick=e=>{e.stopPropagation();info(key)};return b;};
 // แถบเครื่องมือ: ปิด | วิเคราะห์ HZ | ตั้งค่า
-setTimeout(()=>{const gear=$("btn-settings-toggle"),a=$("btn-hz-analysis"),bar=$("tb-header");if(!a||!bar)return;
+addEventListener("load",()=>setTimeout(()=>{const gear=$("btn-settings-toggle"),a=$("btn-hz-analysis"),bar=$("tb-header");if(!a||!bar)return;
 const x=document.createElement("button"),o=document.createElement("button");x.type=o.type="button";x.textContent="✕";x.title="ปิดแถบเครื่องมือ";o.textContent="☰";o.title="เปิดแถบเครื่องมือ";
-const css="width:60px;height:60px;flex:none;border-radius:14px;padding:4px;font-size:12px;line-height:1.25;white-space:normal;display:flex;align-items:center;justify-content:center;";
+const css="width:60px!important;height:60px!important;min-width:60px!important;flex:none;border-radius:14px!important;padding:4px;font-size:12px;line-height:1.25;white-space:normal;display:flex;align-items:center;justify-content:center;";
 o.style.cssText="position:fixed;top:12px;right:12px;z-index:50;background:#1e293b;color:#fff;border:1px solid #475569;"+css+"display:none";
-x.onclick=()=>{bar.style.display="none";o.style.display="flex"};o.onclick=()=>{bar.style.display="";o.style.display="none";dispatchEvent(new Event("resize"))};document.body.append(o);
+x.onclick=()=>{bar.style.setProperty("display","none","important");o.style.display="flex"};o.onclick=()=>{bar.style.display="";o.style.display="none";dispatchEvent(new Event("resize"))};document.body.append(o);
 const place=()=>{gear.before(x,a);x.style.cssText=css+"background:#1e293b;border:1px solid #475569;color:#fff";a.style.cssText+=css;gear.style.cssText+=css;gear.parentElement.style.flexWrap="nowrap";gear.parentElement.style.gap="8px";};
-place();matchMedia("(pointer: coarse) and (min-width: 700px) and (max-width: 1400px) and (min-height: 501px)").addEventListener("change",()=>setTimeout(place));},300);
+place();matchMedia("(pointer: coarse) and (min-width: 700px) and (max-width: 1400px) and (min-height: 501px)").addEventListener("change",()=>setTimeout(place));},500));
 renderSystemList();
 })();
