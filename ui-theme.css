@@ -130,6 +130,7 @@ html.intro-on #labels-container-3d *,html.intro-on .relative.z-30 *{visibility:h
  #top-toolbar-panel>div:nth-child(2) div{gap:2px!important;flex-wrap:nowrap!important}
  #top-toolbar-panel>div:nth-child(2) button{padding:7px 6px!important;font-size:11px!important;white-space:nowrap;min-width:0}
  #top-toolbar-panel>div:nth-child(2) button span{font-size:11px!important}
- #btn-gravity-grid-toggle span,#btn-ruler-toggle span,#btn-settings-toggle span{display:none!important}
+ #btn-settings-toggle span{display:none!important}
+ #btn-gravity-grid-toggle span,#btn-ruler-toggle span{display:inline!important}
  #btn-hz-analysis{min-width:0!important;min-height:40px!important;padding:6px 9px!important;font-size:12px!important;white-space:nowrap;align-self:center}
 }
