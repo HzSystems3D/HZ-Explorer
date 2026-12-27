@@ -244,6 +244,7 @@
     return {
       ...base,
       tidalLocked,
+      starName: rawSys?.star?.name || rawSys?.name || sys?.star?.name || sys?.name || "ดาวฤกษ์",
       walkLimit: 600,
       ringStyle,
       seedName: String(planet?.id || planet?.name || biome),
@@ -513,10 +514,7 @@
   }
   function sampleTerrainHeight(x, z, profile) {
     if (profile.oceanOnly) return 0;
-    if (profile.isGas) { // สันและร่องของชั้นก๊าซ เดินแล้วขรุขระ
-      const n = (k) => valueNoise(x * k + 7.3, z * k * 1.8 + 3.1) - 0.5;
-      return Math.sin(z * 0.11 + n(0.02) * 6) * 1.6 + n(0.06) * 3 + n(0.19) * 1.1 - 1.5;
-    }
+    if (profile.isGas) return 0; // พื้นก๊าซเรียบ ลายไหลมาจากเชดเดอร์
     const f = getTerrainFeatures(profile);
     const dist = Math.hypot(x, z);
     const flatten = Math.min(1, Math.max(0, (dist - 12) / 45));
@@ -772,7 +770,7 @@
       <div class="text-[11px] text-cyan-300">${profile.biome} • ${profile.atmosphere} • ${profile.au.toFixed(3)} AU${profile.tidalLocked ? " • ล็อกด้วยแรงไทดัล" : ""}</div>
       <div class="text-[11px] text-slate-300 mt-1">
         แสงเทียบโลก: ${(profile.irradianceRatio * 100).toFixed(profile.irradianceRatio < 0.01 ? 4 : 1)}%
-        • ดาวฤกษ์ ≈ ${profile.angularDiameterDeg.toFixed(2)}° (ภาพขยาย 4 เท่า)
+        • ดาวฤกษ์ ≈ ${profile.angularDiameterDeg.toFixed(2)}°
       </div>
       <div class="text-[10px] text-slate-400 mt-1">ภูมิประเทศและสภาพพื้นผิวเป็นภาพจำลอง</div>
       <div class="text-[10px] text-slate-400 mt-1">ลากเพื่อมอง • จอยสติ๊ก / WASD / ลูกศรเพื่อเดิน</div>
@@ -787,6 +785,8 @@
 
   function exitSurfaceView() {
     document.getElementById("surface-joystick")?.remove();
+    document.getElementById("surface-tags")?.remove();
+    document.getElementById("surface-tag-toggle")?.remove();
     stick.x = stick.y = 0;
     wallMesh = null;
     skyScene?.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
@@ -850,7 +850,7 @@
         varying vec3 vW; varying vec3 vView;
         void main(){
           vec3 p = position;
-          ${isLava ? "" : "p.z += (fbm(p.xy * 0.035 + uSeed + vec2(uTime * 0.12, 0.0)) - 0.5) * 3.6;"}
+          
           vec4 w = modelMatrix * vec4(p, 1.0); vW = w.xyz;
           vec4 mv = viewMatrix * w; vView = mv.xyz;
           gl_Position = projectionMatrix * mv;
@@ -1197,12 +1197,12 @@
       const airlessSky = profile.atmosphere === "none";
       haloSprite.visible = core.visible = rays.visible = false;
       // แสงเรืองคำนวณในเชดเดอร์ ไม่ใช้รูปภาพ จึงไม่มีเม็ดสีเพี้ยน
-      const size = Math.min(starRadius * 7, D * 1.6);
+      const size = Math.min(Math.max(starRadius * 9, D * 0.45), D * 2);
       const glow = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.ShaderMaterial({
         transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
-        uniforms: { uColor: { value: new THREE.Color(profile.starColor) }, uRays: { value: bigStar ? 0 : 1 }, uPower: { value: bigStar ? 0.3 : haloOpacity } },
+        uniforms: { uDisc: { value: 2 * starRadius / size }, uColor: { value: new THREE.Color(profile.starColor) }, uRays: { value: bigStar ? 0 : 1 }, uPower: { value: bigStar ? 0.3 : haloOpacity } },
         vertexShader: "varying vec2 p; void main(){ p = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-        fragmentShader: `uniform vec3 uColor; uniform float uRays, uPower; varying vec2 p;
+        fragmentShader: `uniform vec3 uColor; uniform float uRays, uPower, uDisc; varying vec2 p;
           void main(){
             float r = length(p), k = max(0.0, 1.0 - r), a = atan(p.y, p.x), spikes = 0.0;
             for (int i = 0; i < 3; i++) {
@@ -1211,11 +1211,13 @@
             }
             float streak = pow(abs(sin(a * 23.0 + sin(a * 7.0) * 2.0) * sin(a * 41.0)), 8.0) * exp(-r * 7.0);
             float halo = exp(-r * 11.0) + 0.35 * exp(-r * 3.5);
-            float v = (halo * uPower * 1.3 + uRays * (spikes * 0.7 + streak * 0.35)) * k;
-            gl_FragColor = vec4(mix(uColor, vec3(1.0), exp(-r * 8.0)), min(v, 1.0));
+            float e = max(r - uDisc * 0.92, 0.0);
+          float v = uPower * (0.8 * exp(-e * 16.0) + 0.55 * exp(-e * 4.0)) * k;
+            gl_FragColor = vec4(mix(uColor, vec3(1.0), 0.08), min(v, 1.0));
           }`
       }));
       
+      glow.renderOrder = 3; skyScene.add(glow);
       const heavens = new THREE.Group(); skyScene.add(heavens);
       const pts = [];
       for (let n = 0; n < 2500; n++) {
@@ -1232,6 +1234,17 @@
       sh.fragmentShader = "uniform float uGlare; varying float vGlare;\n" + sh.fragmentShader.replace("vec4 diffuseColor = vec4( diffuse, opacity );", "vec4 diffuseColor = vec4( diffuse, opacity * (1.0 - 0.93 * uGlare * smoothstep(0.45, 0.99, vGlare)) );");
     };
     const orbiting = [], wp = new THREE.Vector3();
+    const labels = [{ obj: star, text: profile.starName }], edge = new THREE.Vector3();
+    const tagLayer = document.createElement("div"), tagButton = document.createElement("button");
+    tagLayer.id = "surface-tags"; tagButton.id = "surface-tag-toggle"; tagButton.type = "button";
+    tagLayer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden;";
+    tagButton.style.cssText = "position:fixed;left:calc(16px + env(safe-area-inset-left,0px));top:calc(64px + env(safe-area-inset-top,0px));z-index:90;padding:8px 12px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,.85);color:#e2e8f0;font-size:13px;";
+    let showTags = true;
+    try { showTags = localStorage.getItem("hz-tags") !== "off"; } catch (e) {}
+    const paintToggle = () => { tagButton.textContent = showTags ? "ชื่อดาว: เปิด" : "ชื่อดาว: ปิด"; tagLayer.style.display = showTags ? "" : "none"; };
+    tagButton.onclick = () => { showTags = !showTags; try { localStorage.setItem("hz-tags", showTags ? "on" : "off"); } catch (e) {} paintToggle(); };
+    paintToggle();
+    document.body.append(tagLayer, tagButton);
       heavens.add(new THREE.Points(starGeo, starMat));
       // พิกัด [RA, Dec (องศา), ระยะ (พาร์เซก), ความสว่างปรากฏจากโลก]
       const eq = (ra, dec) => {
@@ -1283,6 +1296,7 @@
         const a = 2.75 + n * 0.3; // อยู่เกือบตรงข้ามดาวฤกษ์ จึงขึ้นตอนกลางคืน
         moon.position.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(west, -Math.sin(a)).addScaledVector(pole, 0.12 * (n % 3)).normalize().multiplyScalar(skyR * 0.92);
         heavens.add(moon);
+        labels.push({ obj: moon, text: m.name || "ดาวบริวาร" });
         orbiting.push({ mesh: moon, a, r: moon.position.length(), tilt: 0.12 * (n % 3), speed: (m.speedMult || 10) * 0.004 });
       });
       const base = { irr: skyMat.uniforms.uIrradiance.value, sun: sunLight.intensity, amb: ambient.intensity, fog: surfaceScene.fog.color.clone() };
@@ -1318,6 +1332,22 @@
         const a = o.a + seconds * o.speed;
         o.mesh.position.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(west, -Math.sin(a)).addScaledVector(pole, o.tilt).normalize().multiplyScalar(o.r);
       });
+      const box = surfaceRenderer.domElement.getBoundingClientRect();
+      heavens.updateMatrixWorld(true); star.updateMatrixWorld();
+      labels.forEach((l) => {
+        if (!l.el) {
+          l.el = document.createElement("div"); l.el.textContent = l.text;
+          l.el.style.cssText = "position:absolute;transform:translateX(-50%);white-space:nowrap;color:#f1f5f9;font-size:12px;text-shadow:0 1px 3px #000,0 0 4px #000;";
+          tagLayer.appendChild(l.el);
+        }
+        l.obj.getWorldPosition(wp);
+        const above = wp.y > skyCamera.position.y;
+        edge.setFromMatrixColumn(skyCamera.matrixWorld, 1).multiplyScalar(-l.obj.geometry.parameters.radius);
+        wp.add(edge).project(skyCamera);
+        l.el.style.display = l.obj.visible && above && wp.z < 1 ? "" : "none";
+        l.el.style.left = box.left + (wp.x + 1) * box.width / 2 + "px";
+        l.el.style.top = box.top + (1 - wp.y) * box.height / 2 + 4 + "px";
+      });
         if (airlessSky) {
           sky.uIrradiance.value = base.irr;
         } else {
@@ -1332,7 +1362,7 @@
         sunLight.color.copy(sunBase).lerp(warm, redden * 0.8);
         star.material.color.copy(discBase).lerp(warm, redden * 0.6);
         glow.material.uniforms.uColor.value.set(profile.starColor).lerp(warm, redden);
-        glow.material.uniforms.uPower.value = (bigStar ? 0.3 : haloOpacity) * (airlessSky ? 1 : 0.45 + 0.55 * high);
+        glow.material.uniforms.uPower.value = airlessSky ? 1 : 0.6 + 0.4 * high;
         if (waveMesh) waveMesh.material.emissiveIntensity = 0.05 + 0.95 * day;
         ambient.intensity = base.amb * (0.3 + 0.7 * day);
         clouds.forEach(c => { c.material.color.setScalar(0.08 + 0.92 * day); });
