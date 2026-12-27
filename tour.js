@@ -9,7 +9,7 @@
   // ---------- ข้อความอธิบาย (ไม่มีข้อมูลก็ไม่แสดง) ----------
   const join = (list) => list.filter(Boolean).join("  •  ");
   const starInfo = (sys) => join([sys.star.type && "ชนิด " + sys.star.type, sys.star.temp && "อุณหภูมิ " + sys.star.temp, num(sys.star.mass) && "มวล " + sys.star.mass,
-    num(sys.star.radius) && "รัศมี " + sys.star.radius, sys.star.age && "อายุ " + sys.star.age, sys.dist && "ระยะจากโลก " + sys.dist, "ดาวเคราะห์ " + sys.planets.length + " ดวง"]);
+    "รัศมี " + parseStarSolarRadius(sys) + " เท่าดวงอาทิตย์", sys.star.age && "อายุ " + sys.star.age, sys.dist && "ระยะจากโลก " + sys.dist, "ดาวเคราะห์ " + sys.planets.length + " ดวง"]);
   const planetInfo = (sys, p) => {
     const a = auOf(sys, p), year = p.discoveryYear || sys.discoveryYear, method = p.discoveryMethod || sys.discoveryMethod;
     const lum = Math.pow(parseStarSolarRadius(sys), 2) * Math.pow(starT(sys) / 5772, 4), flux = lum / (a * a);
@@ -23,13 +23,12 @@
   let tour = null;
   function stopTour() {
     if (!tour) return;
-    const t = tour; tour = null;
+    const t = tour; tour = null; window.HZHour = null;
     cancelAnimationFrame(t.raf);
     try { window.exitSurfaceView(); } catch (e) {}
     t.renderer.dispose(); t.renderer.forceContextLoss(); t.root.remove(); t.ui.remove();
     document.body.classList.remove("hz-touring");
   }
-
   function animate(t, seconds, draw) {
     return new Promise((done) => {
       const start = performance.now(); let last = 0;
@@ -42,81 +41,137 @@
       t.raf = requestAnimationFrame(tick);
     });
   }
+  const ease = (k) => k * k * (3 - 2 * k);
+  function canvasTex(w, h, paint) {
+    const c = document.createElement("canvas"); c.width = w; c.height = h; paint(c.getContext("2d"));
+    return new THREE.CanvasTexture(c);
+  }
+  // กลุ่มจุด: แถบดาวเคราะห์น้อย / แถบไคเปอร์ / เมฆออร์ต
+  function cloud(scene, count, inner, outer, thick, color, size) {
+    const a = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const r = inner + Math.random() * (outer - inner), th = Math.random() * Math.PI * 2;
+      const y = thick ? (Math.random() - 0.5) * thick : r * (Math.random() * 2 - 1), q = thick ? r : Math.sqrt(Math.max(0, r * r - y * y));
+      a.set([Math.cos(th) * q, y, Math.sin(th) * q], i * 3);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(a, 3));
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ color, size, sizeAttenuation: false, transparent: true, opacity: 0.75 }));
+    scene.add(pts); return pts;
+  }
 
   async function startTour(id) {
     stopTour();
-    const sys = systemsData[id], W = innerWidth, H = innerHeight;
+    const sys = systemsData[id], W = innerWidth, H = innerHeight, solar = sys.planets.some((p) => /โลก|earth/i.test(p.name)) && sys.planets.length >= 8;
     const root = el("div", "position:fixed;inset:0;z-index:250;background:#010309;");
     const ui = el("div", "position:fixed;inset:0;z-index:300;pointer-events:none;");
-    const caption = el("div", "position:absolute;left:12px;right:12px;bottom:64px;padding:10px 14px;border-radius:12px;background:rgba(13,17,23,.85);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.6;", "", ui);
-    const exit = el("button", BTN + "position:absolute;right:76px;bottom:14px;pointer-events:auto;", "✕ ออกจากทัวร์", ui);
-    exit.onclick = stopTour;
+    const flash = el("div", "position:absolute;inset:0;background:#fff;opacity:0;", "", ui);
+    const caption = el("div", "position:absolute;left:12px;right:12px;bottom:64px;padding:10px 14px;border-radius:12px;background:rgba(13,17,23,.82);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.6;", "", ui);
+    el("button", BTN + "position:absolute;right:110px;bottom:14px;pointer-events:auto;", "✕ ออกจากทัวร์", ui).onclick = stopTour;
     const say = (title, body) => { caption.innerHTML = ""; el("b", "display:block;font-size:15px;", title, caption); el("span", "", body, caption); };
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H); root.appendChild(renderer.domElement);
-    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 5000);
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 60000);
     const t = (tour = { root, ui, renderer, raf: 0 });
     document.body.classList.add("hz-touring");
 
-    const pts = new Float32Array(3600).map(() => (Math.random() - 0.5) * 2400);
-    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pts, 3));
-    scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false })));
-    scene.add(new THREE.AmbientLight(0xffffff, 0.25), new THREE.PointLight(0xffffff, 1.6, 0, 0));
-    const star = new THREE.Mesh(new THREE.SphereGeometry(9, 48, 48), new THREE.MeshBasicMaterial({ color: sys.star.color || "#ffd27a" }));
-    scene.add(star);
+    const list = [...sys.planets].sort((a, b) => auOf(sys, a) - auOf(sys, b));
+    const unit = 24 / auOf(sys, list[0]); // หน่วยฉากต่อ 1 AU: ระยะเป็นสัดส่วนจริง
+    const stars = cloud(scene, 2500, 30000, 40000, 0, 0xffffff, 1.5);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.22), new THREE.PointLight(0xfff4e0, 1.7, 0, 0));
+    const starColor = sys.star.color || "#ffd27a";
+    const skin = canvasTex(512, 256, (g) => { g.fillStyle = starColor; g.fillRect(0, 0, 512, 256); for (let i = 0; i < 5000; i++) { g.fillStyle = i % 2 ? "rgba(255,255,220,.22)" : "rgba(150,50,0,.18)"; g.beginPath(); g.arc(Math.random() * 512, Math.random() * 256, 1 + Math.random() * 3, 0, 7); g.fill(); } });
+    const star = new THREE.Mesh(new THREE.SphereGeometry(9, 48, 48), new THREE.MeshBasicMaterial({ map: skin }));
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 14, 64, 64, 64); r.addColorStop(0, starColor); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }), blending: THREE.AdditiveBlending, depthWrite: false }));
+    halo.scale.set(42, 42, 1); scene.add(star, halo);
 
-    const planets = [...sys.planets].sort((a, b) => auOf(sys, a) - auOf(sys, b)).map((p, i) => {
-      const size = Math.max(1.6, Math.min(6, Math.sqrt(num(p.realRadiusEarth) || 1) * 1.8));
+    const planets = list.map((p, i) => {
+      const size = Math.max(0.9, Math.min(4.5, Math.sqrt(num(p.realRadiusEarth) || 1) * 1.4)), r = auOf(sys, p) * unit, a = i * 2.4;
+      const group = new THREE.Group(); group.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); scene.add(group);
+      const tilt = new THREE.Group(); tilt.rotation.z = THREE.MathUtils.degToRad((window.getAxialTilt && window.getAxialTilt(p)) || 0); group.add(tilt);
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(size, 48, 48), new THREE.MeshStandardMaterial({ map: get3DPlanetTexture(p), roughness: 0.95 }));
-      const r = 22 + i * 14, a = i * 2.4;
-      mesh.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); scene.add(mesh);
-      return { p, mesh, size };
+      tilt.add(mesh);
+      if (/โลก|earth/i.test(p.name) && solar) tilt.add(new THREE.Mesh(new THREE.SphereGeometry(size * 1.02, 48, 48), new THREE.MeshStandardMaterial({ map: get3DEarthCloudTexture(), transparent: true, opacity: 0.8, depthWrite: false })));
+      if (p.hasRing) {
+        const geo = new THREE.RingGeometry(size * 1.24, size * 2.28, 96), pos = geo.attributes.position, uv = geo.attributes.uv;
+        for (let n = 0; n < pos.count; n++) uv.setXY(n, (Math.hypot(pos.getX(n), pos.getY(n)) / size - 1.24) / 1.04, 0.5);
+        const ring = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: get3DPlanetaryRingTexture(p), transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+        ring.rotation.x = Math.PI / 2; tilt.add(ring);
+      }
+      (p.moons || []).slice(0, 4).forEach((m, n) => { const moon = new THREE.Mesh(new THREE.SphereGeometry(size * 0.14, 16, 16), new THREE.MeshStandardMaterial({ color: 0xb8b8b8, roughness: 1 })), d = size * (2.6 + n * 0.6); moon.position.set(Math.cos(n * 2) * d, 0, Math.sin(n * 2) * d); group.add(moon); });
+      // เส้นทางที่กล้องมองดาว: ฝั่งกลางวัน เยื้องให้เห็นเงา
+      const view = group.position.clone().add(group.position.clone().negate().normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.75).multiplyScalar(size * 5)).add(new THREE.Vector3(0, size * 1.6, 0));
+      return { p, group, mesh, size, view };
     });
-    const far = 60 + planets.length * 26;
-
-    const tags = [{ mesh: star, name: sys.star.name || sys.name }, ...planets.map((o) => ({ mesh: o.mesh, name: o.p.name }))];
-    tags.forEach((g) => { g.el = el("div", "position:absolute;transform:translateX(-50%);color:#fff;font-size:12px;white-space:nowrap;text-shadow:0 1px 4px #000;", g.name, ui); });
-    const v = new THREE.Vector3();
-    const render = (showTags) => {
-      renderer.render(scene, camera);
-      tags.forEach((g) => {
-        v.copy(g.mesh.position); v.y -= g.mesh.geometry.parameters.radius; v.project(camera);
-        g.el.style.display = showTags && v.z < 1 ? "" : "none";
-        g.el.style.left = (v.x + 1) * W / 2 + "px"; g.el.style.top = (1 - v.y) * H / 2 + 4 + "px";
-      });
-    };
-
-    // 1) กล้องวนรอบระบบหนึ่งรอบ
-    say(sys.name, starInfo(sys));
-    await animate(t, 20, (k) => { const a = k * Math.PI * 2; camera.position.set(Math.sin(a) * far, far * 0.42, Math.cos(a) * far); camera.lookAt(0, 0, 0); render(true); });
-
-    for (const o of planets) {
-      // 2) ซูมเข้าดาว แล้วดาวหมุนหนึ่งรอบใน 10 วินาที
-      say(o.p.name, planetInfo(sys, o.p));
-      const from = camera.position.clone(), target = o.mesh.position;
-      const toStar = target.clone().negate().normalize();
-      const near = target.clone().addScaledVector(toStar, o.size * 4).add(new THREE.Vector3(o.size * 1.6, o.size * 0.8, 0));
-      await animate(t, 3, (k) => { const s = k * k * (3 - 2 * k); camera.position.lerpVectors(from, near, s); camera.lookAt(v.set(0, 0, 0).lerp(target, s)); render(false); });
-      await animate(t, 10, (k) => { o.mesh.rotation.y = k * Math.PI * 2; camera.lookAt(target); render(false); });
-
-      // 3) ลงไปมองรอบพื้นผิว 20 วินาที
-      try {
-        window.enterSurfaceView(o.p, sys);
-        root.style.display = "none"; tags.forEach((g) => (g.el.style.display = "none"));
-        await animate(t, 20, (k, dk) => window.HZLook && window.HZLook(dk * Math.PI * 2));
-        window.exitSurfaceView();
-      } catch (e) { console.warn("ทัวร์พื้นผิวไม่ได้", e); }
-      root.style.display = "";
-      await animate(t, 2, (k) => { camera.position.lerpVectors(near, from, k); camera.lookAt(v.copy(target).multiplyScalar(1 - k)); render(true); });
+    const edge = Math.max(...planets.map((o) => o.group.position.length()));
+    if (solar) { // ระบบสุริยะ
+      cloud(scene, 2500, 2.1 * unit, 3.3 * unit, 0.25 * unit, 0xb9a58a, 1.6);
+      cloud(scene, 3000, 30 * unit, 50 * unit, 5 * unit, 0x9fc4e8, 1.3);
+      cloud(scene, 4000, 90 * unit, 160 * unit, 0, 0x8fa8c8, 1); // เมฆออร์ต (ย่อระยะ)
     }
 
-    // 4) จบระบบนี้: วาปต่อหรือจบ
-    say("จบทัวร์ " + sys.name, "เลือกระบบถัดไป หรือจบทัวร์");
+    const v = new THREE.Vector3(), look = new THREE.Vector3();
+    const tags = [{ o: star, name: sys.star.name || sys.name, r: 9 }, ...planets.map((o) => ({ o: o.group, name: o.p.name, r: o.size }))];
+    tags.forEach((g) => { g.el = el("div", "position:absolute;transform:translateX(-50%);color:#fff;font-size:12px;white-space:nowrap;text-shadow:0 1px 4px #000;", g.name, ui); ui.insertBefore(g.el, caption); });
+    const render = () => {
+      camera.lookAt(look); stars.position.copy(camera.position);
+      renderer.render(scene, camera);
+      tags.forEach((g) => {
+        v.copy(g.o.position); v.y -= g.r * 1.15; v.project(camera);
+        g.el.style.display = root.style.display !== "none" && v.z < 1 ? "" : "none";
+        g.el.style.left = (v.x + 1) * W / 2 + "px"; g.el.style.top = (1 - v.y) * H / 2 + "px";
+      });
+    };
+    const fly = (seconds, pos, target, arc = 0) => {
+      const p0 = camera.position.clone(), l0 = look.clone();
+      return animate(t, seconds, (k) => { const s = ease(k); camera.position.lerpVectors(p0, pos, s); camera.position.y += Math.sin(Math.PI * s) * arc; look.lerpVectors(l0, target, ease(Math.min(1, k * 1.6))); render(); });
+    };
+    const around = (a, d) => new THREE.Vector3(Math.sin(a) * d, d * 0.45, Math.cos(a) * d);
+
+    // 1) ซูมเข้ามา แล้วหมุนรอบระบบ 10 วินาที
+    say(sys.name, starInfo(sys) + (solar ? "  •  ระยะวงโคจรเป็นสัดส่วนจริง ขนาดดาวขยายให้มองเห็น เมฆออร์ตย่อระยะ" : "  •  ระยะวงโคจรเป็นสัดส่วนจริง ขนาดดาวขยายให้มองเห็น"));
+    const far = Math.max(90, Math.min(edge * 1.5, solar ? 6 * unit : edge * 1.5));
+    camera.position.copy(around(0, far * 6));
+    await fly(5, around(0, far), new THREE.Vector3());
+    await animate(t, 10, (k) => { camera.position.copy(around(k * Math.PI * 2, far)); render(); });
+
+    for (const o of planets) {
+      // 2) บินไปหาดาว แล้วชมดาว 10 วินาที
+      say("กำลังเดินทางไป " + o.p.name, "ห่างจากดาวฤกษ์ " + auOf(sys, o.p).toFixed(3) + " AU");
+      const gap = camera.position.distanceTo(o.view);
+      await fly(Math.min(7, 3.5 + gap / 400), o.view, o.group.position, Math.min(gap * 0.12, 60));
+      say(o.p.name, planetInfo(sys, o.p));
+      const offset = o.view.clone().sub(o.group.position), up = new THREE.Vector3(0, 1, 0);
+      await animate(t, 10, (k, dk) => { o.mesh.rotation.y += dk * Math.PI; camera.position.copy(offset).applyAxisAngle(up, ease(k) * 0.7).add(o.group.position); render(); });
+      // 3) บินเข้าใส่ดาว จอสว่าง 1 วินาที แล้วยืนบนดาว 40 วินาที
+      const outside = camera.position.clone(), dive = o.group.position.clone().lerp(outside, (o.size * 1.15) / outside.distanceTo(o.group.position));
+      await fly(2.5, dive, o.group.position);
+      await animate(t, 0.5, (k) => { flash.style.opacity = k; });
+      let landed = false;
+      try {
+        window.HZHour = -Math.PI; window.enterSurfaceView(o.p, sys);
+        root.style.display = "none"; tags.forEach((g) => (g.el.style.display = "none")); landed = true;
+      } catch (e) { console.warn("ทัวร์พื้นผิวไม่ได้", e); }
+      await animate(t, 0.5, (k) => { flash.style.opacity = 1 - k; });
+      if (landed) {
+        // กลางคืน 10 วิ → รุ่งสาง 20 วิ → กลางวัน 10 วิ, กล้องหมุนรอบละ 20 วิ
+        await animate(t, 40, (k, dk) => {
+          const s = k * 40;
+          window.HZHour = s < 10 ? -Math.PI + s * 0.1 : s < 30 ? -2.14 + (s - 10) * 0.072 : -0.7 + (s - 30) * 0.1;
+          window.HZLook && window.HZLook(dk * Math.PI * 4);
+        });
+        window.HZHour = null; window.exitSurfaceView();
+      }
+      root.style.display = "";
+      await fly(3, outside, o.group.position);
+    }
+
+    say("จบทัวร์ " + sys.name, "ชมครบจากดาวในสุดถึงนอกสุดแล้ว");
+    await fly(6, around(0, far), new THREE.Vector3(), 30);
     const row = el("div", "display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;pointer-events:auto;", "", caption);
     Object.keys(systemsData).filter((k) => k !== id && systemsData[k].planets.length).slice(0, 3).forEach((k) => {
       el("button", BTN, "วาปไป " + systemsData[k].name, row).onclick = async () => {
-        await animate(t, 2, (s) => { camera.fov = 45 + s * s * 110; camera.position.multiplyScalar(1 - s * 0.04); camera.updateProjectionMatrix(); render(false); });
+        await animate(t, 2, (s) => { camera.fov = 45 + s * s * 110; camera.position.multiplyScalar(1 - s * 0.04); camera.updateProjectionMatrix(); render(); });
         startTour(k);
       };
     });
@@ -176,38 +231,54 @@
     const now = Math.pow(parseStarSolarRadius(sys), 2) * Math.pow(starT(sys) / 5772, 4);
     const life = 10 * Math.pow(M, -2.5), age = num(sys.star.age), age0 = Math.min(life, age || 4.6);
     const f = (time) => 1 / (1 + 0.4 * (1 - time / life));
-    const u = panel("เขตเอื้อชีวิตตามอายุดาว: " + sys.name);
-    Object.assign(u.range, { min: 0.1, max: Math.min(life, 14), step: 0.1, value: age0 }); u.name.textContent = "อายุดาว";
+    const theories = [["Conservative (Kopparapu 2014)", 0.95, 1.67], ["Optimistic (Kopparapu 2014)", 0.75, 1.77], ["Kasting et al. 1993", 0.95, 1.37]];
+    const u = panel("เขตเอื้อชีวิตตามอายุดาว: " + sys.name), view = u.box.querySelector("canvas");
+    let pick = 0, zoom = 1, pinch = 0;
+    const bar = el("div", "display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px;", "", u.box);
+    u.box.insertBefore(bar, view);
+    const list = sys.planets.map((p) => ({ p, a: auOf(sys, p) })), g = u.g;
     const draw = () => {
-      const time = +u.range.value, L = now * f(time) / f(age0), inner = Math.sqrt(L / 1.1), outer = Math.sqrt(L / 0.36);
-      const list = sys.planets.map((p) => ({ p, a: auOf(sys, p) })), g = u.g;
-      const span = Math.log10(Math.max(outer, ...list.map((o) => o.a)) * 30), X = (au) => 60 + 800 * Math.max(0, Math.log10(au * 20)) / span;
+      const time = +u.range.value, L = now * f(time) / f(age0), inner = theories[pick][1] * Math.sqrt(L), outer = theories[pick][2] * Math.sqrt(L);
+      const span = outer * 1.6 / zoom, px = 840 / span, ring = (r) => { g.beginPath(); g.arc(0, 220, r * px, -1.57, 1.57); };
       g.clearRect(0, 0, 900, 440);
-      g.fillStyle = "rgba(34,197,94,.3)"; g.fillRect(X(inner), 60, X(outer) - X(inner), 320);
-      dot(g, 20, 220, 34, sys.star.color || "#ffd27a");
+      g.fillStyle = "rgba(34,197,94,.3)"; ring(outer); g.arc(0, 220, inner * px, 1.57, -1.57, true); g.fill();
       g.font = "15px sans-serif";
-      list.forEach((o, i) => { const y = 100 + (i % 6) * 48, inside = o.a >= inner && o.a <= outer; dot(g, X(o.a), y, 9, inside ? "#4ade80" : "#94a3b8"); g.fillStyle = "#e6edf3"; g.fillText(o.p.name, X(o.a) + 14, y + 5); });
+      list.forEach((o, i) => {
+        const inside = o.a >= inner && o.a <= outer, an = ((i % 7) - 3) * 0.13, x = Math.cos(an) * o.a * px, y = 220 + Math.sin(an) * o.a * px;
+        g.strokeStyle = "#30363d"; ring(o.a); g.stroke();
+        if (x > 900 || y < 0 || y > 440) return;
+        dot(g, x, y, 7, inside ? "#4ade80" : "#94a3b8"); g.fillStyle = "#e6edf3"; g.fillText(o.p.name, x + 11, y + 5);
+      });
+      g.save(); g.shadowColor = sys.star.color || "#ffd27a"; g.shadowBlur = 40; dot(g, 0, 220, 46, sys.star.color || "#ffd27a"); g.restore();
+      [...bar.children].forEach((b, i) => { if (i < 3) b.style.background = i === pick ? "#1f6feb" : "#161b22"; });
       const hit = list.filter((o) => o.a >= inner && o.a <= outer).map((o) => o.p.name);
-      u.out.textContent = `อายุ ${time.toFixed(1)} พันล้านปี  •  ความสว่าง ${L.toFixed(3)} เท่าดวงอาทิตย์  •  เขต HZ ${inner.toFixed(3)}–${outer.toFixed(3)} AU  •  ในเขต: ${hit.join(", ") || "ไม่มี"}. แบบจำลองอย่างง่ายช่วงลำดับหลัก แกนระยะเป็นสเกลลอการิทึม${age ? "" : " (ไม่มีข้อมูลอายุ จึงสมมติ " + age0.toFixed(1) + " พันล้านปี)"}`;
+      u.out.textContent = `อายุ ${time.toFixed(1)} พันล้านปี  •  ความสว่าง ${L.toFixed(3)} เท่าดวงอาทิตย์  •  เขต HZ ${inner.toFixed(3)}–${outer.toFixed(3)} AU  •  ในเขต: ${hit.join(", ") || "ไม่มี"}. ระยะเป็นสัดส่วนจริง (ขนาดดาวไม่ตามสัดส่วน) ซูมด้วยสองนิ้วหรือปุ่ม + −  •  แบบจำลองอย่างง่ายช่วงลำดับหลัก${age ? "" : " (ไม่มีข้อมูลอายุ จึงสมมติ " + age0.toFixed(1) + " พันล้านปี)"}`;
     };
+    const scale = (k) => { zoom = Math.max(0.03, Math.min(30, zoom * k)); draw(); };
+    theories.forEach((th, i) => { el("button", BTN, th[0], bar).onclick = () => { pick = i; draw(); }; });
+    el("button", BTN, "ซูมเข้า +", bar).onclick = () => scale(1.5);
+    el("button", BTN, "ซูมออก −", bar).onclick = () => scale(1 / 1.5);
+    view.style.touchAction = "none";
+    view.onwheel = (e) => { e.preventDefault(); scale(e.deltaY < 0 ? 1.15 : 1 / 1.15); };
+    view.ontouchmove = (e) => { if (e.touches.length < 2) return; const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pinch) scale(d / pinch); pinch = d; };
+    view.ontouchend = () => (pinch = 0);
+    Object.assign(u.range, { min: 0.1, max: Math.min(life, 14), step: 0.1, value: age0 }); u.name.textContent = "อายุดาว";
     u.range.oninput = draw; draw();
   }
 
-  // ---------- ปุ่มใต้ปุ่มตั้งค่า ----------
+  // ---------- วางปุ่มไว้ในจุดของแต่ละเครื่องมือ ----------
   el("style", "", "body.hz-touring #surface-joystick,body.hz-touring #surface-tag-toggle{display:none!important}", document.head);
-  const open = el("button", BTN + "position:fixed;z-index:60;", "ทัวร์ ▾");
-  const menu = el("div", "position:fixed;z-index:61;display:none;flex-direction:column;gap:6px;");
-  [["ทัวร์ระบบนี้", () => startTour(currentSystemId)], ["Radial Velocity", radialVelocity], ["อายุดาวกับเขต HZ", habitableAge]].forEach(([text, run]) => {
-    el("button", BTN, text, menu).onclick = () => { menu.style.display = "none"; run(); };
-  });
-  open.onclick = () => (menu.style.display = menu.style.display === "none" ? "flex" : "none");
+  const findButton = (text) => [...document.querySelectorAll("button")].find((b) => !b.dataset.hz && b.textContent.includes(text));
+  const place = (key, anchorText, label, css, run) => {
+    const anchor = findButton(anchorText);
+    if (!anchor || anchor.parentElement.querySelector(`[data-hz="${key}"]`)) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.hz = key; b.textContent = label; b.className = anchor.className; b.style.cssText = css; b.onclick = run;
+    anchor.after(b);
+  };
   setInterval(() => {
-    const anchor = document.getElementById("btn-settings-toggle"), r = anchor && anchor.getBoundingClientRect();
-    const covered = document.getElementById("hz-intro") || document.getElementById("tr") || document.getElementById("surface-tag-toggle") || tour;
-    open.style.display = r && r.width && !covered ? "" : "none";
-    if (covered) menu.style.display = "none";
-    if (!r) return;
-    open.style.top = menu.style.top = r.bottom + 14 + "px"; menu.style.top = r.bottom + 54 + "px";
-    open.style.left = menu.style.left = r.left + "px";
-  }, 400);
+    place("tour", "ที่มาและสูตร", "🚀 ทัวร์ระบบดาวนี้", BTN + "min-width:220px;font-size:15px;font-weight:700;background:#1f6feb;border-color:#388bfd;", () => startTour(currentSystemId));
+    place("rv", "(Transit)", "จำลอง Radial Velocity", "width:100%;margin-top:8px;", radialVelocity);
+    place("age", "เปรียบเทียบทั้ง 3", "อายุดาวกับเขต HZ", "width:100%;margin-top:6px;", habitableAge);
+  }, 500);
 })();
