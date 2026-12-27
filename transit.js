@@ -1,13 +1,14 @@
 // จำลองการค้นพบดาวเคราะห์แบบ Transit
 (() => {
   const css = document.createElement("style");
-  css.textContent = `#tr{position:fixed;inset:0;z-index:200;background:#0d1117;color:#e6edf3;display:grid;grid-template:auto 1fr/1.1fr 1fr;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 12px}
-#tr header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  css.textContent = `#tr{position:fixed;inset:0;z-index:200;background:#0d1117;color:#e6edf3;display:flex;flex-direction:column;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px 12px}
+#tr .top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#tr .main{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/1.1fr 1fr;gap:10px}
 #tr .box{background:#161b22;border:1px solid #30363d;border-radius:12px;min-height:0;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
 #tr canvas{width:100%;display:block;border-radius:8px;background:#010409}
 #tr dl{display:grid;grid-template-columns:auto auto;gap:4px 12px;margin:0;font-size:13px}#tr dt{color:#8b949e}#tr dd{margin:0;text-align:right}
 #tr small{color:#8b949e}#tr label{font-size:13px;display:flex;gap:8px;align-items:center}
-@media(orientation:portrait){#tr{grid-template:auto 1fr 1.2fr/1fr}}`;
+@media(orientation:portrait){#tr .main{grid-template:minmax(0,1fr) minmax(0,1.2fr)/1fr}}`;
   document.head.append(css);
 
   function open() {
@@ -17,17 +18,22 @@
     const a = p._resolvedAU || resolvePlanetAU(sys, p), k = Rp * 0.009158 / Rs, aR = a * 215.03 / Rs;
     const P = 365.25 * Math.sqrt(a ** 3 / M), color = sys.star.color || "#ffd27a";
     const el = document.createElement("div"); el.id = "tr";
-    el.innerHTML = `<header><b></b><button type="button" data-x>✕ กลับ</button></header>
+    el.innerHTML = `<div class="top"><b></b><button type="button" data-x>✕ กลับ</button></div><div class="main">
 <div class="box"><canvas data-sky></canvas><small>ภาพจำลองมุมมองที่ขยายให้เห็นผิวดาว กล้องจริงเห็นดาวฤกษ์เป็นจุดแสง และวัดได้เพียงความสว่างที่ลดลง</small></div>
 <div class="box"><b>กราฟแสง (Light curve)</b><canvas data-lc></canvas>
 <label>ความสว่างขณะนี้ <b data-now></b></label>
-<label>แนวผ่าน b <input data-b type="range" min="0" max="0.95" step="0.05" value="0" style="flex:1"><span data-bv>0</span></label>
+<label>พารามิเตอร์การกระทบ (Impact parameter) <input data-b type="range" min="0" max="0.95" step="0.05" value="0" style="flex:1"><span data-bv>0</span></label>
 <label><input data-noise type="checkbox" checked> จุดข้อมูลแบบมีสัญญาณรบกวน (จำลอง)</label>
 <button type="button" data-play>หยุดชั่วคราว</button><dl></dl>
-<small>ความลึก ≈ (Rp/R★)² • คาบคำนวณจากกฎเคปเลอร์ข้อสาม • คิดการมืดคล้ำที่ขอบดาว (limb darkening) ด้วยค่าประมาณ u₁=0.4, u₂=0.26 • สมมติวงโคจรกลมและแนวโคจรตัดหน้าดาวพอดี ของจริงดาวเคราะห์นี้อาจไม่ผ่านหน้าเมื่อมองจากโลก</small></div>`;
-    el.querySelector("header b").textContent = `Transit: ${p.name} ผ่านหน้า ${sys.star.name || sys.name}`;
+<small>ความลึก ≈ (Rp/R★)² • คาบคำนวณจากกฎเคปเลอร์ข้อสาม • คิดการมืดคล้ำที่ขอบดาว (limb darkening) ด้วยค่าประมาณ u₁=0.4, u₂=0.26 • สมมติวงโคจรกลมและแนวโคจรตัดหน้าดาวพอดี ของจริงดาวเคราะห์นี้อาจไม่ผ่านหน้าเมื่อมองจากโลก • ช่วงแกน Y ปรับตามดาวแต่ละดวง ให้เทียบความลึกจากตัวเลขเปอร์เซ็นต์ • ระดับสัญญาณรบกวนเป็นค่าสุ่มจำลอง • วงบรรยากาศรอบดาวเคราะห์เป็นภาพประกอบ ไม่ได้ยืนยันว่าดาวดวงนั้นมีบรรยากาศ</small></div></div>`;
+    el.querySelector(".top b").textContent = `Transit: ${p.name} ผ่านหน้า ${sys.star.name || sys.name}`;
     document.body.append(el);
     const $ = s => el.querySelector(s), sky = $("[data-sky]"), lc = $("[data-lc]");
+    // สุ่มกรอบแกน Y และระดับสัญญาณรบกวนตามชื่อดาว: ดาวเดิมได้กราฟหน้าตาเดิมทุกครั้ง
+    let seed = [...String(p.name)].reduce((n, c) => (n * 31 + c.codePointAt(0)) % 2147483647, 7) || 7;
+    const rnd = (lo, hi) => lo + (hi - lo) * ((seed = seed * 16807 % 2147483647) / 2147483647);
+    rnd(0, 1); rnd(0, 1);
+    const below = rnd(1.15, 2.3), above = rnd(0.2, 0.9), noise = rnd(0.04, 0.3);
     let b = 0, t = 0, last = performance.now(), paused = false, pts = [];
     const S = 1.5 + k; // ระยะเริ่มและจบ หน่วยรัศมีดาว
     const flux = x => {
@@ -53,18 +59,26 @@
       const x = -S + 2 * S * t, f = flux(x), depth = Math.max(1 - flux(0), 1e-7);
       let [g, w, h] = fit(sky, 0.8); g.clearRect(0, 0, w, h);
       const R = Math.min(w / (2 * S + 0.4), h * 0.38), cx = w / 2, cy = h / 2;
-      let gr = g.createRadialGradient(cx, cy, 0, cx, cy, R);
-      gr.addColorStop(0, "#fff"); gr.addColorStop(0.45, color); gr.addColorStop(1, color);
-      g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
-      gr = g.createRadialGradient(cx, cy, R * 0.5, cx, cy, R); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,0.55)");
-      g.fillStyle = gr; g.fill();
-      g.fillStyle = "#000"; g.beginPath(); g.arc(cx + x * R, cy + b * R, Math.max(1.5, k * R), 0, 7); g.fill();
+      const dpr = Math.min(devicePixelRatio, 2), glow = 1 - 0.55 * Math.min(1, (1 - f) / depth);
+      g.save(); g.shadowColor = color; g.shadowBlur = R * 0.3 * glow * dpr; g.fillStyle = color;
+      for (let i = 0; i < (glow > 0.75 ? 2 : 1); i++) { g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill(); }
+      g.restore();
+      const px = cx + x * R, py = cy + b * R, pr = Math.max(2, k * R);
+      g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip(); // แสงดาวหักเหผ่านบรรยากาศ เห็นเฉพาะตอนอยู่หน้าดาว
+      const air = g.createRadialGradient(px, py, pr, px, py, pr * 1.45);
+      air.addColorStop(0, "rgba(0,0,0,0.75)"); air.addColorStop(0.35, "rgba(40,15,30,0.4)"); air.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = air; g.beginPath(); g.arc(px, py, pr * 1.45, 0, 7); g.fill();
+      g.strokeStyle = "rgba(255,240,215,0.8)"; g.lineWidth = Math.max(0.8, pr * 0.07); g.beginPath(); g.arc(px, py, pr * 1.06, 0, 7); g.stroke();
+      g.restore();
+      g.fillStyle = "#020204"; g.beginPath(); g.arc(px, py, pr, 0, 7); g.fill();
       [g, w, h] = fit(lc, 0.62); g.clearRect(0, 0, w, h);
-      const hi = 1 + depth * 0.4, lo = 1 - depth * 1.6, X = v => 52 + v * (w - 60), Y = v => 8 + (hi - v) / (hi - lo) * (h - 30);
+      const full = Math.max(1 - flux(0), depth), hi = 1 + full * above, lo = 1 - full * below;
+      const X = v => 62 + v * (w - 70), Y = v => 8 + (hi - v) / (hi - lo) * (h - 30);
       g.font = "11px sans-serif"; g.strokeStyle = "#30363d"; g.fillStyle = "#8b949e";
-      [1, 1 - depth / 2, 1 - depth].forEach(v => { g.beginPath(); g.moveTo(52, Y(v)); g.lineTo(w - 8, Y(v)); g.stroke(); g.fillText((v * 100).toFixed(depth < 0.001 ? 3 : 2) + "%", 2, Y(v) + 4); });
+      const digits = Math.min(5, Math.max(2, Math.ceil(-Math.log10(full * 100)) + 1));
+      [1, 1 - full / 2, 1 - full].forEach(v => { g.beginPath(); g.moveTo(62, Y(v)); g.lineTo(w - 8, Y(v)); g.stroke(); g.fillText((v * 100).toFixed(digits) + "%", 2, Y(v) + 4); });
       g.fillText("เวลา →", w - 48, h - 6);
-      if (!paused) pts.push([t, f, f + (Math.random() - 0.5) * depth * 0.22]);
+      if (!paused) pts.push([t, f, f + (Math.random() - 0.5) * depth * noise]);
       if ($("[data-noise]").checked) { g.fillStyle = "#8b949e"; pts.forEach(q => g.fillRect(X(q[0]) - 1, Y(q[2]) - 1, 2.5, 2.5)); }
       g.strokeStyle = "#3fb950"; g.lineWidth = 2; g.beginPath(); pts.forEach((q, i) => g[i ? "lineTo" : "moveTo"](X(q[0]), Y(q[1]))); g.stroke(); g.lineWidth = 1;
       $("[data-now]").textContent = (f * 100).toFixed(4) + " %";
