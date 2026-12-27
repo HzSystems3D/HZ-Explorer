@@ -340,6 +340,22 @@
     return tex;
   }
 
+  function createRayTexture(hex) {
+    const c = document.createElement("canvas"); c.width = c.height = 512;
+    const g = c.getContext("2d"); g.translate(256, 256);
+    const glow = g.createRadialGradient(0, 0, 0, 0, 0, 150);
+    glow.addColorStop(0, "rgba(255,255,255,0.95)"); glow.addColorStop(0.18, "rgba(255,250,235,0.45)"); glow.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = glow; g.fillRect(-256, -256, 512, 512);
+    for (let i = 0; i < 16; i++) {
+      const len = i % 2 ? 150 : 250, w = i % 2 ? 2 : 3.5;
+      const line = g.createLinearGradient(0, 0, len, 0);
+      line.addColorStop(0, "rgba(255,255,255,0.9)"); line.addColorStop(0.4, hex + "66"); line.addColorStop(1, "rgba(255,255,255,0)");
+      g.save(); g.rotate(i * Math.PI / 8 + 0.1); g.fillStyle = line;
+      g.beginPath(); g.moveTo(0, -w); g.lineTo(len, 0); g.lineTo(0, w); g.fill(); g.restore();
+    }
+    return new THREE.CanvasTexture(c);
+  }
+
   function createRadialHaloTexture(hex) {
     const n = 256, data = new Uint8Array(n * n * 4), c = hexToRgb(hex);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
@@ -692,7 +708,7 @@
       <div class="text-[11px] text-cyan-300">${profile.biome} • ${profile.atmosphere} • ${profile.au.toFixed(3)} AU</div>
       <div class="text-[11px] text-slate-300 mt-1">
         แสงเทียบโลก: ${(profile.irradianceRatio * 100).toFixed(profile.irradianceRatio < 0.01 ? 4 : 1)}%
-        • ดาวฤกษ์ ≈ ${profile.angularDiameterDeg.toFixed(2)}°
+        • ดาวฤกษ์ ≈ ${profile.angularDiameterDeg.toFixed(2)}° (ภาพขยาย 4 เท่า)
       </div>
       <div class="text-[10px] text-slate-400 mt-1">ภูมิประเทศและสภาพพื้นผิวเป็นภาพจำลอง</div>
       <div class="text-[10px] text-slate-400 mt-1">ลากเพื่อมอง • จอยสติ๊ก / WASD / ลูกศรเพื่อเดิน</div>
@@ -1016,8 +1032,9 @@
 
     // === STAR (proportional angular size + inverse-square halo) ===
     const starDist = 560;
-    const clampedDeg = Math.max(0.03, Math.min(70, profile.angularDiameterDeg || 0.53)); // ขนาดเชิงมุมจริง
-    const starRadius = Math.max(0.35, starDist * Math.tan((clampedDeg * 0.5) * (Math.PI / 180)));
+    const SUN_ZOOM = 4; // ขยายทุกดาวเท่ากัน อัตราส่วนระหว่างดาวจึงยังตรง
+    const clampedDeg = Math.min(90, (profile.angularDiameterDeg || 0.53) * SUN_ZOOM);
+    const starRadius = Math.max(0.1, starDist * Math.tan((clampedDeg * 0.5) * (Math.PI / 180)));
     const starCoreColor = new THREE.Color(profile.starColor).lerp(new THREE.Color(0xffffff), 0.85);
 
     const star = new THREE.Mesh(
@@ -1053,13 +1070,20 @@
     const sunLight = new THREE.DirectionalLight(new THREE.Color(profile.starColor).lerp(new THREE.Color(0xffffff), 0.45), profile.directLightIntensity);
     sunLight.position.copy(star.position);
     surfaceScene.add(sunLight);
+    // แสงแฉกและแสงฟุ้งเหมือนภาพถ่าย (เอฟเฟกต์เลนส์ ไม่ใช่ขนาดของดาว)
+    const rays = new THREE.Sprite(new THREE.SpriteMaterial({ map: createRayTexture(profile.starColor), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));
+    const rayScale = Math.max(70, Math.min(800, starRadius * 24));
+    rays.scale.set(rayScale, rayScale, 1);
+    rays.renderOrder = 4;
+    rays.position.copy(star.position);
+    skyScene.add(rays);
     surfaceRenderer.shadowMap.enabled = airless;
     surfaceRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
     if (airless && currentGroundMesh) {
       star.position.set(starDist * 0.35, starDist * 0.48, -starDist * 0.8); // ไม่มีอากาศกระจายแสง: เงาคมและมืด
       sunLight.position.copy(star.position).normalize().multiplyScalar(500);
       sunLight.castShadow = true;
-      core.position.copy(star.position); haloSprite.position.copy(star.position);
+      core.position.copy(star.position); haloSprite.position.copy(star.position); rays.position.copy(star.position);
       sunLight.shadow.mapSize.set(2048, 2048);
       const c = sunLight.shadow.camera;
       c.left = c.bottom = -170; c.right = c.top = 170; c.near = 50; c.far = 1100;
