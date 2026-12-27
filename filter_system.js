@@ -4,7 +4,7 @@
 
 const advancedFilters = {
   featuredOnly: false,
-  earthLikeHZ: false,      // ดาวคล้ายโลก / ดาวหินใน HZ (R <= 1.85 R⊕)
+  earthLikeHZ: false,      // ดาวคล้ายโลก / ดาวหินใน HZ (R <= 1.6 R⊕)
   multiPlanetHZ: false,    // มีดาวใน HZ ตั้งแต่ 2 ดวงขึ้นไป
   highEccentricity: false, // มีดาววงโคจรรี (e >= 0.3)
   hasDebrisBelt: false,    // มีแถบดาวเคราะห์น้อย / แถบฝุ่น
@@ -100,7 +100,7 @@ function systemMatchesAdvancedFilters(sys) {
   if (advancedFilters.earthLikeHZ) {
     const hasEarthLike = (sys.planets || []).some(p => {
       const r = p._parsedEarthR || parsePlanetEarthRadius(p);
-      return p.habitable && r <= 1.85;
+      return p.habitable && r <= 1.6;
     });
     if (!hasEarthLike) return false;
   }
@@ -242,7 +242,7 @@ function renderAdvancedFilterModalBody() {
   }
 
   const featureItems = [
-    { key: "earthLikeHZ", icon: "fa-earth-americas", color: "emerald", label: isEn ? "Earth-like / Rocky Planet in HZ (≤ 1.85 R⊕)" : "มีดาวคล้ายโลก / ดาวหินใน HZ (≤ 1.85 R⊕)" },
+    { key: "earthLikeHZ", icon: "fa-earth-americas", color: "emerald", label: isEn ? "Earth-like / Rocky Planet in HZ (≤ 1.6 R⊕)" : "มีดาวคล้ายโลก / ดาวหินใน HZ (≤ 1.6 R⊕)" },
     { key: "featuredOnly", icon: "fa-star", color: "amber", label: isEn ? "Featured / Iconic Systems" : "ระบบดาวเด่นน่าสนใจ (Featured)" },
     { key: "multiPlanetHZ", icon: "fa-layer-group", color: "cyan", label: isEn ? "Multiple Planets in HZ (≥ 2)" : "มีดาวเคราะห์ในโซน HZ หลายดวง (≥ 2 ดวง)" },
     { key: "highEccentricity", icon: "fa-circle-notch", color: "purple", label: isEn ? "High Elliptical Orbit (e ≥ 0.30)" : "วงโคจรวงรีชัดเจน (Eccentricity ≥ 0.30)" },
@@ -384,7 +384,7 @@ function renderPrefixFilterChips() {
       if (advancedFilters.earthLikeHZ) tags.push(isEn ? "Earth-like HZ" : "คล้ายโลกใน HZ");
       if (advancedFilters.featuredOnly) tags.push(isEn ? "Featured" : "ระบบเด่น");
       if (advancedFilters.multiPlanetHZ) tags.push(isEn ? "Multi-HZ" : "หลายดวงใน HZ");
-      if (advancedFilters.highEccentricity) tags.push("e ≥ 0.1");
+      if (advancedFilters.highEccentricity) tags.push("e ≥ 0.3");
       if (advancedFilters.hasDebrisBelt) tags.push(isEn ? "Debris Belt" : "มีแถบหิน/ฝุ่น");
       advancedFilters.spectralClasses.forEach(sp => tags.push(`${sp}-Type`));
       advancedFilters.prefixes.forEach(pfx => tags.push(pfx));
