@@ -1,554 +1,564 @@
-// ============================================================================
-// MODULE 1: ADVANCED MULTI-FILTER & SYSTEM LIST (filter_system.js)
-// ============================================================================
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>HZ Explorer - 2D/3D Stellar Systems Simulation</title>
 
-const advancedFilters = {
-  featuredOnly: false,
-  earthLikeHZ: false,      // ดาวคล้ายโลก / ดาวหินใน HZ (R <= 1.6 R⊕)
-  multiPlanetHZ: false,    // มีดาวใน HZ ตั้งแต่ 2 ดวงขึ้นไป
-  highEccentricity: false, // มีดาววงโคจรรี (e >= 0.3)
-  hasDebrisBelt: false,    // มีแถบดาวเคราะห์น้อย / แถบฝุ่น
-  spectralClasses: new Set(),
-  prefixes: new Set()
-};
-let isAdvancedFilterOpen = false;
+  <!-- Google Fonts: ฟอนต์มีหัวสำหรับงานโครงงาน -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-function extractSystemPrefix(name) {
-  if (!name) return "";
-  const clean = name.trim();
-  const m = clean.match(/^(HAT-P|HATS|TRAPPIST|OGLE|MOA|KELT|CoRoT|WASP|Kepler|KIC|KOI|TOI|TIC|HD|HIP|HR|GJ|Gl|LHS|LP|Wolf|Ross|BD|CD|CPD|K2)(?=[\s\-+0-9])/i);
-  if (m) {
-    const raw = m[1];
-    const upperMap = {
-      "hd": "HD", "toi": "TOI", "hip": "HIP", "gj": "GJ", "gl": "Gl",
-      "kic": "KIC", "koi": "KOI", "tic": "TIC", "k2": "K2", "wasp": "WASP",
-      "hat-p": "HAT-P", "hats": "HATS", "trappist": "TRAPPIST", "lhs": "LHS",
-      "bd": "BD", "cd": "CD", "hr": "HR", "kepler": "Kepler", "corot": "CoRoT"
-    };
-    return upperMap[raw.toLowerCase()] || raw;
-  }
-  return "";
-}
+  <!-- Tailwind CSS & FontAwesome Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-function getActiveFilterCount() {
-  let count = 0;
-  if (advancedFilters.featuredOnly) count++;
-  if (advancedFilters.earthLikeHZ) count++;
-  if (advancedFilters.multiPlanetHZ) count++;
-  if (advancedFilters.highEccentricity) count++;
-  count += window.hzTypes ? hzTypes.size : 0;
-  count += advancedFilters.spectralClasses.size;
-  count += advancedFilters.prefixes.size;
-  return count;
-}
+  <!-- Three.js & OrbitControls for 3D View -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
-function getSystemHZStatus(sys) {
-  if (!sys || !Array.isArray(sys.planets)) return { hasPermanent: false, hasPartial: false };
-  const hzMin = parseFloat(sys.hzMinAU ?? sys.hzInner ?? sys.star?.hzInner ?? 0);
-  const hzMax = parseFloat(sys.hzMaxAU ?? sys.hzOuter ?? sys.star?.hzOuter ?? 0);
-  if (!hzMin || !hzMax || hzMax <= hzMin) return { hasPermanent: false, hasPartial: false };
+  <!-- Stylesheet แยกไฟล์ -->
+  <link rel="stylesheet" href="style.css?v=2026_105">
 
-  let hasPermanent = false;
-  let hasPartial = false;
-
-  sys.planets.forEach(p => {
-    const a = parseFloat(p._resolvedAU || p.realDistAU || (typeof resolvePlanetAU === "function" ? resolvePlanetAU(sys, p) : 0));
-    const e = parseFloat(p._realEccentricity ?? p._eccentricity ?? p.eccentricity ?? 0);
-    if (!a || a <= 0) return;
-
-    const perihelion = a * (1 - e);
-    const aphelion = a * (1 + e);
-
-    const isAlwaysInside = perihelion >= hzMin && aphelion <= hzMax;
-    const isPartiallyInside = !isAlwaysInside && (aphelion >= hzMin && perihelion <= hzMax);
-
-    if (isAlwaysInside) {
-      p._hzStatus = "permanent";
-      hasPermanent = true;
-    } else if (isPartiallyInside) {
-      p._hzStatus = "partial";
-      hasPartial = true;
-    } else {
-      p._hzStatus = "none";
+  <style>
+    #add-system-modal input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px !important;
+      height: 28px !important;
+      min-width: 28px !important;
+      max-width: 28px !important;
+      border-radius: 9999px !important;
+      border: 2px solid rgba(148, 163, 184, 0.65) !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      background: transparent !important;
+      cursor: pointer;
+      flex-shrink: 0 !important;
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.35), inset 0 0 4px rgba(0, 0, 0, 0.4);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
-  });
+    #add-system-modal input[type="color"]:hover {
+      transform: scale(1.1);
+      border-color: #60a5fa !important;
+      box-shadow: 0 0 14px rgba(96, 165, 250, 0.65);
+    }
+    #add-system-modal input[type="color"]::-webkit-color-swatch-wrapper { padding: 0 !important; }
+    #add-system-modal input[type="color"]::-webkit-color-swatch { border: none !important; border-radius: 9999px !important; }
+    #add-system-modal input[type="color"]::-moz-color-swatch { border: none !important; border-radius: 9999px !important; }
 
-  return { hasPermanent, hasPartial };
-}
+    /* กันปุ่มแถบบนโดนทับหรือกดไม่ได้ */
+    #ui-top-wrapper {
+      position: relative;
+      z-index: 60;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+    #top-toolbar-panel {
+      position: relative;
+      z-index: 61;
+      pointer-events: auto !important;
+      touch-action: manipulation;
+    }
+    #top-toolbar-panel button,
+    #top-toolbar-panel [role="button"] {
+      position: relative;
+      z-index: 62;
+      pointer-events: auto !important;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+  </style>
+<link rel="stylesheet" href="ui-theme.css?v=9">
+<link rel="stylesheet" href="devices.css?v=2">
+<style>
+/* หน้าโหลด: แต่ละรายการบรรทัดเดียว ของเก่าถูกดันตกขอบ */
+.in-foot{position:relative;z-index:5;display:flex;gap:10px;align-items:stretch;flex:none;min-width:0}
+#in-info{flex:1;min-width:0;padding:6px 10px;border:1px solid #30363d;border-radius:8px;background:#161b22;color:#e6edf3;font-size:12px;line-height:20px}
+#in-info div{display:flex;gap:8px;height:20px;overflow:hidden}
+#in-info b{flex:none;width:64px;color:#3fb950}
+#in-info span{flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+.in-side{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;gap:6px}
+#in-skip{color:#fff}
+#in-skip[hidden]{display:none}
+@media (max-width:600px){.in-foot{flex-direction:column}}
+/* แยก 3 กรอบ และปุ่มข้ามกว้างเท่าปุ่มโหลด */
+#in-info{display:flex;flex-direction:column;gap:4px;padding:0;border:0;background:transparent}
+#in-info div{height:28px;box-sizing:border-box;align-items:center;padding:0 10px;border:1px solid #30363d;border-radius:8px;background:#21262d}
+.in-side{width:230px;flex:none;align-items:stretch;justify-content:space-between}
+#in-skip,#in-load{width:100%;align-self:stretch;min-height:36px!important;border-radius:8px!important}
+@media (max-width:600px){.in-side{width:100%;gap:4px}}
+</style>
+</head>
+<body class="relative h-[100dvh] w-screen overflow-hidden bg-[#010206]">
 
-// จำแนกชนิดสเปกตรัมของดาวแม่: ใช้ชนิดจากข้อมูลก่อน ถ้าไม่มีจึงประมาณจากอุณหภูมิ
-function getStarSpectralClass(sys) {
-  const types = [sys?.star?.type, sys?.type];
-  for (const t of types) {
-    const m = String(t || "").match(/^\s*(?:sd|d)?([OBAFGKM])(?=\d|[\s\-.\/]|$)/);
-    if (m) return m[1] === "O" ? "B" : m[1];
-  }
-  const temp = parseFloat(String(sys?.star?.temp || "").replace(/[,~\s]/g, ""));
-  if (!(temp > 0)) return null;
-  if (temp >= 10000) return "B";
-  if (temp >= 7500) return "A";
-  if (temp >= 6000) return "F";
-  if (temp >= 5200) return "G";
-  if (temp >= 3700) return "K";
-  return "M";
-}
-
-function systemMatchesAdvancedFilters(sys) {
-  if (!sys) return false;
-  if (advancedFilters.featuredOnly && !sys._featured) return false;
-
-  if (advancedFilters.earthLikeHZ) {
-    const hasEarthLike = (sys.planets || []).some(p => {
-      const r = p._parsedEarthR || parsePlanetEarthRadius(p);
-      return p.habitable && r <= 1.6;
-    });
-    if (!hasEarthLike) return false;
-  }
-
-  if (advancedFilters.multiPlanetHZ) {
-    const hzCount = (sys.planets || []).filter(p => p.habitable).length;
-    if (hzCount < 2) return false;
-  }
-
-  if (advancedFilters.highEccentricity) {
-    const hasHighEcc = (sys.planets || []).some(p => (p._realEccentricity ?? p._eccentricity ?? 0) >= 0.3);
-    if (!hasHighEcc) return false;
-  }
-
-  if (window.hzTypeMatch && !hzTypeMatch(sys)) return false;
-
-  if (advancedFilters.spectralClasses.size > 0) {
-    const sp = getStarSpectralClass(sys);
-    if (!advancedFilters.spectralClasses.has(sp)) return false;
-  }
-
-  if (advancedFilters.prefixes.size > 0) {
-    const pfx = extractSystemPrefix(sys.name);
-    if (!pfx || !advancedFilters.prefixes.has(pfx)) return false;
-  }
-
-  return true;
-}
-
-function resetAllAdvancedFilters() {
-  advancedFilters.featuredOnly = false;
-  advancedFilters.earthLikeHZ = false;
-  advancedFilters.multiPlanetHZ = false;
-  advancedFilters.highEccentricity = false;
-  window.hzTypes && hzTypes.clear();
-  advancedFilters.spectralClasses.clear();
-  advancedFilters.prefixes.clear();
-  renderPrefixFilterChips();
-  renderAdvancedFilterModalBody();
-  renderSystemList();
-}
-
-function ensureAdvancedFilterModal() {
-  let modal = document.getElementById("advanced-filter-modal");
-  if (modal) return modal;
-
-  modal = document.createElement("div");
-  modal.id = "advanced-filter-modal";
-  modal.className = "fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm";
-  modal.onclick = (e) => {
-    if (e.target === modal) toggleAdvancedFilterModal(false);
-  };
-
-  modal.innerHTML = `
-    <div class="w-full max-w-md bg-slate-900/95 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-sliders text-blue-400 text-sm"></i>
-          <h3 id="adv-filter-modal-title" class="text-sm font-semibold text-white">ตัวกรองระบบดาวขั้นสูง (Advanced Filter)</h3>
-        </div>
-        <button type="button" onclick="toggleAdvancedFilterModal(false)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-all">
-          <i class="fa-solid fa-xmark text-xs"></i>
-        </button>
-      </div>
-      <div id="adv-filter-modal-body" class="p-4 overflow-y-auto space-y-4 text-xs"></div>
-      <div class="px-4 py-3 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between gap-2">
-        <button type="button" onclick="resetAllAdvancedFilters()" id="adv-filter-reset-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-medium transition-all">
-          ล้างตัวกรองทั้งหมด
-        </button>
-        <button type="button" onclick="toggleAdvancedFilterModal(false)" id="adv-filter-apply-btn" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs shadow transition-all">
-          ดูผลลัพธ์
-        </button>
-      </div>
+  <!-- HZ Explorer Preloader Screen -->
+  <div id="hz-intro">
+  <div class="in-title"><b>HZ Explorer</b><span>เว็บจำลองระบบดาวและเขตเอื้อต่อชีวิต</span></div>
+  <div class="in-view" id="in-view"></div>
+  <div class="in-foot">
+    <div id="in-info">
+      <div><b>ไฟล์</b><span id="in-files">กำลังรวบรวม…</span></div>
+      <div><b>ระบบดาว</b><span id="in-systems">รอคิว</span></div>
+      <div><b>โมเดล</b><span id="in-models">รอคิว</span></div>
     </div>
-  `;
-
-  document.body.appendChild(modal);
-  return modal;
-}
-
-function toggleAdvancedFilterModal(forceState) {
-  const modal = ensureAdvancedFilterModal();
-  isAdvancedFilterOpen = forceState !== undefined ? forceState : !isAdvancedFilterOpen;
-  if (isAdvancedFilterOpen) {
-    renderAdvancedFilterModalBody();
-    modal.classList.remove("hidden");
-  } else {
-    modal.classList.add("hidden");
-  }
-}
-
-function toggleAdvBoolFilter(key) {
-  advancedFilters[key] = !advancedFilters[key];
-  renderPrefixFilterChips();
-  renderAdvancedFilterModalBody();
-  renderSystemList();
-}
-
-function toggleAdvSpectralFilter(sp) {
-  if (advancedFilters.spectralClasses.has(sp)) {
-    advancedFilters.spectralClasses.delete(sp);
-  } else {
-    advancedFilters.spectralClasses.add(sp);
-  }
-  renderPrefixFilterChips();
-  renderAdvancedFilterModalBody();
-  renderSystemList();
-}
-
-function toggleAdvPrefixFilter(pfx) {
-  if (advancedFilters.prefixes.has(pfx)) {
-    advancedFilters.prefixes.delete(pfx);
-  } else {
-    advancedFilters.prefixes.add(pfx);
-  }
-  renderPrefixFilterChips();
-  renderAdvancedFilterModalBody();
-  renderSystemList();
-}
-
-function renderAdvancedFilterModalBody() {
-  const body = document.getElementById("adv-filter-modal-body");
-  if (!body) return;
-
-  const isEn = currentLang === "en";
-  const titleEl = document.getElementById("adv-filter-modal-title");
-  const resetBtn = document.getElementById("adv-filter-reset-btn");
-  const applyBtn = document.getElementById("adv-filter-apply-btn");
-  if (titleEl) titleEl.textContent = isEn ? "Advanced System Filter (Multi-Select)" : "ตัวกรองระบบดาวขั้นสูง";
-  if (resetBtn) resetBtn.textContent = isEn ? "Reset All" : "ล้างตัวกรองทั้งหมด";
-
-  const allKeys = Object.keys(systemsData);
-  const matchingCount = allKeys.filter(k => systemMatchesAdvancedFilters(systemsData[k])).length;
-  if (applyBtn) {
-    applyBtn.textContent = isEn ? `Show ${matchingCount} Systems` : `ดูผลลัพธ์ (${matchingCount} ระบบ)`;
-  }
-
-  const featureItems = [
-    { key: "earthLikeHZ", icon: "fa-earth-americas", color: "emerald", label: isEn ? "Earth-like / Rocky Planet in HZ (≤ 1.6 R⊕)" : "มีดาวคล้ายโลก / ดาวหินใน HZ (≤ 1.6 R⊕)" },
-    { key: "featuredOnly", icon: "fa-star", color: "amber", label: isEn ? "Featured / Iconic Systems" : "ระบบดาวเด่น (Featured)" },
-    { key: "multiPlanetHZ", icon: "fa-layer-group", color: "cyan", label: isEn ? "Multiple Planets in HZ (≥ 2)" : "มีดาวเคราะห์ในโซน HZ หลายดวง (≥ 2 ดวง)" },
-    { key: "highEccentricity", icon: "fa-circle-notch", color: "purple", label: isEn ? "High Elliptical Orbit (e ≥ 0.30)" : "วงโคจรวงรีชัดเจน (Eccentricity ≥ 0.30)" },
-  ];
-
-  const spectralItems = [
-    { code: "G", label: isEn ? "G-Type (Yellow)" : "ดาวฤกษ์ G-Type (สีเหลือง)" },
-    { code: "K", label: isEn ? "K-Type (Orange)" : "ดาวฤกษ์ K-Type (สีส้ม)" },
-    { code: "M", label: isEn ? "M-Type (Red)" : "ดาวฤกษ์ M-Type (สีแดง)" },
-    { code: "F", label: isEn ? "F-Type (Yellow-White)" : "ดาวฤกษ์ F-Type (สีขาวอมเหลือง)" },
-    { code: "A", label: isEn ? "A-Type (White)" : "ดาวฤกษ์ A-Type (สีขาว)" },
-    { code: "B", label: isEn ? "O/B-Type (Blue)" : "ดาวฤกษ์ O/B-Type (สีฟ้า)" }
-  ];
-
-  const prefixCounts = {};
-  allKeys.forEach(k => {
-    const pfx = extractSystemPrefix(systemsData[k].name);
-    if (pfx && !/^\d+$/.test(pfx)) {
-      prefixCounts[pfx] = (prefixCounts[pfx] || 0) + 1;
-    }
-  });
-  const sortedPrefixes = Object.entries(prefixCounts)
-    .filter(([, cnt]) => cnt >= 2)
-    .sort((a, b) => b[1] - a[1]);
-
-  body.innerHTML = `
-    <div>
-      <div class="text-[11px] font-semibold text-slate-300 mb-2 flex items-center gap-1.5">
-        <i class="fa-solid fa-sparkles text-amber-400 text-[10px]"></i>
-        <span>${isEn ? "Planetary & System Traits" : "คุณสมบัติของระบบดาวเคราะห์"}</span>
-      </div>
-      <div class="grid grid-cols-1 gap-1.5">
-        ${featureItems.map(item => {
-          const active = advancedFilters[item.key];
-          return `
-            <button type="button" onclick="toggleAdvBoolFilter('${item.key}')"
-              class="w-full px-3 py-2 rounded-xl border text-left flex items-center justify-between transition-all ${
-                active ? "bg-blue-600/25 border-blue-400 text-white font-semibold" : "bg-slate-950/70 border-slate-800 text-slate-300 hover:bg-slate-800/60"
-              }">
-              <span class="flex items-center gap-2">
-                <i class="fa-solid ${item.icon} text-${item.color}-400 w-4 text-center"></i>
-                <span>${item.label}</span>
-              </span>
-              <span class="w-4 h-4 rounded flex items-center justify-center border ${active ? "bg-blue-500 border-blue-300 text-white" : "border-slate-600 bg-slate-900"}">
-                ${active ? '<i class="fa-solid fa-check text-[9px]"></i>' : ''}
-              </span>
-            </button>
-          `;
-        }).join("")}
-      </div>
+    <div class="in-side">
+      <button type="button" id="in-skip" hidden>ข้าม <svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true" style="display:inline-block;vertical-align:-0.5px;margin-left:3px"><path d="M1 0l9 5-9 5z" fill="#fff"/></svg></button>
+      <button type="button" class="in-load" id="in-load"><i></i><span>กำลังเตรียมข้อมูล 0%</span></button>
     </div>
-
-    <div>
-      <div class="text-[11px] font-semibold text-slate-300 mb-2 flex items-center gap-1.5">
-        <i class="fa-solid fa-sun text-orange-400 text-[10px]"></i>
-        <span>${isEn ? "Host Star Spectral Type" : "ชนิดของดาวฤกษ์ศูนย์กลาง (Spectral Type)"}</span>
-      </div>
-      <div class="flex flex-wrap gap-1.5">
-        ${spectralItems.map(sp => {
-          const active = advancedFilters.spectralClasses.has(sp.code);
-          return `
-            <button type="button" onclick="toggleAdvSpectralFilter('${sp.code}')"
-              class="px-2.5 py-1.5 rounded-lg border text-[11px] transition-all flex items-center gap-1.5 ${
-                active ? "bg-amber-500/25 border-amber-400 text-amber-200 font-semibold" : "bg-slate-950/70 border-slate-800 text-slate-300 hover:bg-slate-800"
-              }">
-              <span>${sp.label}</span>
-              ${active ? '<i class="fa-solid fa-check text-[9px] text-amber-300"></i>' : ''}
-            </button>
-          `;
-        }).join("")}
-      </div>
-    </div>
-
-    <div>
-      <div class="text-[11px] font-semibold text-slate-300 mb-2 flex items-center gap-1.5">
-        <i class="fa-solid fa-tag text-cyan-400 text-[10px]"></i>
-        <span>${isEn ? "Catalog Name Prefix (Multi-Select)" : "คำขึ้นต้นชื่อระบบดาว"}</span>
-      </div>
-      <div class="flex flex-wrap gap-1.5">
-        ${sortedPrefixes.map(([pfx, cnt]) => {
-          const active = advancedFilters.prefixes.has(pfx);
-          return `
-            <button type="button" onclick="toggleAdvPrefixFilter('${pfx}')"
-              class="px-2.5 py-1 rounded-lg border text-[11px] transition-all ${
-                active ? "bg-blue-600 border-blue-400 text-white font-semibold shadow-sm" : "bg-slate-950/70 border-slate-800 text-slate-300 hover:bg-slate-800"
-              }">
-              ${pfx} <span class="opacity-70">(${cnt})</span>
-            </button>
-          `;
-        }).join("")}
-      </div>
-    </div>
-  `;
-}
-
-function renderPrefixFilterChips() {
-  const container = document.getElementById("prefix-filter-chips");
-  if (!container) return;
-
-  const isEn = currentLang === "en";
-  const activeCount = getActiveFilterCount();
-  container.innerHTML = "";
-
-  const advBtn = document.createElement("button");
-  advBtn.type = "button";
-  advBtn.className = activeCount > 0
-    ? "w-full py-1.5 px-2.5 rounded-lg text-[11px] font-semibold bg-blue-600/35 hover:bg-blue-600/45 text-white border border-blue-400/70 flex items-center justify-between transition-all shadow-sm"
-    : "w-full py-1.5 px-2.5 rounded-lg text-[11px] font-medium bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700/80 flex items-center justify-between transition-all";
-  advBtn.innerHTML = `
-    <span class="flex items-center gap-1.5">
-      <i class="fa-solid fa-sliders text-blue-400 text-[10px]"></i>
-      <span>${isEn ? "Advanced Filters" : "ตัวกรองขั้นสูง"}</span>
-    </span>
-    <span class="flex items-center gap-1.5">
-      ${activeCount > 0
-        ? `<span class="px-1.5 py-0.2 rounded-full bg-blue-500 text-white text-[10px] font-bold">${activeCount}</span>`
-        : `<span class="text-[10px] text-slate-400">${isEn ? "All" : "ทั้งหมด"}</span>`
-      }
-      <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
-    </span>
-  `;
-  advBtn.onclick = () => toggleAdvancedFilterModal(true);
-  container.appendChild(advBtn);
-
-  if (activeCount > 0) {
-    const resetPill = document.createElement("button");
-    resetPill.type = "button";
-    resetPill.className = "px-2 py-1 rounded-lg text-[10px] font-medium bg-rose-950/60 hover:bg-rose-800/70 text-rose-300 border border-rose-500/40 whitespace-nowrap flex-shrink-0 transition-all";
-    resetPill.innerHTML = `<i class="fa-solid fa-rotate-left mr-1"></i>${isEn ? "Reset" : "ล้าง"}`;
-    resetPill.onclick = resetAllAdvancedFilters;
-    container.appendChild(resetPill);
+  </div>
+    <div id="hz-preloader"></div>
+</div>
+<script>
+(function(){
+  var intro=document.getElementById('hz-intro'), label=document.querySelector('#in-load span'), bar=document.querySelector('#in-load i');
+  var root=document.documentElement, t0=0, last=0, prevMode='2d', home=null;
+  root.classList.add('intro-on');
+  var done=false;
+  function put(id,list,part){
+    var el=document.getElementById(id), n=Math.ceil(list.length*Math.max(0,Math.min(1,part)));
+    if(!n || el.dataset.n==n) return;
+    el.dataset.n=n; el.textContent='('+n+'/'+list.length+') '+list.slice(0,n).reverse().join(' · ');
   }
-
-  const hint = document.getElementById("prefix-active-hint");
-  if (hint) {
-    if (activeCount > 0) {
-      const tags = [];
-      if (advancedFilters.earthLikeHZ) tags.push(isEn ? "Earth-like HZ" : "คล้ายโลกใน HZ");
-      if (advancedFilters.featuredOnly) tags.push(isEn ? "Featured" : "ระบบเด่น");
-      if (advancedFilters.multiPlanetHZ) tags.push(isEn ? "Multi-HZ" : "หลายดวงใน HZ");
-      if (advancedFilters.highEccentricity) tags.push("e ≥ 0.3");
-      if (advancedFilters.hasDebrisBelt) tags.push(isEn ? "Debris Belt" : "มีแถบหิน/ฝุ่น");
-      if (window.hzTypeLabels) tags.push(...hzTypeLabels());
-      advancedFilters.spectralClasses.forEach(sp => tags.push(`${sp}-Type`));
-      advancedFilters.prefixes.forEach(pfx => tags.push(pfx));
-      hint.textContent = tags.join(" • ");
-      hint.classList.remove("hidden");
-    } else {
-      hint.classList.add("hidden");
-    }
+  function describe(p){
+    try{
+      var files=[].map.call(document.querySelectorAll('script[src],link[rel=stylesheet]'),function(e){ return (e.getAttribute('src')||e.getAttribute('href')).split('?')[0].split('/').pop(); })
+        .filter(function(f){ return /\.(js|css)$/i.test(f); });
+      put('in-files',files,p/.3);
+      if(typeof systemsData==='undefined') return;
+      var all=Object.values(systemsData);
+      put('in-systems',all.map(function(s){ return s.name; }),(p-.1)/.5);
+      var sun=all.filter(function(s){ return /^sol/i.test(s.id); })[0]||all[0];
+      put('in-models',['ดวงอาทิตย์'].concat((sun.planets||[]).map(function(q){ return q.name; })),(p-.5)/.45);
+    }catch(e){ console.warn(e); }
   }
-}
-
-function handleSystemSearch(val) {
-  systemSearchQuery = (val || "").trim();
-  const clearBtn = document.getElementById("btn-clear-search");
-  if (clearBtn) {
-    clearBtn.classList.toggle("hidden", systemSearchQuery.length === 0 && getActiveFilterCount() === 0);
+function show(p){ describe(p); bar.style.width=p*100+'%'; label.textContent=(p<.1?'กำลังโหลดไฟล์':p<.6?'กำลังเตรียมข้อมูลระบบดาว':p<1?'กำลังจัดฉาก 3 มิติ':'พร้อมแล้ว')+' '+Math.floor(p*100)+'%'; }
+  function finish(){
+    if(done) return; done=true;
+    try{ camera3D.up.set(0,1,0); if(home){ camera3D.position.copy(home); controls3D.update(); } switchViewMode(prevMode); }catch(e){ console.warn(e); }
+    intro.style.opacity=0; root.classList.remove('intro-on');
+    setTimeout(function(){ intro.remove(); },600);
   }
-  renderSystemList();
-}
-
-function clearSystemSearch() {
-  const input = document.getElementById("system-search-input");
-  if (input) {
-    input.value = "";
-    input.focus();
+  var tilt=Math.PI/8; // ระนาบกล้องเอียง 22.5 องศา แบบดวงจันทร์โคจรรอบโลก
+  function frame(now){
+    if(done) return;
+    var p=Math.min(1,(now-t0)/10000), da=(now-last)/15000*Math.PI*2; last=now;
+    try{ var c=controls3D.target; var axis=new THREE.Vector3(Math.sin(tilt),Math.cos(tilt),0); camera3D.position.sub(c).applyAxisAngle(axis,da).add(c); var dir=c.clone().sub(camera3D.position).normalize(), up=new THREE.Vector3(0,1,0); up.addScaledVector(dir,-up.dot(dir)).normalize().applyAxisAngle(dir,tilt); camera3D.up.copy(up); camera3D.lookAt(c); }catch(e){}
+    show(p);
+    if(p<1) requestAnimationFrame(frame); else finish();
   }
-  resetAllAdvancedFilters();
-  handleSystemSearch("");
-}
-
-// ความดังจัดลำดับเอง (ดังมากอยู่บน) แก้ลำดับหรือเพิ่มชื่อได้ ชื่อที่ไม่อยู่ในรายการจะเรียงตามตัวอักษรต่อท้ายกลุ่ม
-const FAME_ORDER = [
-  "TOI-700", "Kepler-22", "Kepler-62", "LHS 1140", "Teegarden's Star", "GJ 667 C", "Kepler-442", "Ross 128",
-  "Kepler-1649", "Wolf 1061", "55 Cnc", "Gliese 12", "TOI-715", "GJ 1061", "GJ 1002", "GJ 273", "Kepler-1229",
-  "47 UMa", "GJ 876", "HD 40307", "ups And", "bet Pic", "Kepler-47", "Kepler-296", "Kepler-440", "GJ 357",
-  "L 98-59", "HD 10180", "HD 20794", "GJ 887", "16 Cyg B", "HD 69830", "GJ 163", "GJ 180", "K2-3", "K2-72"
-];
-
-function renderSystemList() {
-  const container = document.getElementById("system-list");
-  if (!container) return;
-  container.innerHTML = "";
-  
-  const allKeys = Object.keys(systemsData);
-  const q = systemSearchQuery.toLowerCase();
-  const activeFilterCount = getActiveFilterCount();
-
-  const filteredKeys = allKeys.filter(key => {
-    const sys = systemsData[key];
-    if (!systemMatchesAdvancedFilters(sys)) return false;
-
-    if (q) {
-      const sysNameLower = (sys.name || "").toLowerCase();
-      const starNameLower = (sys.star?.name || "").toLowerCase();
-      const matchSystem = sysNameLower.includes(q);
-      const matchStar = starNameLower.includes(q);
-      const matchType = (sys.type || "").toLowerCase().includes(q);
-      const matchTag = (sys._featured?.tagTh || "").toLowerCase().includes(q) || (sys._featured?.tagEn || "").toLowerCase().includes(q);
-      const matchPlanet = (sys.planets || []).some(p => (p.name || "").toLowerCase().includes(q) || (p.nameEn || "").toLowerCase().includes(q));
-      return matchSystem || matchStar || matchType || matchTag || matchPlanet;
-    }
-
-    return true;
-  });
-
-  // ลำดับ: สุริยะ > ระบบเด่น > ใน HZ ตลอด > บางช่วง > เฉพาะทฤษฎีอื่น ; ในกลุ่มเดียวกันเรียงตามความดัง
-  const group = {};
-  filteredKeys.forEach(k => {
-    const sys = systemsData[k];
-    group[k] = k === "sol" ? 0 : sys._featured ? 1 : window.hzListGroup ? window.hzListGroup(sys) : 5;
-  });
-  const fame = k => {
-    const i = FAME_ORDER.indexOf(String(systemsData[k].name || "").trim());
-    return i < 0 ? FAME_ORDER.length : i;
-  };
-  filteredKeys.sort((a, b) =>
-    group[a] - group[b] ||
-    (group[a] === 1 ? systemsData[a]._featured.rank - systemsData[b]._featured.rank : 0) ||
-    fame(a) - fame(b) ||
-    String(systemsData[a].name).localeCompare(String(systemsData[b].name), "en", { numeric: true }));
-
-  const isFiltering = Boolean(q || activeFilterCount > 0);
-  const countBadge = document.getElementById("system-count-badge");
-  if (countBadge) countBadge.innerText = isFiltering ? `${filteredKeys.length}/${allKeys.length} ${t("systemUnit")}` : `${allKeys.length} ${t("systemUnit")}`;
-
-  const toggleBtnText = document.getElementById("btn-toggle-systems-text");
-  if (toggleBtnText) toggleBtnText.innerText = `${t("systemsBtn")} (${allKeys.length})`;
-
-  if (filteredKeys.length === 0) {
-    const emptyState = document.createElement("div");
-    emptyState.className = "text-center py-8 px-3 text-slate-400 text-xs space-y-2";
-    emptyState.innerHTML = `
-      <i class="fa-solid fa-telescope text-2xl text-slate-600 block"></i>
-      <div>${t("emptySearch")}</div>
-      <button type="button" onclick="clearSystemSearch()" class="mt-1 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] border border-slate-700 transition-all">
-        ${t("clearFilterBtn")}
-      </button>
-    `;
-    container.appendChild(emptyState);
-    return;
+  function start(){
+    try{ prevMode=viewMode; switchViewMode('3d'); home=camera3D.position.clone(); intro.classList.add('ready'); }catch(e){ console.warn(e); }
+    t0=last=performance.now(); requestAnimationFrame(frame);
+    var skip=document.getElementById('in-skip'); skip.hidden=false; skip.onclick=finish;
   }
+  show(0);
+  window.addEventListener('load',function(){ setTimeout(start,600); });
+})();
+</script>
 
-  filteredKeys.forEach(key => {
-    const sys = systemsData[key];
-    const isSelected = key === currentSystemId;
-    const isSol = key === "sol";
-    const feat = sys._featured;
-    const hzStatus = getSystemHZStatus(sys);
+  <!-- Canvas Rendering Views -->
+  <div id="canvas-container-2d" class="fixed inset-0 w-screen h-[100dvh] z-0">
+    <canvas id="solar2dCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+  </div>
+  <div id="canvas-container-3d" class="hidden fixed inset-0 w-screen h-[100dvh] z-0">
+    <div id="labels-container-3d" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
+  </div>
 
-    let cardStyleClass;
-    if (isSol) {
-      cardStyleClass = isSelected
-        ? "bg-purple-600/35 border-purple-400 text-white font-semibold solar-glow"
-        : "bg-purple-950/35 border-purple-500/45 text-purple-100 hover:bg-purple-900/45 hover:border-purple-400/70";
-    } else if (isSelected) {
-      cardStyleClass = "bg-blue-600/30 border-blue-500/60 text-white font-semibold glow-effect";
-    } else if (feat) {
-      cardStyleClass = "bg-amber-950/20 border-amber-500/35 text-slate-200 hover:bg-amber-900/25 hover:border-amber-400/60";
-    } else {
-      cardStyleClass = "bg-slate-900/40 border-slate-800/60 text-slate-400 hover:bg-slate-800/50 hover:text-slate-200";
-    }
+  <!-- UI Overlay -->
+  <div class="relative z-30 flex flex-col justify-between h-full pointer-events-none p-2.5 sm:p-4 md:p-5">
 
-    const row = document.createElement("div");
-    row.className = `w-full p-2.5 rounded-xl transition-all flex items-center justify-between border cursor-pointer ${cardStyleClass}`;
-    row.onclick = () => {
-      selectSystem(key);
-      if (window.innerWidth < 768) toggleSystemSidebar(false);
-    };
+    <!-- 1. Top Bar -->
+    <div id="ui-top-wrapper" class="pointer-events-auto w-fit max-w-full relative z-[60]">
+      <div id="top-toolbar-panel" class="glass-panel p-2 md:px-3.5 md:py-2.5 rounded-2xl border border-slate-700/70 border-l-4 border-l-blue-500 shadow-2xl flex flex-wrap items-center gap-2 md:gap-3">
 
-    const metaInfo = sys.discoveryYear || sys.distance || sys.star?.desc || "";
-    const subText = isSol
-      ? `${t("ourSolarTag")} • ${sys.planets.length} ${t("planetUnit")}`
-      : feat
-        ? `${getFeaturedTag(feat)} • ${sys.planets.length} ${t("planetShortUnit")}`
-        : `${sys.planets.length} ${t("planetUnit")}${metaInfo ? ` • ${metaInfo}` : ""}`;
-
-    const hzTagHtml = hzStatus.hasPermanent
-      ? `<span class="px-1.5 py-0.2 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[9px] font-semibold flex-shrink-0">${currentLang === "en" ? "Always in HZ" : "อยู่ใน HZ ตลอด"}</span>`
-      : hzStatus.hasPartial
-        ? `<span class="px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[9px] font-semibold flex-shrink-0">${currentLang === "en" ? "Partial HZ" : "บางช่วง"}</span>`
-        : "";
-
-    row.innerHTML = `
-      <div class="flex items-center gap-2.5 min-w-0 flex-1">
-        <div class="w-3 h-3 rounded-full flex-shrink-0" style="background-color: ${sys.star.color}; box-shadow: 0 0 6px ${sys.star.color}"></div>
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-xs truncate">${getDisplaySystemName(sys)}</span>
-            ${isSol ? `<span class="px-1.5 py-0.2 rounded bg-purple-500/25 border border-purple-400/50 text-purple-200 text-[9px] font-semibold flex-shrink-0"><i class="fa-solid fa-earth-americas text-[8px] mr-0.5"></i>${t("solarTagShort")}</span>` : ''}
-            ${feat ? `<span class="px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[9px] font-semibold flex-shrink-0"><i class="fa-solid fa-star text-[8px] mr-0.5"></i>${t("featuredTagShort")}</span>` : ''}
-            ${hzTagHtml}
+        <div class="flex items-center justify-between md:justify-start gap-2.5 md:gap-3 w-full md:w-auto md:pr-3 md:border-r md:border-slate-700/60">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="p-2 md:p-2.5 bg-blue-600/30 rounded-xl text-blue-400 flex-shrink-0">
+              <i class="fa-solid fa-globe text-base md:text-xl"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h1 class="text-sm md:text-lg font-bold bg-gradient-to-r from-blue-400 to-indigo-300 bg-clip-text text-transparent truncate max-w-[155px] sm:max-w-[200px]">
+                  HZ Systems Explorer
+                </h1>
+                <span id="header-featured-badge" class="hidden px-2 py-0.5 bg-slate-800 border border-slate-600 text-slate-200 text-[10px] font-semibold flex items-center gap-1 flex-shrink-0" style="border-radius:8px !important">
+                  <i class="fa-solid fa-star text-[9px]"></i> <span id="header-featured-badge-text">ระบบเด่น</span>
+                </span>
+              </div>
+              <p class="text-[10px] md:text-[11px] text-slate-400 truncate max-w-[200px] sm:max-w-[250px]" id="current-system-subtitle">แบบจำลองระบบดาวแบบโต้ตอบ 2D / 3D</p>
+            </div>
           </div>
-          <div class="text-[10px] ${feat ? 'text-amber-200/75' : (isSol ? 'text-purple-200/80' : 'opacity-60')} truncate">
-            ${subText}
-          </div>
-        </div>
-      </div>
-      ${sys.isCustom ? `
-        <div class="flex items-center gap-1 flex-shrink-0 ml-1">
-          <span class="text-[9px] bg-emerald-950 text-emerald-400 border border-emerald-800 px-1.5 py-0.5 rounded">Custom</span>
-          <button type="button" onclick="deleteCustomSystem(event, '${key}')" class="w-5 h-5 rounded bg-rose-950/70 hover:bg-rose-600 text-rose-400 hover:text-white border border-rose-800/70 flex items-center justify-center transition-all">
-            <i class="fa-solid fa-trash-can text-[9px]"></i>
+
+          <button id="btn-toggle-systems" type="button" class="px-2.5 py-1.5 rounded-lg bg-blue-600/30 hover:bg-blue-600/50 border border-blue-500/40 text-blue-300 text-xs font-semibold flex items-center gap-1.5 flex-shrink-0 transition-all">
+            <i class="fa-regular fa-circle-dot text-white"></i>
+            <span id="btn-toggle-systems-text">ระบบดาว</span>
           </button>
         </div>
-      ` : ''}
-    `;
-    if (window.hzInfoBtn) row.appendChild(hzInfoBtn(key));
-    container.appendChild(row);
-  });
-}
+
+        <div class="flex items-center gap-1.5 md:gap-2 flex-wrap w-full md:w-auto justify-between md:justify-start">
+          <div class="flex bg-slate-900/80 p-0.5 md:p-1 rounded-lg border border-slate-700/50">
+            <button id="btn-mode-2d" type="button" class="px-2.5 md:px-3 py-1 text-[11px] md:text-xs font-semibold rounded-md bg-blue-600 text-white transition-all shadow-md">
+              <i class="fa-solid fa-layer-group mr-1"></i> 2D View
+            </button>
+            <button id="btn-mode-3d" type="button" class="px-2.5 md:px-3 py-1 text-[11px] md:text-xs font-semibold rounded-md text-slate-400 hover:text-white transition-all">
+              <i class="fa-solid fa-cube mr-1"></i> 3D View
+            </button>
+          </div>
+
+          <button id="btn-hz-toggle" type="button" class="px-2.5 md:px-3 py-1 text-[11px] md:text-xs font-semibold rounded-lg bg-emerald-950/60 hover:bg-emerald-900/80 text-emerald-400 transition-all border border-emerald-600/50 flex items-center gap-1.5">
+            <i class="fa-solid fa-leaf"></i> <span>HZ: <strong id="hz-status-text">OFF</strong></span>
+          </button>
+
+          <button id="btn-scale-toggle" type="button" class="px-2.5 md:px-3 py-1 text-[11px] md:text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all border border-slate-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-ruler-combined text-blue-400"></i> <span id="scale-mode-text">Schematic</span>
+          </button>
+
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="btn-orbit-toggle" type="button" title="วงโคจร" class="p-1.5 md:p-2 text-xs rounded-lg bg-blue-600/20 text-blue-400 hover:bg-blue-600/30 transition-all border border-blue-500/30">
+              <i class="fa-solid fa-circle-notch"></i>
+            </button>
+
+            <button id="btn-label-toggle" type="button" title="ป้ายชื่อ" class="p-1.5 md:p-2 text-xs rounded-lg bg-blue-600/20 text-blue-400 hover:bg-blue-600/30 transition-all border border-blue-500/30">
+              <i class="fa-solid fa-tag"></i>
+            </button>
+
+            <button id="btn-reset-camera" type="button" title="รีเซ็ตมุมกล้อง" class="p-1.5 md:p-2 text-xs rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all border border-slate-700">
+              <i class="fa-solid fa-arrows-to-dot"></i>
+            </button>
+
+            <button id="btn-settings-toggle" type="button" class="px-2 md:px-2.5 py-1.5 md:py-2 text-xs rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-all border border-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-gear text-blue-400"></i>
+              <span id="settings-btn-label" class="hidden sm:inline font-semibold">ตั้งค่า</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Settings Floating Panel -->
+    <div id="settings-panel" class="hidden fixed top-24 sm:top-20 right-3 sm:right-6 w-72 sm:w-80 glass-panel p-4 rounded-2xl border border-blue-500/30 shadow-2xl pointer-events-auto z-[70] text-xs space-y-4">
+      <div class="flex justify-between items-center pb-2.5 border-b border-slate-700/60">
+        <h3 class="font-bold text-white flex items-center gap-2 text-sm">
+          <i class="fa-solid fa-gear text-blue-400"></i> <span id="settings-modal-title">ตั้งค่าการแสดงผล</span>
+        </h3>
+        <button id="btn-close-settings" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800/70 transition-all">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-1.5">
+        <span class="font-semibold text-slate-200 flex items-center gap-1.5">
+          <i class="fa-solid fa-language text-emerald-400 text-xs"></i> <span id="settings-lang-label">ภาษา (Language)</span>
+        </span>
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+          <button type="button" id="btn-lang-th" class="py-1.5 px-2 rounded-lg font-semibold text-[11px] bg-blue-600 text-white shadow transition-all flex items-center justify-center gap-1.5">ไทย</button>
+          <button type="button" id="btn-lang-en" class="py-1.5 px-2 rounded-lg font-semibold text-[11px] text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5">English</button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5 pt-1 border-t border-slate-800/80">
+        <span class="font-semibold text-slate-200 flex items-center gap-1.5">
+          <i class="fa-solid fa-star text-amber-300 text-[11px]"></i> <span id="settings-bg-label">พื้นหลังอวกาศ</span>
+        </span>
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+          <button type="button" id="btn-bg-stars" class="py-1.5 px-2 rounded-lg font-semibold text-[11px] bg-blue-600 text-white shadow transition-all flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-sparkles text-[10px]"></i> <span id="settings-bg-stars-text">ดวงดาวประปราย</span>
+          </button>
+          <button type="button" id="btn-bg-black" class="py-1.5 px-2 rounded-lg font-semibold text-[11px] text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-square text-[10px]"></i> <span id="settings-bg-black-text">สีดำปกติ</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5 pt-1 border-t border-slate-800/80">
+        <span class="font-semibold text-slate-200 flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-half-stroke text-amber-400 text-[11px]"></i> <span id="settings-light-label">แสงเงาสมจริงจากดาวฤกษ์</span>
+        </span>
+        <p id="settings-light-desc" class="text-[10px] text-slate-400 leading-relaxed">
+          จำลองทิศทางแสงจากดาวฤกษ์ ทำให้ด้านหน้าสว่างตามสีจริงของดาวและด้านหลังมืดลงเหมือนเงาจริง
+        </p>
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+          <button type="button" id="btn-light-normal" class="py-1.5 px-2 rounded-lg font-semibold text-[11px] bg-blue-600 text-white shadow transition-all">ปกติ</button>
+          <button type="button" id="btn-light-realistic" class="py-1.5 px-2 rounded-lg font-semibold text-[11px] text-slate-400 hover:text-white transition-all">สมจริง (ด้านหลังมืด)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="flex-1 my-2 md:my-3 flex justify-between pointer-events-none overflow-hidden relative">
+
+      <!-- 2. Left Sidebar -->
+      <div id="system-sidebar" class="flex glass-panel w-[255px] sm:w-[265px] p-3 rounded-xl flex-col pointer-events-auto h-full max-h-full z-30 transition-all duration-200">
+        <div class="flex justify-between items-center mb-2">
+          <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+            <span id="sidebar-title-text">เลือกระบบดาว</span>
+          </h2>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full border border-slate-700/60" id="system-count-badge">ระบบดาว</span>
+            <button id="btn-close-sidebar" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800/70 transition-all">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="relative mb-2">
+          <i class="fa-solid fa-magnifying-glass text-[11px] text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input type="text" id="system-search-input" placeholder="ค้นหาชื่อระบบ..." autocomplete="off" class="w-full bg-slate-900/90 border border-slate-700/80 focus:border-blue-500 rounded-lg pl-7 pr-7 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none transition-all">
+          <button type="button" id="btn-clear-search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white w-4 h-4 flex items-center justify-center rounded-full hover:bg-slate-700/70 transition-all">
+            <i class="fa-solid fa-xmark text-[10px]"></i>
+          </button>
+        </div>
+
+        <div class="mb-2">
+          <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1 px-0.5">
+            <span><i class="fa-solid fa-filter text-blue-400 mr-1"></i><span id="filter-label-text">ตัวกรองด่วน:</span></span>
+            <span id="prefix-active-hint" class="text-amber-300 font-medium hidden">กำลังกรอง</span>
+          </div>
+          <div id="prefix-filter-chips" class="flex items-center gap-1 overflow-x-auto scrollable-strip pb-1"></div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto space-y-1.5 pr-1 scrollable-panel" id="system-list"></div>
+
+        <button id="btn-add-system" type="button" class="mt-2.5 w-full py-2 px-3 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-400 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-2 glow-effect">
+          <i class="fa-solid fa-plus-circle"></i> <span id="btn-add-system-text">เพิ่มระบบดาวใหม่</span>
+        </button>
+      </div>
+
+      <!-- Right Panel: Selected Planet Info -->
+      <div id="planet-drawer" class="glass-panel w-full sm:w-80 p-4 md:p-5 rounded-xl pointer-events-auto max-h-[55vh] md:max-h-full md:h-full self-end md:self-auto overflow-y-auto scrollable-panel transform transition-all duration-300 translate-x-full opacity-0 pointer-events-none z-30 ml-auto">
+        <div class="flex justify-between items-start gap-2 pb-3 border-b border-slate-700/50">
+          <div class="min-w-0">
+            <span class="text-[10px] text-blue-400 font-semibold uppercase tracking-widest" id="info-type">ดาวเคราะห์</span>
+            <div class="flex items-center gap-2">
+              <span id="info-color-badge" class="w-3 h-3 rounded-full inline-block flex-shrink-0"></span>
+              <h3 class="text-lg md:text-xl font-bold text-white truncate" id="info-name">Earth</h3>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button id="btn-track-drawer" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-all flex items-center gap-1 bg-slate-800 hover:bg-emerald-600/30 border-slate-700 text-slate-300 hover:text-emerald-300">
+              <i class="fa-solid fa-crosshairs"></i>
+              <span id="btn-track-drawer-text">ติดตาม</span>
+            </button>
+            <button id="btn-close-drawer" type="button" class="text-slate-400 hover:text-white p-1">
+              <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-3 md:mt-4 space-y-3 md:space-y-4 text-xs">
+          <div id="info-featured-box" class="hidden p-2.5 rounded-lg border border-amber-500/40 bg-amber-950/35 text-amber-200 flex items-start gap-2.5">
+            <i class="fa-solid fa-star text-amber-400 mt-0.5"></i>
+            <div>
+              <div class="font-semibold text-[11px] text-amber-300" id="info-featured-title">ระบบดาวเด่นระดับโลก</div>
+              <div class="text-[10px] text-amber-300/80 font-medium" id="info-featured-tag"></div>
+              <div class="text-[11px] text-amber-100/90 leading-relaxed" id="info-featured-note">-</div>
+            </div>
+          </div>
+
+          <div class="p-3 bg-blue-950/30 rounded-lg border border-blue-900/40">
+            <p class="text-slate-300 leading-relaxed" id="info-desc">-</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-slate-300">
+            <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800">
+              <span class="text-slate-400 block text-[10px]" id="info-mass-label">มวล (Mass)</span>
+              <span class="font-semibold text-blue-300 text-sm" id="info-mass">-</span>
+            </div>
+            <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800">
+              <span class="text-slate-400 block text-[10px]" id="info-radius-label">รัศมี (Radius)</span>
+              <span class="font-semibold text-blue-300 text-sm" id="info-radius">-</span>
+            </div>
+            <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800">
+              <span class="text-slate-400 block text-[10px]" id="info-period-label">ระยะโคจร (Period)</span>
+              <span class="font-semibold text-amber-300 text-sm" id="info-period">-</span>
+            </div>
+            <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800">
+              <span class="text-slate-400 block text-[10px]" id="info-temp-label">อุณหภูมิ (Temp)</span>
+              <span class="font-semibold text-rose-300 text-sm" id="info-temp">-</span>
+            </div>
+            <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800">
+              <span class="text-slate-400 block text-[10px]" id="info-distance-label">ระยะห่างจากดาวฤกษ์ (Distance)</span>
+              <span class="font-semibold text-cyan-300 text-sm" id="info-distance">-</span>
+            </div>
+            <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800">
+              <span class="text-slate-400 block text-[10px]" id="info-rotation-label">หมุนรอบตัวเอง (Rotation)</span>
+              <span class="font-semibold text-purple-300 text-sm" id="info-rotation">-</span>
+            </div>
+          </div>
+
+          <div id="info-hz-badge" class="hidden"></div>
+
+          <div class="p-3 bg-amber-950/20 rounded-lg border border-amber-900/30">
+            <span class="text-amber-400 font-semibold block text-[11px] mb-1">
+              <i class="fa-solid fa-lightbulb mr-1"></i> <span id="info-funfact-label">เกร็ดน่ารู้ (Fun Fact)</span>
+            </span>
+            <p class="text-slate-300 text-[11px] leading-relaxed" id="info-funfact">-</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 3. Bottom Area -->
+    <div class="flex flex-col items-start pointer-events-none z-40">
+      <div id="tracking-status-banner" class="hidden mb-1.5 glass-panel px-3.5 py-1 rounded-full border border-emerald-500/60 bg-emerald-950/75 text-emerald-300 text-xs flex items-center gap-2.5 pointer-events-auto track-glow">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span><span id="tracking-prefix-text">กำลังติดตาม:</span> <strong id="tracking-target-name" class="text-white">-</strong></span>
+        <button id="btn-stop-tracking" type="button" class="ml-1 px-2 py-0.5 rounded-full bg-emerald-800/70 hover:bg-rose-600 text-[10px] text-white transition-all flex items-center gap-1">
+          <i class="fa-solid fa-xmark"></i> <span id="tracking-cancel-text">ยกเลิก</span>
+        </button>
+      </div>
+
+      <div id="bottom-unified-group" class="flex flex-col items-start pointer-events-auto max-w-[96vw]">
+        <div id="planet-selector-strip" class="glass-panel px-2.5 md:px-3 py-1.5 rounded-t-xl rounded-br-xl border-b border-slate-700/60 flex items-center gap-1.5 max-w-[95vw] md:max-w-3xl shadow-xl">
+          <div id="planet-selector-list" class="flex items-center gap-1.5 overflow-x-auto scrollable-strip flex-1 min-w-0"></div>
+          <button id="btn-close-planet-strip" type="button" title="ปิดแถบควบคุมด้านล่าง" class="w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-rose-600/80 text-slate-400 hover:text-white border border-slate-700/70 flex items-center justify-center transition-all flex-shrink-0 ml-1">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+
+        <div id="speed-controls-bar" class="-mt-px glass-panel px-3.5 md:px-4 py-2 rounded-b-2xl rounded-tr-2xl border-t border-slate-700/60 flex flex-wrap sm:flex-nowrap items-center justify-start gap-2.5 md:gap-3.5 shadow-2xl max-w-[96vw]">
+          <button id="btn-play-pause" type="button" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center transition-all shadow-lg glow-effect flex-shrink-0">
+            <i class="fa-solid fa-pause text-xs" id="icon-play-pause"></i>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-gauge-high text-xs text-blue-400"></i>
+            <span class="text-xs font-semibold text-slate-200 w-11 text-center tabular-nums" id="speed-label">1.0x</span>
+            <input type="range" id="speed-slider" min="0" max="100" step="0.1" value="1" class="w-24 sm:w-32 accent-blue-500 h-2 bg-slate-700 rounded-lg cursor-pointer">
+          </div>
+
+          <div class="hidden sm:block h-5 w-px bg-slate-700/70"></div>
+
+          <div class="flex items-center gap-1 bg-slate-900/85 p-1 rounded-xl border border-slate-700/60" id="speed-preset-group">
+            <button type="button" data-speed="1" class="speed-preset-btn px-2 py-0.5 md:px-2.5 md:py-1 rounded-lg text-[11px] font-semibold bg-blue-600 text-white shadow transition-all">1x</button>
+            <button type="button" data-speed="2" class="speed-preset-btn px-2 py-0.5 md:px-2.5 md:py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all">2x</button>
+            <button type="button" data-speed="3" class="speed-preset-btn px-2 py-0.5 md:px-2.5 md:py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all">3x</button>
+            <button type="button" data-speed="5" class="speed-preset-btn px-2 py-0.5 md:px-2.5 md:py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all">5x</button>
+            <button type="button" data-speed="10" class="speed-preset-btn px-2 py-0.5 md:px-2.5 md:py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all">10x</button>
+          </div>
+
+          <button id="btn-close-speed-bar" type="button" title="ปิดแถบควบคุมด้านล่าง" class="w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-rose-600/80 text-slate-400 hover:text-white border border-slate-700/70 flex items-center justify-center transition-all flex-shrink-0">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="mini-reopen-row" class="flex items-center justify-start gap-2 pointer-events-none">
+        <button type="button" id="btn-open-planet-strip" class="hidden glass-panel px-3.5 py-1.5 rounded-full border border-blue-500/40 hover:border-blue-400 text-slate-200 hover:text-white text-xs font-semibold flex items-center gap-2 pointer-events-auto shadow-lg transition-all">
+          <i class="fa-solid fa-sliders text-blue-400"></i>
+          <span id="mini-planet-strip-label">แถบดาว & ความเร็ว</span>
+          <strong id="mini-speed-label" class="text-blue-300 tabular-nums">1.0x</strong>
+          <i class="fa-solid fa-chevron-up text-[10px] text-slate-400"></i>
+        </button>
+        <button type="button" id="btn-open-speed-bar" class="hidden"></button>
+      </div>
+    </div>
+
+    <!-- Bottom-Right Vertical Cartographic AU Scale Bar -->
+    <div id="au-scale-bar" class="hidden fixed bottom-3 right-3 sm:bottom-5 sm:right-6 z-20 pointer-events-none select-none">
+      <div class="bg-slate-950/60 backdrop-blur-sm px-2.5 py-2 rounded-xl border border-cyan-500/25 shadow-lg flex items-center gap-2">
+        <div id="au-scale-ticks" class="relative w-3 border-r-2 border-cyan-400/90" style="height: 150px;"></div>
+        <div id="au-scale-labels" class="relative w-16 text-[10px] font-medium text-cyan-200 tabular-nums" style="height: 150px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom System Modal -->
+  <div id="add-system-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-3 hidden">
+    <div class="glass-panel w-full max-w-lg p-5 md:p-6 rounded-2xl border border-blue-500/30 shadow-2xl relative text-xs">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-700/50 mb-4">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-plus-circle text-emerald-400"></i> <span id="modal-add-title">เพิ่มระบบดาวใหม่ (Create System)</span>
+        </h3>
+        <button id="btn-close-modal" type="button" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="custom-system-form" class="space-y-4 max-h-[75vh] overflow-y-auto pr-1 scrollable-panel">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="modal-sys-name-label" class="block text-slate-400 mb-1">ชื่อระบบดาว (System Name)</label>
+            <input type="text" id="inp-sys-name" required placeholder="e.g. Kepler-186" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label id="modal-sys-year-label" class="block text-slate-400 mb-1">ปีที่ค้นพบ (Year)</label>
+            <input type="text" id="inp-sys-year" placeholder="e.g. 2024" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
+
+        <div class="p-3 bg-slate-900/50 rounded-xl border border-slate-800 space-y-3">
+          <h4 class="font-semibold text-amber-400 flex items-center gap-1.5 text-xs">
+            <span id="modal-star-section-title">ข้อมูลดาวแม่ (Host Star)</span>
+          </h4>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label id="modal-star-name-label" class="block text-slate-400 mb-1">ชื่อดาวแม่</label>
+              <input type="text" id="inp-star-name" required placeholder="e.g. Kepler-186 Star" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">รัศมีดาว / Radius (R☉)</label>
+              <input type="number" id="inp-star-radius" value="1" min="0.08" max="100" step="0.01" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">มวลดาว / Mass (M☉)</label>
+              <input type="number" id="inp-star-mass" value="1" min="0.08" max="150" step="0.01" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">อุณหภูมิผิว / Teff (K)</label>
+              <input type="number" id="inp-star-teff" value="5772" min="2300" max="50000" step="1" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+            </div>
+            <div>
+              <label id="modal-star-color-label" class="block text-slate-400 mb-1">สีของดาวแม่</label>
+              <div class="flex items-center gap-2.5 h-8">
+                <input type="color" id="inp-star-color" value="#ffaa00">
+                <span class="text-[11px] text-slate-400">เลือกสีดาว</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center pt-2">
+          <h4 class="font-semibold text-blue-400 flex items-center gap-1.5 text-xs">
+            <span id="modal-planets-section-title">รายการดาวเคราะห์ (Planets)</span>
+          </h4>
+          <button type="button" id="modal-btn-add-planet" class="px-2.5 py-1 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-500/40 text-blue-300 text-[11px] rounded-lg transition-all">
+            + เพิ่มดาวเคราะห์
+          </button>
+        </div>
+
+        <div id="planet-rows-container" class="space-y-3"></div>
+
+        <div class="pt-3 border-t border-slate-800 flex justify-end gap-2">
+          <button type="button" id="modal-btn-cancel" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition-all">ยกเลิก</button>
+          <button type="submit" id="modal-btn-submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-all glow-effect">
+            บันทึกและสร้างระบบดาว
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="data_catalog.js?v=7"></script>
+  <script src="nasa_data.js?v=2026_105"></script>
+  <script src="orbits_data.js?v=2026_105"></script>
+  <script src="filter_system.js?v=20261229"></script>
+  <script src="ruler_system.js?v=20261227lab"></script>
+  <script src="axial_tilt.js?v=2026_109"></script>
+  <script src="engine.js?v=20261228"></script>
+  <script src="planet_textures.js?v=20261228"></script>
+  <script src="surface_view.js?v=20261227lab2"></script>
+  <script src="hr_diagram.js?v=2026_105"></script>
+  <script src="space_audio.js?v=2026_113"></script>
+  <script src="hz_analysis.js?v=20261227d"></script>
+  <script src="lab_modes.js?v=20261228"></script>
+<script src="ui-theme.js?v=7"></script>
+<script src="extra_data.js"></script>
+<script src="upgrades.js?v=5"></script>
+
+</body>
+</html>
