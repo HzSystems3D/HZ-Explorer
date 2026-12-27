@@ -1,4 +1,4 @@
-// โหมดทดลอง: วงเปรียบเทียบ 5 ทฤษฎี, สถิติ, ที่มาและสูตร, ESI, เทียบกับโลก
+// โหมดทดลอง: วงเปรียบเทียบ 3 ทฤษฎี, สถิติ, ที่มาและสูตร, ESI, เทียบกับโลก
 (() => {
 const DATA_DATE = "(ยังไม่ได้ระบุ)"; // ใส่วันที่ดึงข้อมูลจาก NASA ตรงนี้
 const COL = { kas: "#22c55e", cons: "#3b82f6", opt: "#a855f7" };
@@ -9,26 +9,30 @@ const radius = (sys, au) => isRealisticScale ? au * getAuScale(sys) : auToSchema
 const au = (sys, p) => parseFloat(p._resolvedAU || p.realDistAU) || resolvePlanetAU(sys, p);
 let on = false, legend, group, key = "";
 
-// ช่วงรัศมีแต่ละช่วงใช้สีของทฤษฎีที่แคบที่สุดซึ่งครอบคลุม สีจึงไม่ผสมกัน
+const ANGLE = { kas: Math.PI / 4, cons: -Math.PI / 4, opt: Math.PI / 2 };
+let wasOn = false;
 function rings() {
   const sys = systemsData[currentSystemId];
   return Object.keys(COL).map(k => { const b = HZA.boundsFor(sys, k); return { k, b, r: [radius(sys, b.min), radius(sys, b.max)] }; });
 }
-function bands() {
-  const list = rings().sort((a, b) => (a.b.max - a.b.min) - (b.b.max - b.b.min));
-  const edges = list.flatMap(t => t.r).sort((a, b) => a - b);
-  return edges.slice(1).map((outer, i) => {
-    const inner = edges[i], mid = (inner + outer) / 2, top = list.find(t => mid >= t.r[0] && mid <= t.r[1]);
-    return top && outer > inner ? { inner, outer, color: COL[top.k] } : null;
-  }).filter(Boolean);
+// เส้นขีดภายในวงแหวน คืนค่าเป็นคู่จุดปลายของแต่ละเส้น
+function hatch(inner, outer, angle, shift) {
+  const out = [], step = outer / 16, c = Math.cos(angle), s = Math.sin(angle);
+  const seg = (d, u, v) => out.push([u * c - d * s, u * s + d * c], [v * c - d * s, v * s + d * c]);
+  for (let d = -outer + step * shift; d < outer; d += step) {
+    const o = Math.sqrt(Math.max(0, outer * outer - d * d));
+    if (Math.abs(d) >= inner) seg(d, -o, o);
+    else { const i = Math.sqrt(inner * inner - d * d); seg(d, -o, -i); seg(d, i, o); }
+  }
+  return out;
 }
+const swatch = k => `<span style="display:inline-block;width:16px;height:16px;border:2px solid ${COL[k]};border-radius:4px;vertical-align:middle;background:repeating-linear-gradient(${{ kas: 135, cons: 45, opt: 90 }[k]}deg,${COL[k]} 0 1px,transparent 1px 4px)"></span>`;
 function showLegend() {
   legend.hidden = !on; if (!on) return;
   legend.innerHTML = "<button data-x style='float:right'>✕</button><b>เปรียบเทียบ 3 ทฤษฎี</b>" + rings().map(x =>
-    `<div style="margin-top:6px"><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:${COL[x.k]}"></span> ${HZA.THEORY[x.k]}<br><small style="color:#94a3b8">${x.b.min.toFixed(3)} – ${x.b.max.toFixed(3)} AU</small></div>`).join("");
+    `<div style="${FRAME}">${swatch(x.k)} ${HZA.THEORY[x.k]}<br><small style="color:#94a3b8">${x.b.min.toFixed(3)} – ${x.b.max.toFixed(3)} AU</small></div>`).join("");
   place();
 }
-// วางมุมขวาบนใต้แถบเครื่องมือ และเลื่อนซ้ายเมื่อแผงข้อมูลดาวเปิดอยู่
 function place() {
   const bar = $("btn-settings-toggle").closest(".glass-panel") || $("btn-settings-toggle").parentElement;
   const drawer = $("planet-drawer"), open = !drawer.classList.contains("translate-x-full") && innerWidth > 900;
@@ -36,29 +40,38 @@ function place() {
   legend.style.right = (open ? drawer.offsetWidth + 28 : 16) + "px";
 }
 function toggle(v = !on) {
-  on = v;
-  if (on && showHabitableZone) toggleHabitableZone();
+  if (v === on) return;
+  on = window.hzCompareOn = v;
+  if (on) wasOn = showHabitableZone;
+  if (showHabitableZone !== (on || wasOn)) toggleHabitableZone();
+  else if (hzMesh3D) hzMesh3D.visible = showHabitableZone && !on;
   key = ""; showLegend();
 }
 window.hzCompareDraw = (x, y) => {
   if (!on) return;
-  ctx2D.save();
-  bands().forEach(b => {
-    ctx2D.beginPath(); ctx2D.arc(x, y, b.outer * zoom2D, 0, Math.PI * 2); ctx2D.arc(x, y, b.inner * zoom2D, 0, Math.PI * 2, true);
-    ctx2D.globalAlpha = 0.5; ctx2D.fillStyle = b.color; ctx2D.fill();
+  ctx2D.save(); ctx2D.translate(x, y);
+  rings().forEach((t, i) => {
+    const [ri, ro] = t.r.map(r => r * zoom2D);
+    ctx2D.strokeStyle = COL[t.k]; ctx2D.lineWidth = 1; ctx2D.beginPath();
+    hatch(ri, ro, ANGLE[t.k], i / 3).forEach((p, j) => j % 2 ? ctx2D.lineTo(p[0], p[1]) : ctx2D.moveTo(p[0], p[1]));
+    ctx2D.stroke();
+    ctx2D.lineWidth = 2.5;
+    [ri, ro].forEach(r => { ctx2D.beginPath(); ctx2D.arc(0, 0, r, 0, Math.PI * 2); ctx2D.stroke(); });
   });
   ctx2D.restore();
 };
 function sync3D() {
+  if (on && !showHabitableZone) { wasOn = false; toggle(false); }
   const next = on ? currentSystemId + isRealisticScale : "";
   if (next !== key && scene3D) {
     key = next;
     if (group) { scene3D.remove(group); group.children.forEach(c => { c.geometry.dispose(); c.material.dispose(); }); group = null; }
     if (on) {
       group = new THREE.Group();
-      bands().forEach(b => {
-        const geo = new THREE.RingGeometry(b.inner, b.outer, 128); geo.rotateX(-Math.PI / 2);
-        group.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: b.color, side: THREE.DoubleSide, transparent: true, opacity: 0.45, depthWrite: false })));
+      rings().forEach((t, i) => {
+        const pts = hatch(t.r[0], t.r[1], ANGLE[t.k], i / 3);
+        t.r.forEach(r => { for (let j = 0; j < 180; j++) pts.push(...[j, j + 1].map(n => [r * Math.cos(n * Math.PI / 90), r * Math.sin(n * Math.PI / 90)])); });
+        group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(p[0], 0, p[1]))), new THREE.LineBasicMaterial({ color: COL[t.k] })));
       });
       scene3D.add(group);
     }
@@ -67,6 +80,7 @@ function sync3D() {
   requestAnimationFrame(sync3D);
 }
 
+const FRAME = "margin-top:8px;padding:8px;border:1px solid #475569;border-radius:10px";
 const bar = (label, n, max, c) => `<div>${label}: <b>${n}</b><div style="height:8px;width:${n / max * 100}%;background:${c};border-radius:4px"></div></div>`;
 function stats() {
   const all = Object.values(systemsData).filter(s => s.star && s.planets && !/^(sol|solar)/i.test(s.id));
@@ -79,9 +93,9 @@ function stats() {
     return { k, n, by };
   });
   const max = Math.max(1, ...res.map(r => r.n));
-  return `<h3><b>สถิติดาวเคราะห์ใน HZ</b></h3><p>${all.length} ระบบ (ไม่รวมระบบสุริยะ) นับจากระยะครึ่งแกนเอก</p>` +
-    res.map(r => bar(HZA.THEORY[r.k], r.n, max, COL[r.k])).join("") +
-    `<p><b>แยกตามชนิดดาวแม่</b></p><table style="width:100%;text-align:center"><tr><th>ทฤษฎี</th>${Object.keys(res[0].by).map(c => `<th>${c}</th>`).join("")}</tr>` +
+  return `<style>.hz-grid th,.hz-grid td{border:1px solid #64748b;padding:5px}.hz-grid th{background:#262c38}</style><h3><b>สถิติดาวเคราะห์ใน HZ</b></h3><p>${all.length} ระบบ (ไม่รวมระบบสุริยะ) นับจากระยะครึ่งแกนเอก</p>` +
+    res.map(r => `<div style="${FRAME}">${bar(HZA.THEORY[r.k], r.n, max, COL[r.k])}</div>`).join("") +
+    `<p><b>แยกตามชนิดดาวแม่</b></p><table class="hz-grid" style="width:100%;text-align:center;border-collapse:collapse"><tr><th>ทฤษฎี</th>${Object.keys(res[0].by).map(c => `<th>${c}</th>`).join("")}</tr>` +
     res.map(r => `<tr><td style="color:${COL[r.k]}">${r.k}</td>${Object.values(r.by).map(v => `<td>${v}</td>`).join("")}</tr>`).join("") + "</table>";
 }
 function sources() {
@@ -90,19 +104,23 @@ function sources() {
   <li>Kopparapu et al. (2013; 2014): d = √(L / S_eff), S_eff เป็นพหุนามของ Teff−5780</li>
   <li>Kasting et al. (1993): 0.95–1.37 AU × √L</li></ul>
   <p><b>ESI (สูตร 2 ตัวแปรของ PHL @ UPR Arecibo)</b><br>ESI = 1 − √{½[((S−1)/(S+1))² + ((R−1)/(R+1))²]}<br>S = L/a² (โลก = 1), R = รัศมี (โลก = 1)</p>
-  <p><b>ข้อจำกัด</b></p><ul><li>อันดับความดังจัดเอง</li><li>รัศมีบางดวงอาจเป็นค่าประมาณ</li><li>อยู่ใน HZ หรือ ESI สูง ไม่ได้แปลว่าอยู่อาศัยได้</li></ul>`;
+  <p><b>ข้อจำกัด</b></p><ul><li>อันดับความดังจัดเอง</li><li>รัศมีบางดวงอาจเป็นค่าประมาณ</li><li>อยู่ใน HZ หรือ ค่า ESI สูง มิได้บ่งชี้ว่าดาวเคราะห์เอื้อต่อการอยู่อาศัย</li></ul>`;
 }
 
 function planetInfo(p) {
   const sys = systemsData[currentSystemId], a = au(sys, p), R = p._parsedEarthR ?? parsePlanetEarthRadius(p);
   const S = HZA.boundsFor(sys, "cons").L / (a * a), d = v => (v - 1) / (v + 1);
   const esi = 1 - Math.sqrt((d(S) ** 2 + d(R) ** 2) / 2), yr = parseFloat(p.periodDays);
-  const size = v => Math.max(4, 56 * v / Math.max(1, R));
-  const dot = (v, c, label) => `<div style="text-align:center"><div style="width:${size(v)}px;height:${size(v)}px;border-radius:50%;background:${c};margin:auto"></div>${label}</div>`;
-  const cmp = (label, v, unit) => !(v > 0) ? "" : bar(`${label} (ดาวดวงนี้ ${v.toFixed(1)} ${unit})`, +v.toFixed(2), Math.max(1, v), "#38bdf8") + bar("โลก", 1, Math.max(1, v), "#34d399");
-  return `<b>ดัชนีความคล้ายโลก (ESI): ${isFinite(esi) ? esi.toFixed(2) : "-"}</b><br><small>1.00 = เหมือนโลก คะแนนสูงไม่ได้แปลว่าอยู่อาศัยได้</small>
-  <p><b>เทียบกับโลก</b></p><div style="display:flex;gap:24px;justify-content:center;align-items:end">${dot(R, "#38bdf8", `ดวงนี้ ${R.toFixed(2)} R⊕`)}${dot(1, "#34d399", "โลก")}</div>
-  ${cmp("คาบโคจร", yr / 365.25, "ปีโลก")}${cmp("พลังงานที่ได้รับ", S, "เท่าของโลก")}`;
+  const size = v => Math.max(6, 64 * v / Math.max(1, R));
+  const name = String(getDisplayPlanetName(p));
+  const dot = (v, c, label) => `<div style="${FRAME};flex:1;min-width:0;text-align:center"><div style="height:70px;display:flex;align-items:center;justify-content:center"><div style="width:${size(v)}px;height:${size(v)}px;border-radius:50%;background:${c};border:3px solid #000;box-shadow:0 0 0 1px #94a3b8"></div></div><div style="white-space:nowrap;overflow:hidden;font-size:${Math.max(8, Math.min(12, 150 / label.length))}px">${label}</div></div>`;
+  const num = v => v >= 10 ? v.toFixed(1) : v >= 0.1 ? v.toFixed(2) : String(Number(v.toPrecision(2)));
+  const line = (label, v, max, c) => `<div>${label}: <b>~${num(v)} เท่า</b></div><div style="height:12px;border:1px solid #64748b;border-radius:6px;overflow:hidden"><div style="height:100%;width:${v / max * 100}%;min-width:4px;background:${c}"></div></div>`;
+  const cmp = (title, v) => !(v > 0) ? "" : `<div style="${FRAME}"><b>${title}</b>${line(name, v, Math.max(1, v), "#38bdf8")}${line("โลก", 1, Math.max(1, v), "#34d399")}</div>`;
+  return `<b>ดัชนีความคล้ายโลก (ESI): ${isFinite(esi) ? esi.toFixed(2) : "-"}</b><br><small>ค่า 1.00 หมายถึงมีลักษณะใกล้เคียงโลกมากที่สุด ทั้งนี้ ค่าที่สูงมิได้บ่งชี้ว่าดาวเคราะห์เอื้อต่อการอยู่อาศัย</small>
+  <div style="display:flex;gap:8px">${dot(R, "#38bdf8", name)}${dot(1, "#34d399", "โลก")}</div>
+  <div style="text-align:center"><small>รัศมี ~${num(R)} เท่าของโลก</small></div>
+  ${cmp("คาบการโคจร", yr / 365.25)}${cmp("พลังงานที่ได้รับ", S)}`;
 }
 
 window.hzCompare = { toggle };
@@ -123,6 +141,15 @@ window.addEventListener("load", () => setTimeout(() => {
   window.showInfoDrawer = (item, type) => { show(item, type); card.hidden = type === "star"; if (!card.hidden) card.innerHTML = planetInfo(item); };
   const select = window.selectSystem;
   window.selectSystem = (...args) => { select(...args); showLegend(); };
+  // จัดแถบปุ่มสำหรับแท็บเล็ตและโทรศัพท์ (กติกาอยู่ใน devices.css)
+  const tools = $("btn-settings-toggle").parentElement, tb = $("btn-mode-2d").parentElement.parentElement;
+  tb.id = "tb"; tools.classList.add("tb-tools");
+  (tb.closest(".glass-panel") || tb.parentElement).id = "tb-header";
+  const br = document.createElement("span"); br.className = "tb-break";
+  tools.insertBefore(br, [...tools.children].find(c => c.textContent === "สถิติ"));
+  const tablet = matchMedia("(pointer: coarse) and (min-width: 700px) and (max-width: 1400px) and (min-height: 501px)");
+  const move = () => { const a = $("btn-hz-analysis"); if (a) tablet.matches ? tb.after(a) : tools.appendChild(a); };
+  tablet.addEventListener("change", move); move();
   sync3D();
 }, 50));
 })();
