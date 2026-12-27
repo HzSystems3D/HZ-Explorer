@@ -382,6 +382,7 @@ function renderPrefixFilterChips() {
       if (advancedFilters.multiPlanetHZ) tags.push(isEn ? "Multi-HZ" : "หลายดวงใน HZ");
       if (advancedFilters.highEccentricity) tags.push("e ≥ 0.3");
       if (advancedFilters.hasDebrisBelt) tags.push(isEn ? "Debris Belt" : "มีแถบหิน/ฝุ่น");
+      if (window.hzTypeLabels) tags.push(...hzTypeLabels());
       advancedFilters.spectralClasses.forEach(sp => tags.push(`${sp}-Type`));
       advancedFilters.prefixes.forEach(pfx => tags.push(pfx));
       hint.textContent = tags.join(" • ");
