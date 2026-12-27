@@ -2770,7 +2770,7 @@ function draw2DPlanetMoons(sx, sy, sizeScreen, p, rawRealRadiusScreen) {
 function init2D() {
   canvas2D = document.getElementById("solar2dCanvas");
   if (!canvas2D) return;
-  ctx2D = canvas2D.getContext("2d");
+  ctx2D = canvas2D.getContext("2d", { willReadFrequently: true });
   init2DStars(); resize2DCanvas();
   window.addEventListener("resize", () => { resize2DCanvas(); clampViewZoomAndCamera(); });
   window.addEventListener("orientationchange", () => setTimeout(() => { resize2DCanvas(); clampViewZoomAndCamera(); }, 120));
@@ -2884,7 +2884,11 @@ function render2D() {
     else { const dist = getPlanetDist(sys, trackedObject); panX = -Math.cos(trackedObject.angle) * dist * zoom2D; panY = -Math.sin(trackedObject.angle) * dist * zoom2D; }
   }
 
+  ctx2D.setTransform(1, 0, 0, 1, 0, 0);
   ctx2D.globalAlpha = 1;
+  ctx2D.globalCompositeOperation = "source-over";
+  ctx2D.setLineDash([]);
+  ctx2D.shadowBlur = 0;
   ctx2D.fillStyle = showStarfield ? "#010206" : "#000000";
   ctx2D.fillRect(0, 0, canvas2D.width, canvas2D.height);
   draw2DStarfield();
@@ -2919,7 +2923,7 @@ function render2D() {
   sys.planets.forEach(p => {
     const semiMajorScreen = getPlanetSemiMajorAxis(sys, p) * zoom2D, ecc = getActiveEccentricity(p), omega = p._omegaRad || 0;
     const isHighlighted = (trackedObject && trackedObject.id === p.id) || (selectedObject && selectedObject.id === p.id);
-    if (showOrbits || isHighlighted) drawEllipticalOrbit2D(centerX, centerY, semiMajorScreen, ecc, omega, isHighlighted ? "rgba(56, 189, 248, 0.9)" : (p.habitable ? "rgba(74, 222, 128, 0.45)" : "rgba(148, 163, 184, 0.25)"), isHighlighted ? 2.2 : 1, isRealisticScale ? null : th => getPlanetDist(sys, p, th) * zoom2D);
+    if (showOrbits || isHighlighted) drawEllipticalOrbit2D(centerX, centerY, semiMajorScreen, ecc, omega, isHighlighted ? "rgba(56, 189, 248, 0.9)" : (p.habitable ? "rgba(74, 222, 128, 0.7)" : "rgba(148, 163, 184, 0.55)"), isHighlighted ? 2.4 : 1.4, isRealisticScale ? null : th => getPlanetDist(sys, p, th) * zoom2D);
   });
 
   // Always keep host star visible when zoomed out in 2D
@@ -2929,6 +2933,9 @@ function render2D() {
   glow.addColorStop(0, colorToRgba(sys.star.color, 0.65)); glow.addColorStop(0.36, colorToRgba(sys.star.color, 0.24)); glow.addColorStop(1, "rgba(0,0,0,0)");
   ctx2D.save(); ctx2D.beginPath(); ctx2D.arc(centerX, centerY, glowR, 0, Math.PI * 2); ctx2D.fillStyle = glow; ctx2D.fill(); ctx2D.restore();
 
+  const disc = ctx2D.createRadialGradient(centerX, centerY, 0, centerX, centerY, drawR);
+  disc.addColorStop(0, "#fff7d6"); disc.addColorStop(0.55, colorToRgba(sys.star.color, 1)); disc.addColorStop(1, colorToRgba(sys.star.color, 0.92));
+  ctx2D.beginPath(); ctx2D.arc(centerX, centerY, drawR, 0, Math.PI * 2); ctx2D.fillStyle = disc; ctx2D.fill();
   const starSprite = get2DStarPlasmaSprite(sys.star.color);
   ctx2D.save(); ctx2D.translate(centerX, centerY); ctx2D.rotate(performance.now() * 0.00018);
   ctx2D.drawImage(starSprite, -drawR, -drawR, drawR * 2, drawR * 2); ctx2D.restore();
