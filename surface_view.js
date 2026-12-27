@@ -148,6 +148,8 @@
     const { planet, sys } = syncSystemAndPlanet(rawPlanet, rawSys);
     let biome = inferBiomeFromData(planet, sys);
     const isEarth = biome === "earth";
+    const orbitAU = resolveAU(planet, sys), orbitDays = parseNumber(planet?.periodDays, 0);
+    const tidalLocked = (orbitAU > 0 && orbitAU <= (parseNumber(sys?.star?.temp, 5778) < 5000 ? 0.25 : 0.15)) || (orbitDays > 0 && orbitDays <= 35);
 
     const au = Math.max(0.004, resolveAU(planet, sys));
     const star = sys?.star || {};
@@ -241,6 +243,7 @@
 
     return {
       ...base,
+      tidalLocked,
       walkLimit: 600,
       ringStyle,
       seedName: String(planet?.id || planet?.name || biome),
@@ -766,7 +769,7 @@
     info.className = "fixed top-4 right-4 z-[85] glass-panel px-4 py-3 rounded-xl text-xs text-slate-200 max-w-xs pointer-events-none";
     info.innerHTML = `
       <div class="font-bold text-white text-sm mb-1">${profile.planetName}</div>
-      <div class="text-[11px] text-cyan-300">${profile.biome} • ${profile.atmosphere} • ${profile.au.toFixed(3)} AU</div>
+      <div class="text-[11px] text-cyan-300">${profile.biome} • ${profile.atmosphere} • ${profile.au.toFixed(3)} AU${profile.tidalLocked ? " • ล็อกด้วยแรงไทดัล" : ""}</div>
       <div class="text-[11px] text-slate-300 mt-1">
         แสงเทียบโลก: ${(profile.irradianceRatio * 100).toFixed(profile.irradianceRatio < 0.01 ? 4 : 1)}%
         • ดาวฤกษ์ ≈ ${profile.angularDiameterDeg.toFixed(2)}° (ภาพขยาย 4 เท่า)
@@ -916,6 +919,32 @@
   }
 
   let gasLayers = [];
+  function tileGround(mesh, tiles = 8) {
+    const geo = mesh.geometry, pos = geo.attributes.position, index = geo.index.array;
+    const buckets = new Map(), cell = (v) => Math.min(tiles - 1, Math.max(0, Math.floor((Math.cbrt(v / 2200) + 1) * tiles / 2)));
+    for (let i = 0; i < index.length; i += 3) {
+      const a = index[i], key = cell(pos.getX(a)) * tiles + cell(pos.getY(a));
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(a, index[i + 1], index[i + 2]);
+    }
+    const p = new THREE.Vector3();
+    buckets.forEach((list) => {
+      const part = new THREE.BufferGeometry();
+      for (const name in geo.attributes) part.setAttribute(name, geo.attributes[name]);
+      part.setIndex(list);
+      const box = new THREE.Box3();
+      list.forEach((i) => box.expandByPoint(p.fromBufferAttribute(pos, i)));
+      part.boundingBox = box;
+      part.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+      part.boundingSphere.radius += 6;
+      const tile = mesh.clone();
+      tile.geometry = part;
+      surfaceScene.add(tile);
+    });
+    surfaceScene.remove(mesh);
+    mesh.updateMatrixWorld(true);
+  }
+
   function initSurfaceScene(profile) {
     const airless = profile.atmosphere === "none";
     const light = Math.max(0.001, profile.irradianceRatio || 1);
@@ -1016,7 +1045,6 @@
 
     // === TREES (Earth only) ===
     if (profile.hasTrees) {
-      surfaceScene.add(createGrass(profile));
       for (let i = 0; i < 260; i++) {
         const tx = (Math.random() - 0.5) * 1400;
         const tz = (Math.random() - 0.5) * 1400;
@@ -1097,7 +1125,7 @@
     const SUN_ZOOM = 4; // ขยายทุกดาวเท่ากัน อัตราส่วนระหว่างดาวจึงยังตรง
     const clampedDeg = Math.min(90, (profile.angularDiameterDeg || 0.53) * SUN_ZOOM);
     const starRadius = Math.max(0.1, starDist * Math.tan((clampedDeg * 0.5) * (Math.PI / 180)));
-    const starCoreColor = new THREE.Color(profile.starColor).lerp(new THREE.Color(0xffffff), 0.85);
+    const starCoreColor = new THREE.Color(profile.starColor).lerp(new THREE.Color(0xffffff), 0.12);
 
     const star = new THREE.Mesh(
       new THREE.SphereGeometry(starRadius, 32, 24),
@@ -1105,7 +1133,6 @@
     );
     star.position.set(0, 155, -starDist);
     const bigStar = clampedDeg > 8;
-    if (bigStar) { star.material.map = createStarTexture(profile.starColor); star.material.color.set(0xffffff); }
     skyScene.add(star);
 
     const haloTex = createRadialHaloTexture(profile.starColor);
@@ -1188,7 +1215,7 @@
             gl_FragColor = vec4(mix(uColor, vec3(1.0), exp(-r * 8.0)), min(v, 1.0));
           }`
       }));
-      glow.renderOrder = 3; skyScene.add(glow);
+      
       const heavens = new THREE.Group(); skyScene.add(heavens);
       const pts = [];
       for (let n = 0; n < 2500; n++) {
@@ -1197,6 +1224,14 @@
       }
       const starGeo = new THREE.BufferGeometry(); starGeo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
       const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false });
+    const clarity = ({ none: 1, thin: 0.9, "CO2 thin": 0.9, "N2/O2": 0.8, H2O: 0.5, "H/He": 0.25, "H/He/CH4": 0.25, dust: 0.3, hot: 0.25, "CO2 thick": 0.04 })[profile.atmosphere] ?? 0.7;
+    const glare = { uSun: { value: new THREE.Vector3(0, -1, 0) }, uGlare: { value: 0 } };
+    starMat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, glare);
+      sh.vertexShader = "uniform vec3 uSun; varying float vGlare;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n vGlare = dot(normalize(mat3(modelMatrix) * position), uSun);");
+      sh.fragmentShader = "uniform float uGlare; varying float vGlare;\n" + sh.fragmentShader.replace("vec4 diffuseColor = vec4( diffuse, opacity );", "vec4 diffuseColor = vec4( diffuse, opacity * (1.0 - 0.93 * uGlare * smoothstep(0.45, 0.99, vGlare)) );");
+    };
+    const orbiting = [], wp = new THREE.Vector3();
       heavens.add(new THREE.Points(starGeo, starMat));
       // พิกัด [RA, Dec (องศา), ระยะ (พาร์เซก), ความสว่างปรากฏจากโลก]
       const eq = (ra, dec) => {
@@ -1248,6 +1283,7 @@
         const a = 2.75 + n * 0.3; // อยู่เกือบตรงข้ามดาวฤกษ์ จึงขึ้นตอนกลางคืน
         moon.position.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(west, -Math.sin(a)).addScaledVector(pole, 0.12 * (n % 3)).normalize().multiplyScalar(skyR * 0.92);
         heavens.add(moon);
+        orbiting.push({ mesh: moon, a, r: moon.position.length(), tilt: 0.12 * (n % 3), speed: (m.speedMult || 10) * 0.004 });
       });
       const base = { irr: skyMat.uniforms.uIrradiance.value, sun: sunLight.intensity, amb: ambient.intensity, fog: surfaceScene.fog.color.clone() };
       const started = performance.now(), dir = new THREE.Vector3();
@@ -1257,18 +1293,31 @@
       const nightTop = new THREE.Color(0x02040c), nightHor = new THREE.Color(0x0a1022);
       const sunBase = sunLight.color.clone(), discBase = star.material.color.clone(), warm = new THREE.Color(mars ? 0x9cc4ff : 0xff7a2e);
       dayTick = () => {
-        const h = -0.45 + ((performance.now() - started) / 240000) * Math.PI * 2; // กลางวัน 2 นาที กลางคืน 2 นาที
+        const h = profile.tidalLocked ? 0.45 : -0.45 + ((performance.now() - started) / 240000) * Math.PI * 2; // กลางวัน 2 นาที กลางคืน 2 นาที
         dir.copy(u).multiplyScalar(Math.cos(h)).addScaledVector(west, Math.sin(h));
         const day = THREE.MathUtils.smoothstep(dir.y, -0.12, 0.2);
         star.position.copy(dir).multiplyScalar(D); glow.position.copy(star.position); glow.quaternion.copy(skyCamera.quaternion);
         star.visible = glow.visible = dir.y > -0.1;
         heavens.quaternion.setFromAxisAngle(pole, h);
-        starMat.opacity = airlessSky ? 0.9 : 1 - day;
+        starMat.opacity = airlessSky ? 0.9 : (1 - day) * clarity;
         brightMat.opacity = starMat.opacity; galaxy.material.uniforms.uOp.value = starMat.opacity;
-        heavens.children.forEach(o => { if (o.material && o.material !== brightMat && o.geometry.type === "SphereGeometry" && o.material.isMeshBasicMaterial) o.material.opacity = starMat.opacity; });
         const high = Math.sqrt(THREE.MathUtils.clamp(dir.y / 0.5, 0, 1)); // ดาวยิ่งสูง แสงยิ่งแรง
         const dusk = airlessSky ? 0 : Math.max(0, 1 - Math.abs(dir.y - 0.06) / 0.42);
         sunDir.value.copy(dir);
+      glare.uSun.value.copy(dir);
+      glare.uGlare.value = dir.y > -0.1 ? 1 : 0;
+      heavens.updateMatrixWorld(true);
+      heavens.children.forEach((o) => { // จุดดาวสว่างจางลงเมื่ออยู่ใกล้ดาวฤกษ์
+        if (!o.material?.isMeshBasicMaterial) return;
+        if (o.material === brightMat) o.material = brightMat.clone();
+        const near = glare.uGlare.value * THREE.MathUtils.smoothstep(o.getWorldPosition(wp).normalize().dot(dir), 0.45, 0.99);
+        o.material.opacity = starMat.opacity * (1 - 0.93 * near);
+      });
+      const seconds = (performance.now() - started) / 1000;
+      orbiting.forEach((o) => { // ดาวบริวารโคจร ดวงในเร็วกว่า
+        const a = o.a + seconds * o.speed;
+        o.mesh.position.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(west, -Math.sin(a)).addScaledVector(pole, o.tilt).normalize().multiplyScalar(o.r);
+      });
         if (airlessSky) {
           sky.uIrradiance.value = base.irr;
         } else {
@@ -1376,6 +1425,7 @@
       new THREE.MeshBasicMaterial({ color: 0x8fd8ff, transparent: true, opacity: 0, side: THREE.BackSide, depthWrite: false, fog: false })
     );
     surfaceScene.add(wallMesh);
+    if (currentGroundMesh?.geometry.index) tileGround(currentGroundMesh);
 
     window.addEventListener("resize", onSurfaceResize);
   }
