@@ -1,0 +1,19 @@
+/* กติกาการจัดหน้าจอแยกตามอุปกรณ์ (คอมพิวเตอร์ไม่ได้รับผล) */
+.tb-break { display: none; }
+
+/* แท็บเล็ต / iPad : ปุ่มสองแถว ปุ่มวิเคราะห์ HZ อยู่กึ่งกลางด้านขวา */
+@media (pointer: coarse) and (min-width: 700px) and (max-width: 1400px) and (min-height: 501px) {
+  #tb { flex: 1 1 0; min-width: 0; flex-wrap: wrap !important; }
+  #tb .tb-tools { display: contents; }
+  .tb-break { display: block; flex-basis: 100%; height: 0; }
+  #btn-hz-analysis { align-self: center; flex-shrink: 0; margin-left: 8px; }
+}
+
+/* โทรศัพท์ (แนวตั้งและแนวนอน) : ย่อปุ่มและเรียงให้แน่น */
+@media (pointer: coarse) and (max-width: 699px), (pointer: coarse) and (max-height: 500px) {
+  #tb { flex-wrap: wrap !important; gap: 3px !important; }
+  #tb .tb-tools { display: contents; }
+  #tb button, #btn-hz-analysis { font-size: 10px !important; padding: 4px 6px !important; min-height: 28px; }
+  #tb-header { padding: 6px !important; gap: 4px !important; }
+  #planet-drawer { max-height: 45vh !important; }
+}
