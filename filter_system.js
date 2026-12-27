@@ -6,7 +6,7 @@ const advancedFilters = {
   featuredOnly: false,
   earthLikeHZ: false,      // ดาวคล้ายโลก / ดาวหินใน HZ (R <= 1.85 R⊕)
   multiPlanetHZ: false,    // มีดาวใน HZ ตั้งแต่ 2 ดวงขึ้นไป
-  highEccentricity: false, // มีดาววงโคจรรี (e >= 0.1)
+  highEccentricity: false, // มีดาววงโคจรรี (e >= 0.3)
   hasDebrisBelt: false,    // มีแถบดาวเคราะห์น้อย / แถบฝุ่น
   spectralClasses: new Set(),
   prefixes: new Set()
@@ -111,7 +111,7 @@ function systemMatchesAdvancedFilters(sys) {
   }
 
   if (advancedFilters.highEccentricity) {
-    const hasHighEcc = (sys.planets || []).some(p => (p._eccentricity || 0) >= 0.1);
+    const hasHighEcc = (sys.planets || []).some(p => (p._realEccentricity ?? p._eccentricity ?? 0) >= 0.3);
     if (!hasHighEcc) return false;
   }
 
@@ -245,17 +245,17 @@ function renderAdvancedFilterModalBody() {
     { key: "earthLikeHZ", icon: "fa-earth-americas", color: "emerald", label: isEn ? "Earth-like / Rocky Planet in HZ (≤ 1.85 R⊕)" : "มีดาวคล้ายโลก / ดาวหินใน HZ (≤ 1.85 R⊕)" },
     { key: "featuredOnly", icon: "fa-star", color: "amber", label: isEn ? "Featured / Iconic Systems" : "ระบบดาวเด่นน่าสนใจ (Featured)" },
     { key: "multiPlanetHZ", icon: "fa-layer-group", color: "cyan", label: isEn ? "Multiple Planets in HZ (≥ 2)" : "มีดาวเคราะห์ในโซน HZ หลายดวง (≥ 2 ดวง)" },
-    { key: "highEccentricity", icon: "fa-circle-notch", color: "purple", label: isEn ? "High Elliptical Orbit (e ≥ 0.10)" : "วงโคจรวงรีชัดเจน (Eccentricity ≥ 0.10)" },
+    { key: "highEccentricity", icon: "fa-circle-notch", color: "purple", label: isEn ? "High Elliptical Orbit (e ≥ 0.30)" : "วงโคจรวงรีชัดเจน (Eccentricity ≥ 0.30)" },
     { key: "hasDebrisBelt", icon: "fa-ring", color: "sky", label: isEn ? "Has Asteroid / Debris Belt" : "มีแถบดาวเคราะห์น้อย / วงแหวนฝุ่น" }
   ];
 
   const spectralItems = [
-    { code: "G", label: isEn ? "G-Type (Sun-like)" : "ดาวฤกษ์ G-Type (คล้ายดวงอาทิตย์)" },
-    { code: "K", label: isEn ? "K-Type (Orange Dwarf)" : "ดาวฤกษ์ K-Type (ดาวแคระส้ม)" },
-    { code: "M", label: isEn ? "M-Dwarf (Red Dwarf)" : "ดาวฤกษ์ M-Dwarf (ดาวแคระแดง)" },
-    { code: "F", label: isEn ? "F-Type (Yellow-White)" : "ดาวฤกษ์ F-Type (ขาวอมเหลือง)" },
-    { code: "A", label: isEn ? "A-Type (White Star)" : "ดาวฤกษ์ A-Type (ดาวฤกษ์สีขาว)" },
-    { code: "B", label: isEn ? "O/B-Type (Hot Star / sdB)" : "ดาวฤกษ์ O/B-Type (ดาวร้อนจัด / sdB)" }
+    { code: "G", label: isEn ? "G-Type (Yellow)" : "ดาวฤกษ์ G-Type (สีเหลือง)" },
+    { code: "K", label: isEn ? "K-Type (Orange)" : "ดาวฤกษ์ K-Type (สีส้ม)" },
+    { code: "M", label: isEn ? "M-Type (Red)" : "ดาวฤกษ์ M-Type (สีแดง)" },
+    { code: "F", label: isEn ? "F-Type (Yellow-White)" : "ดาวฤกษ์ F-Type (สีขาวอมเหลือง)" },
+    { code: "A", label: isEn ? "A-Type (White)" : "ดาวฤกษ์ A-Type (สีขาว)" },
+    { code: "B", label: isEn ? "O/B-Type (Blue)" : "ดาวฤกษ์ O/B-Type (สีฟ้า)" }
   ];
 
   const prefixCounts = {};
