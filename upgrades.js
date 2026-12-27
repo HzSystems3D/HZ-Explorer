@@ -64,12 +64,32 @@ function snap(){
  const src=is3D?renderer3D.domElement:canvas2D,c=document.createElement("canvas");c.width=src.width;c.height=src.height;
  const g=c.getContext("2d");g.fillStyle="#02040a";g.fillRect(0,0,c.width,c.height);g.drawImage(src,0,0);
  const url=c.toDataURL("image/png"),bin=atob(url.split(",")[1]),file=new File([Uint8Array.from(bin,ch=>ch.charCodeAt(0))],"hz-"+Date.now()+".png",{type:"image/png"});
- if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});
- else{const a=document.createElement("a");a.href=url;a.download=file.name;a.click();}
+ const save=()=>{const a=document.createElement("a");a.href=url;a.download=file.name;a.click();};
+ // รอให้เห็นแฟลชก่อน แล้วจึงเปิดหน้าบันทึก/แชร์
+ setTimeout(()=>{
+  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(e=>{if(e.name!=="AbortError")save();});
+  else save();
+ },700);
+}
+let shutterCtx;
+function shutterSound(){
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ shutterCtx=shutterCtx||new AC();shutterCtx.resume();
+ const rate=shutterCtx.sampleRate,buf=shutterCtx.createBuffer(1,rate*0.16,rate),d=buf.getChannelData(0);
+ for(let i=0;i<d.length;i++){const t=i/rate,k=t<0.09?t:t-0.09;d[i]=(Math.random()*2-1)*Math.exp(-k*110)*0.5;} // คลิก-แชะ
+ const s=shutterCtx.createBufferSource(),f=shutterCtx.createBiquadFilter();f.type="highpass";f.frequency.value=1200;
+ s.buffer=buf;s.connect(f).connect(shutterCtx.destination);s.start();
+}
+function flash(){
+ const w=document.createElement("div");
+ w.style.cssText="position:fixed;inset:0;background:#fff;z-index:2147483647;pointer-events:none;opacity:1";
+ document.body.append(w);
+ w.animate([{opacity:1},{opacity:1,offset:0.15},{opacity:0}],{duration:1000,easing:"ease-out",fill:"forwards"});
+ setTimeout(()=>w.remove(),1000);
 }
 const cam=document.createElement("button");cam.type="button";cam.title="ถ่ายภาพ";
 cam.innerHTML='<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 cam.style.cssText="position:fixed;right:20px;bottom:28px;z-index:40;width:60px;height:60px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#1e293b;border:1px solid #64748b;color:#fff";
-cam.onclick=snap;document.body.append(cam);
+cam.onclick=()=>{shutterSound();snap();flash();};document.body.append(cam);
 renderSystemList();
 })();
