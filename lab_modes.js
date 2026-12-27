@@ -1,6 +1,6 @@
 // โหมดทดลอง: วงเปรียบเทียบ 3 ทฤษฎี, สถิติ, ที่มาและสูตร, ESI, เทียบกับโลก
 (() => {
-const DATA_DATE = "(ยังไม่ได้ระบุ)"; // ใส่วันที่ดึงข้อมูลจาก NASA ตรงนี้
+const DATA_DATE = "—"; // ใส่วันที่ดึงข้อมูลจาก NASA ตรงนี้
 const COL = { kas: "#22c55e", cons: "#3b82f6", opt: "#a855f7" };
 const $ = id => document.getElementById(id);
 const el = (tag, css, parent = document.body) => { const e = document.createElement(tag); e.style.cssText = css; parent.appendChild(e); return e; };
@@ -85,17 +85,17 @@ const bar = (label, n, max, c) => `<div>${label}: <b>${n}</b><div style="height:
 function stats() {
   const all = Object.values(systemsData).filter(s => s.star && s.planets && !/^(sol|solar)/i.test(s.id));
   const res = Object.keys(COL).map(k => {
-    const by = { F: 0, G: 0, K: 0, M: 0, "อื่นๆ": 0 }; let n = 0;
+    const by = { F: 0, G: 0, K: 0, M: 0, A: 0, "O/B": 0, "อื่นๆ": 0 }; let n = 0;
     all.forEach(s => {
-      const b = HZA.boundsFor(s, k), c = String(s.star.type || s.type || "").trim()[0];
-      s.planets.forEach(p => { const a = au(s, p); if (a >= b.min && a <= b.max) { n++; by[c in by ? c : "อื่นๆ"]++; } });
+      const b = HZA.boundsFor(s, k), raw = String(s.star.type || s.type || "").trim(), t = parseFloat(String(s.star.temp || "").replace(/,/g, "")), c = /^[OBAFGKM](?![a-z])/i.test(raw) ? raw[0].toUpperCase() : t >= 10000 ? "O/B" : t >= 7500 ? "A" : t >= 6000 ? "F" : t >= 5200 ? "G" : t >= 3700 ? "K" : t > 0 ? "M" : "อื่นๆ";
+      s.planets.forEach(p => { const a = au(s, p); if (a >= b.min && a <= b.max) { n++; by[c === "O" || c === "B" ? "O/B" : c in by ? c : "อื่นๆ"]++; } });
     });
     return { k, n, by };
   });
   const max = Math.max(1, ...res.map(r => r.n));
-  return `<style>.hz-grid th,.hz-grid td{border:1px solid #64748b;padding:5px}.hz-grid th{background:#262c38}</style><h3><b>สถิติดาวเคราะห์ใน HZ</b></h3><p>${all.length} ระบบ (ไม่รวมระบบสุริยะ) นับจากระยะครึ่งแกนเอก</p>` +
+  return `<style>.hz-grid th,.hz-grid td{border:1px solid #64748b;padding:3px 6px}.hz-grid th{background:#262c38}</style><h3><b>สถิติดาวเคราะห์ใน HZ</b></h3><p>${all.length} ระบบ (ไม่รวมระบบสุริยะ) นับจากระยะครึ่งแกนเอก</p>` +
     res.map(r => `<div style="${FRAME}">${bar(HZA.THEORY[r.k], r.n, max, COL[r.k])}</div>`).join("") +
-    `<p><b>แยกตามชนิดดาวแม่</b></p><table class="hz-grid" style="width:100%;text-align:center;border-collapse:collapse"><tr><th>ทฤษฎี</th>${Object.keys(res[0].by).map(c => `<th>${c}</th>`).join("")}</tr>` +
+    `<p><b>แยกตามชนิดดาวแม่</b></p><table class="hz-grid" style="width:auto;font-size:12px;text-align:center;border-collapse:collapse"><tr><th>ทฤษฎี</th>${Object.keys(res[0].by).map(c => `<th>${c}</th>`).join("")}</tr>` +
     res.map(r => `<tr><td style="color:${COL[r.k]}">${r.k}</td>${Object.values(r.by).map(v => `<td>${v}</td>`).join("")}</tr>`).join("") + "</table>";
 }
 function sources() {
