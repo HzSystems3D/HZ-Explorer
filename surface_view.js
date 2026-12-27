@@ -1163,7 +1163,7 @@
     const ambient = new THREE.AmbientLight(ambientColor, profile.ambientLightIntensity);
     surfaceScene.add(ambient);
 
-    // === กลางวัน/กลางคืน: ดาวหมุนรอบตัวเอง 1 รอบ = 6 นาที (ค่าจำลอง) ===
+    // === กลางวัน/กลางคืน: ดาวหมุนรอบตัวเอง 1 รอบ = 4 นาที (ค่าจำลอง) ===
     {
       const D = star.position.length(), skyR = (skyScene.children[0].geometry.parameters.radius || D * 1.2) * 0.97;
       const u = new THREE.Vector3(0, 0.5, -0.866), west = new THREE.Vector3(1, 0, 0), pole = u.clone().cross(west).normalize();
@@ -1239,13 +1239,13 @@
       heavens.add(galaxy);
       const sunDir = { value: new THREE.Vector3() };
       (profile.moons || []).slice(0, 5).forEach((m, n) => { // มีเฉพาะดาวบริวารที่ยืนยันแล้วของระบบสุริยะ
-        const moon = new THREE.Mesh(new THREE.SphereGeometry(n ? skyR * 0.009 : skyR * 0.04, 48, 32), new THREE.ShaderMaterial({
+        const moon = new THREE.Mesh(new THREE.SphereGeometry((n ? 0.4 : 1) * THREE.MathUtils.clamp(0.92 * skyR * (starRadius / D) * 1.25, skyR * 0.012, skyR * 0.022), 48, 32), new THREE.ShaderMaterial({
           transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
           uniforms: { map: { value: createMoonTexture(m.color || "#c9ccd1") }, uSun: sunDir },
           vertexShader: "varying vec2 p; varying vec3 n; void main(){ p = uv; n = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
           fragmentShader: "uniform sampler2D map; uniform vec3 uSun; varying vec2 p; varying vec3 n; void main(){ float lit = max(dot(normalize(n), uSun), 0.0); gl_FragColor = vec4(texture2D(map, p).rgb * (0.07 + 1.25 * pow(lit, 0.8)), 1.0); }"
         }));
-        const a = 0.55 + n * 0.5;
+        const a = 2.75 + n * 0.3; // อยู่เกือบตรงข้ามดาวฤกษ์ จึงขึ้นตอนกลางคืน
         moon.position.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(west, -Math.sin(a)).addScaledVector(pole, 0.12 * (n % 3)).normalize().multiplyScalar(skyR * 0.92);
         heavens.add(moon);
       });
@@ -1257,7 +1257,7 @@
       const nightTop = new THREE.Color(0x02040c), nightHor = new THREE.Color(0x0a1022);
       const sunBase = sunLight.color.clone(), discBase = star.material.color.clone(), warm = new THREE.Color(mars ? 0x9cc4ff : 0xff7a2e);
       dayTick = () => {
-        const h = -0.45 + ((performance.now() - started) / 360000) * Math.PI * 2; // กลางวัน 3 นาที กลางคืน 3 นาที
+        const h = -0.45 + ((performance.now() - started) / 240000) * Math.PI * 2; // กลางวัน 2 นาที กลางคืน 2 นาที
         dir.copy(u).multiplyScalar(Math.cos(h)).addScaledVector(west, Math.sin(h));
         const day = THREE.MathUtils.smoothstep(dir.y, -0.12, 0.2);
         star.position.copy(dir).multiplyScalar(D); glow.position.copy(star.position); glow.quaternion.copy(skyCamera.quaternion);
