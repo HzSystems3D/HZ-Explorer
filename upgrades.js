@@ -1,0 +1,48 @@
+(() => {
+const $=id=>document.getElementById(id), n=v=>parseFloat(String(v??"").replace(/,/g,"")), f=(v,d=2)=>Number.isFinite(v)?+v.toFixed(d):"—";
+const esc=s=>String(s??"—").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const R=p=>n(p.realRadiusEarth)||parsePlanetEarthRadius(p);
+// ประเภทดาวเคราะห์ (เกณฑ์รัศมีและอุณหภูมิอย่างง่าย)
+const TYPES={rocky:["ดาวหิน (<1.6 R⊕)",r=>r<1.6],hotRock:["ดาวหินร้อน (≥700 K)",(r,t)=>r<1.6&&t>=700],mini:["มินิเนปจูน (1.6–4 R⊕)",r=>r>=1.6&&r<4],
+gasS:["แก๊สยักษ์เล็ก (4–8 R⊕)",r=>r>=4&&r<8],gasL:["แก๊สยักษ์ใหญ่ (≥8 R⊕)",r=>r>=8],hotJ:["ดาวพฤหัสร้อน (≥8 R⊕, ≥1000 K)",(r,t)=>r>=8&&t>=1000],
+temp:["อุณหภูมิปานกลาง (200–320 K)",(r,t)=>t>=200&&t<=320],cold:["ดาวเย็น (<200 K)",(r,t)=>t<200]};
+const is=(p,k)=>TYPES[k][1](R(p),n(p.temp));
+window.hzTypes=new Set();
+window.hzTypeMatch=s=>!hzTypes.size||(s.planets||[]).some(p=>[...hzTypes].some(k=>is(p,k)));
+const render=window.renderAdvancedFilterModalBody;
+window.renderAdvancedFilterModalBody=()=>{render();const h=[...document.querySelectorAll("span")].find(e=>/^(คำขึ้นต้น|Catalog Name)/.test(e.textContent.trim()));if(!h)return;
+const sec=h.closest("div").parentElement,box=document.createElement("div");box.innerHTML='<p class="text-xs font-bold text-slate-200 mb-2">ประเภทดาวเคราะห์ในระบบ (มีอย่างน้อย 1 ดวง)</p>';
+for(const k in TYPES){const b=document.createElement("button");b.type="button";b.textContent=TYPES[k][0];b.className="mr-1.5 mb-1.5 px-2.5 py-1.5 rounded-lg text-[11px] border "+(hzTypes.has(k)?"bg-blue-600 border-blue-400 text-white":"bg-slate-800 border-slate-700 text-slate-300");
+b.onclick=()=>{hzTypes.has(k)?hzTypes.delete(k):hzTypes.add(k);renderAdvancedFilterModalBody();renderSystemList();};box.append(b);}sec.before(box);};
+// แผงข้อมูลระบบ
+function info(key){
+ const s=systemsData[key],st=s.star||{},sol=key==="sol",X=(window.HZ_EXTRA||{})[String(s.name).toLowerCase().replace(/\s/g,"")]||{};
+ const B=["cons","opt","kas"].map(k=>HZA.boundsFor(s,k)),L=B[0].L;
+ const P=s.planets.map(p=>{const a=n(p.realDistAU)||resolvePlanetAU(s,p),o=resolvePlanetOrbitalElements(p)||{};return{p,a,e:o.e||0,w:o.omega||0,r:R(p),m:n(p.mass)}});
+ const far=Math.max(B[1].max,...P.map(q=>q.a*(1+q.e))),k=140/far;
+ const ring=(b,c)=>`<circle r="${(b.min+b.max)/2*k}" fill="none" stroke="${c}" stroke-width="${(b.max-b.min)*k}"/>`;
+ const orbit=`<svg viewBox="-150 -150 300 300" width="100%">${ring(B[1],"#22c55e22")}${ring(B[0],"#22c55e44")}<circle r="3" fill="${st.color||"#fb0"}"/>`+
+ P.map(q=>`<g transform="rotate(${-q.w})"><ellipse cx="${-q.a*q.e*k}" rx="${q.a*k}" ry="${q.a*Math.sqrt(1-q.e*q.e)*k}" fill="none" stroke="#94a3b8" stroke-width=".7"/><circle cx="${q.a*(1-q.e)*k}" r="3" fill="${q.p.color}"/></g>`).join("")+"</svg>";
+ const big=Math.max(1,...P.map(q=>q.r||1)),sz=(r,c,t)=>`<div style="text-align:center;font-size:10px;flex:none"><div style="width:${r/big*56}px;height:${r/big*56}px;min-width:2px;min-height:2px;border-radius:50%;background:${c};margin:auto"></div>${esc(t)}<br>${f(r)} R⊕</div>`;
+ const row=(a,b)=>`<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #334155;padding:3px 0"><span>${a}</span><b style="text-align:right">${b}</b></div>`;
+ let el=$("sys-info");if(!el){el=document.createElement("div");el.id="sys-info";document.body.append(el);}
+ el.style.cssText=`position:fixed;z-index:60;top:12px;bottom:12px;left:${innerWidth>760?340:8}px;width:min(380px,calc(100vw - 16px));overflow:auto;background:#161a22;border:1px solid #475569;border-radius:14px;padding:14px;color:#e2e8f0;font-size:12px`;
+ el.innerHTML=`<button id="sys-x" style="float:right;font-size:20px">×</button><h3 style="font-size:17px"><b>${esc(s.name)}</b></h3>`+
+ row("ดาวแม่",esc(st.name))+row("ชนิด",esc(st.type))+row("อุณหภูมิผิว",esc(st.temp))+row("รัศมี",f(n(st.realRadiusSolar))+" R☉")+row("มวล",esc(st.mass))+row("กำลังส่องสว่าง",f(L,4)+" L☉")+
+ row("อายุดาวแม่",sol?"ประมาณ 4.6 พันล้านปี":X.age!=null?X.age+" พันล้านปี":"—")+row("ระยะจากโลก",X.dist!=null?f(X.dist*3.2616)+" ปีแสง":"—")+row("[Fe/H]",X.feh??"—")+row("ปีที่ค้นพบ",esc(s.discoveryYear))+row("จำนวนดาวเคราะห์",P.length)+
+ ["Conservative","Optimistic","Kasting"].map((t,i)=>row("HZ "+t,f(B[i].min,3)+"–"+f(B[i].max,3)+" AU")).join("")+
+ `<p><b>ผังวงโคจร (สัดส่วนระยะจริง มองจากด้านบน)</b></p>${orbit}<p><b>ขนาดเทียบกับโลก</b></p><div style="display:flex;gap:10px;align-items:flex-end;overflow:auto">${sz(1,"#4aa3df","โลก")}${P.map(q=>sz(q.r,q.p.color,q.p.name)).join("")}</div>`+
+ P.map(q=>`<p style="margin-top:10px;font-size:14px"><b>${esc(q.p.name)}</b></p>`+row("ประเภท",Object.keys(TYPES).filter(t=>is(q.p,t)).map(t=>TYPES[t][0].split(" (")[0]).join(", ")||"—")+row("ครึ่งแกนเอก",f(q.a,4)+" AU")+row("ความรี",f(q.e,3))+row("ใกล้สุด / ไกลสุด",f(q.a*(1-q.e),3)+" / "+f(q.a*(1+q.e),3)+" AU")+row("คาบ",f(n(q.p.periodDays))+" วัน")+row("รัศมี",f(q.r)+" R⊕")+row("มวล",f(q.m)+" M⊕")+row("ความหนาแน่น (คำนวณ)",f(5.51*q.m/q.r**3)+" g/cm³")+row("แรงโน้มถ่วง (คำนวณ)",f(q.m/q.r**2)+" g")+row("อุณหภูมิ",esc(q.p.temp))+row("แสงที่ได้รับ (โลก = 1)",f(L/q.a**2))+row("อยู่ในช่วง Conservative HZ (ที่ระยะ a)",q.a>=B[0].min&&q.a<=B[0].max?"ใช่":"ไม่")).join("");
+ $("sys-x").onclick=()=>el.remove();
+}
+window.hzInfoBtn=key=>{const b=document.createElement("button");b.type="button";b.textContent="!";b.title="ข้อมูลระบบ";b.style.cssText="flex:none;width:28px;height:28px;margin-left:8px;border-radius:8px;border:1px solid #64748b;font-weight:700";b.onclick=e=>{e.stopPropagation();info(key)};return b;};
+// แถบเครื่องมือ: ปิด | วิเคราะห์ HZ | ตั้งค่า
+setTimeout(()=>{const gear=$("btn-settings-toggle"),a=$("btn-hz-analysis"),bar=$("tb-header");if(!a||!bar)return;
+const x=document.createElement("button"),o=document.createElement("button");x.type=o.type="button";x.textContent="✕";x.title="ปิดแถบเครื่องมือ";o.textContent="☰";o.title="เปิดแถบเครื่องมือ";
+const css="width:60px;height:60px;flex:none;border-radius:14px;padding:4px;font-size:12px;line-height:1.25;white-space:normal;display:flex;align-items:center;justify-content:center;";
+o.style.cssText="position:fixed;top:12px;right:12px;z-index:50;background:#1e293b;color:#fff;border:1px solid #475569;"+css+"display:none";
+x.onclick=()=>{bar.style.display="none";o.style.display="flex"};o.onclick=()=>{bar.style.display="";o.style.display="none";dispatchEvent(new Event("resize"))};document.body.append(o);
+const place=()=>{gear.before(x,a);x.style.cssText=css+"background:#1e293b;border:1px solid #475569;color:#fff";a.style.cssText+=css;gear.style.cssText+=css;gear.parentElement.style.flexWrap="nowrap";gear.parentElement.style.gap="8px";};
+place();matchMedia("(pointer: coarse) and (min-width: 700px) and (max-width: 1400px) and (min-height: 501px)").addEventListener("change",()=>setTimeout(place));},300);
+renderSystemList();
+})();
