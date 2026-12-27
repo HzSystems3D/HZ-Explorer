@@ -6,11 +6,15 @@ const C = {
   mg: [0.356, 6.171e-5, 1.698e-9, -3.198e-12, -5.575e-16],  // Maximum Greenhouse
   em: [0.32, 5.547e-5, 1.526e-9, -2.874e-12, -5.011e-16]    // Early Mars
 };
+// Kopparapu 2014: ขอบใน (Runaway Greenhouse) ของดาวเคราะห์ 5 M⊕ ; ขอบนอกใช้ค่า Maximum Greenhouse เดิม
+const RG5 = [1.188, 1.433e-4, 1.707e-8, -8.968e-12, -2.084e-15];
 let mode = "cons", view = "sys", habOnly = false, menu = false;
 const THEORY = {
   cons: "Conservative HZ (Kopparapu 2014)",
   opt: "Optimistic HZ (Kopparapu 2014)",
-  kas: "Kasting et al. 1993 (0.95–1.37 AU × √L)"
+  kas: "Kasting et al. 1993 (0.95–1.37 AU × √L)",
+  sel: "Selsis et al. 2007 (ไม่มีเมฆ)",
+  m5: "Super-Earth 5 M⊕ (Kopparapu 2014)"
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -28,6 +32,14 @@ function bounds(sys) {
   const { teff, L } = star(sys), T = Math.min(7200, Math.max(2600, teff)) - 5780;
   const d = c => Math.sqrt(L / c.reduce((s, k, i) => s + k * T ** i, 0));
   if (mode === "kas") return { L, teff, outRange: false, min: 0.95 * Math.sqrt(L), max: 1.37 * Math.sqrt(L) };
+  if (mode === "sel") {
+    // สูตรใช้ได้ 3700–7200 K ; ดาวที่เย็นกว่าใช้ค่าแก้อัลบีโดที่ 3700 K
+    const S = Math.min(7200, Math.max(3700, teff)) - 5700;
+    return { L, teff, outRange: teff < 3700 || teff > 7200,
+      min: (0.95 - 2.7619e-5 * S - 3.8095e-9 * S * S) * Math.sqrt(L),
+      max: (1.67 - 1.3786e-4 * S - 1.4286e-9 * S * S) * Math.sqrt(L) };
+  }
+  if (mode === "m5") return { L, teff, outRange: teff < 2600 || teff > 7200, min: d(RG5), max: d(C.mg) };
   return { L, teff, outRange: teff < 2600 || teff > 7200, min: d(mode === "opt" ? C.rv : C.rg), max: d(mode === "opt" ? C.em : C.mg) };
 }
 // กลุ่มสำหรับเรียงรายชื่อ โดยยึดทฤษฎีตั้งต้น (cons) เสมอ ไม่ว่าจะเลือกทฤษฎีไหนอยู่
@@ -42,7 +54,7 @@ window.hzListGroup = sys => {
   };
   const base = status("cons");
   let group = base.hasPermanent ? 2 : base.hasPartial ? 3 : 5;
-  if (group === 5 && ["opt", "kas"].some(m => { const s = status(m); return s.hasPermanent || s.hasPartial; })) group = 4;
+  if (group === 5 && ["opt", "kas", "sel", "m5"].some(m => { const s = status(m); return s.hasPermanent || s.hasPartial; })) group = 4;
   mode = current;
   return group;
 };
