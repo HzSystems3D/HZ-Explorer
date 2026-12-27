@@ -816,7 +816,8 @@ function populatePlanetaryMoons(sys) {
       }));
       return;
     }
-    if (sys.id === "sol") { p._moonProbability = 0; p._moons = []; return; }
+    // ดาวบริวารนอกระบบสุริยะยังไม่มีการยืนยัน จึงไม่สร้างขึ้น
+    p._moonProbability = 0; p._moons = []; return;
 
     const au = p._resolvedAU || resolvePlanetAU(sys, p);
     const earthM = p._parsedEarthM || parsePlanetEarthMass(p) || Math.pow(earthR, 2.1);
