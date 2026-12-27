@@ -1,11 +1,11 @@
 (() => {
-const $=id=>document.getElementById(id), n=v=>parseFloat(String(v??"").replace(/,/g,"")), f=(v,d=2)=>Number.isFinite(v)?+v.toFixed(d):"—";
+const $=id=>document.getElementById(id), n=v=>parseFloat(String(v??"").replace(/,/g,"")), f=(v,d=2)=>!Number.isFinite(v)?"—":v&&Math.abs(v)<0.1?+v.toPrecision(3):+v.toFixed(d),BOX='<div style="border:1.5px solid #64748b;border-radius:12px;padding:8px 10px;margin-top:10px;background:#1b202a">',head=t=>`<p style="font-size:14px;margin-bottom:6px"><b>${t}</b></p>`;
 const esc=s=>String(s??"—").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const R=p=>n(p.realRadiusEarth)||parsePlanetEarthRadius(p);
 // ประเภทดาวเคราะห์ (เกณฑ์รัศมีและอุณหภูมิอย่างง่าย)
-const TYPES={rocky:["ดาวหิน (<1.6 R⊕)",r=>r<1.6],hotRock:["ดาวหินร้อน (≥700 K)",(r,t)=>r<1.6&&t>=700],mini:["มินิเนปจูน (1.6–4 R⊕)",r=>r>=1.6&&r<4],
-gasS:["แก๊สยักษ์เล็ก (4–8 R⊕)",r=>r>=4&&r<8],gasL:["แก๊สยักษ์ใหญ่ (≥8 R⊕)",r=>r>=8],hotJ:["ดาวพฤหัสร้อน (≥8 R⊕, ≥1000 K)",(r,t)=>r>=8&&t>=1000],
-temp:["อุณหภูมิปานกลาง (200–320 K)",(r,t)=>t>=200&&t<=320],cold:["ดาวเย็น (<200 K)",(r,t)=>t<200]};
+const TYPES={rocky:["ดาวเคราะห์หิน",r=>r<1.6],hotRock:["ดาวเคราะห์หินร้อน",(r,t)=>r<1.6&&t>=700],mini:["ดาวเคราะห์มินิเนปจูน",r=>r>=1.6&&r<3.5],
+gasS:["ดาวเคราะห์ประเภทเนปจูน",r=>r>=3.5&&r<8],gasL:["ดาวเคราะห์แก๊สยักษ์",r=>r>=8],hotJ:["ดาวพฤหัสบดีร้อน",(r,t)=>r>=8&&t>=1000],
+temp:["ดาวเคราะห์อุณหภูมิปานกลาง",(r,t)=>t>=200&&t<=320],cold:["ดาวเคราะห์เย็น",(r,t)=>t<200]};
 const is=(p,k)=>TYPES[k][1](R(p),n(p.temp));
 window.hzTypes=new Set();
 window.hzTypeMatch=s=>!hzTypes.size||(s.planets||[]).some(p=>[...hzTypes].some(k=>is(p,k)));
@@ -27,15 +27,15 @@ function info(key){
  const row=(a,b)=>`<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #334155;padding:3px 0"><span>${a}</span><b style="text-align:right">${b}</b></div>`;
  let el=$("sys-info");if(!el){el=document.createElement("div");el.id="sys-info";document.body.append(el);}
  el.style.cssText=`position:fixed;z-index:60;top:12px;bottom:12px;left:${innerWidth>760?340:8}px;width:min(380px,calc(100vw - 16px));overflow:auto;background:#161a22;border:1px solid #475569;border-radius:14px;padding:14px;color:#e2e8f0;font-size:12px`;
- el.innerHTML=`<button id="sys-x" style="float:right;font-size:20px">×</button><h3 style="font-size:17px"><b>${esc(s.name)}</b></h3>`+
+ el.innerHTML=`<button id="sys-x" style="float:right;font-size:20px">×</button><h3 style="font-size:17px"><b>${esc(s.name)}</b></h3>`+BOX+
  row("ดาวแม่",esc(st.name))+row("ชนิด",esc(st.type))+row("อุณหภูมิผิว",esc(st.temp))+row("รัศมี",f(n(st.realRadiusSolar))+" R☉")+row("มวล",esc(st.mass))+row("กำลังส่องสว่าง",f(L,4)+" L☉")+
- row("อายุดาวแม่",sol?"ประมาณ 4.6 พันล้านปี":X.age!=null?X.age+" พันล้านปี":"—")+row("ระยะจากโลก",X.dist!=null?f(X.dist*3.2616)+" ปีแสง":"—")+row("[Fe/H]",X.feh??"—")+row("ปีที่ค้นพบ",esc(s.discoveryYear))+row("จำนวนดาวเคราะห์",P.length)+
+ row("อายุดาวแม่",sol?"ประมาณ 4.6 พันล้านปี":X.age!=null?X.age+" พันล้านปี":"—")+row("ระยะจากโลก",X.dist!=null?f(X.dist*3.2616)+" ปีแสง":"—")+row("องค์ประกอบ [ธาตุ]",sol?"[Fe/H] 0":X.feh!=null?"[Fe/H] "+X.feh:"—")+row("ปีที่ค้นพบ",esc(s.discoveryYear))+row("จำนวนดาวเคราะห์",P.length)+
  ["Conservative","Optimistic","Kasting"].map((t,i)=>row("HZ "+t,f(B[i].min,3)+"–"+f(B[i].max,3)+" AU")).join("")+
- `<p><b>ผังวงโคจร (สัดส่วนระยะจริง มองจากด้านบน)</b></p>${orbit}<p><b>ขนาดเทียบกับโลก</b></p><div style="display:flex;gap:10px;align-items:flex-end;overflow:auto">${sz(1,"#4aa3df","โลก")}${P.map(q=>sz(q.r,q.p.color,q.p.name)).join("")}</div>`+
- P.map(q=>`<p style="margin-top:10px;font-size:14px"><b>${esc(q.p.name)}</b></p>`+row("ประเภท",Object.keys(TYPES).filter(t=>is(q.p,t)).map(t=>TYPES[t][0].split(" (")[0]).join(", ")||"—")+row("ครึ่งแกนเอก",f(q.a,4)+" AU")+row("ความรี",f(q.e,3))+row("ใกล้สุด / ไกลสุด",f(q.a*(1-q.e),3)+" / "+f(q.a*(1+q.e),3)+" AU")+row("คาบ",f(n(q.p.periodDays))+" วัน")+row("รัศมี",f(q.r)+" R⊕")+row("มวล",f(q.m)+" M⊕")+row("ความหนาแน่น (คำนวณ)",f(5.51*q.m/q.r**3)+" g/cm³")+row("แรงโน้มถ่วง (คำนวณ)",f(q.m/q.r**2)+" g")+row("อุณหภูมิ",esc(q.p.temp))+row("แสงที่ได้รับ (โลก = 1)",f(L/q.a**2))+row("อยู่ในช่วง Conservative HZ (ที่ระยะ a)",q.a>=B[0].min&&q.a<=B[0].max?"ใช่":"ไม่")).join("");
+ `</div>${BOX}${head("ผังวงโคจร")}${orbit}</div>${BOX}${head("ขนาดเทียบกับโลก")}<div style="display:flex;gap:10px;align-items:flex-end;overflow:auto">${sol?"":sz(1,"#4aa3df","โลก")}${P.map(q=>sz(q.r,q.p.color,q.p.name)).join("")}</div></div>`+
+ P.map(q=>BOX+head(esc(q.p.name))+row("ประเภท",sol&&/uranus|neptune/i.test(q.p.id)?"ดาวเคราะห์น้ำแข็งยักษ์":Object.keys(TYPES).filter(t=>!["temp","cold"].includes(t)&&is(q.p,t)).map(t=>TYPES[t][0]).join(", ")||"—")+row("ครึ่งแกนเอก",f(q.a,4)+" AU")+row("ความรี",f(q.e,3))+row("ใกล้สุด / ไกลสุด",f(q.a*(1-q.e),3)+" / "+f(q.a*(1+q.e),3)+" AU")+row("คาบ",f(n(q.p.periodDays))+" วัน")+row("รัศมี",f(q.r)+" R⊕")+row("มวล",f(q.m)+" M⊕")+row("ความหนาแน่น (คำนวณ)",f(5.51*q.m/q.r**3)+" g/cm³")+row("แรงโน้มถ่วง (คำนวณ)",f(q.m/q.r**2)+" g")+row("อุณหภูมิ",esc(q.p.temp))+row("แสงที่ได้รับ (โลก = 1)",f(L/q.a**2))+row("อยู่ในช่วง Conservative HZ (ที่ระยะ a)",q.a>=B[0].min&&q.a<=B[0].max?"ใช่":"ไม่")+"</div>").join("");
  $("sys-x").onclick=()=>el.remove();
 }
-window.hzInfoBtn=key=>{const b=document.createElement("button");b.type="button";b.textContent="!";b.title="ข้อมูลระบบ";b.style.cssText="flex:none;width:28px;height:28px;margin-left:8px;border-radius:8px;border:1px solid #64748b;font-weight:700";b.onclick=e=>{e.stopPropagation();info(key)};return b;};
+window.hzInfoBtn=key=>{const b=document.createElement("button");b.type="button";b.textContent="!";b.title="ข้อมูลระบบ";b.style.cssText="flex:none;width:28px;height:28px;margin-left:8px;border-radius:8px;border:1px solid #60a5fa;background:#2563eb;color:#fff;font-weight:700";b.onclick=e=>{e.stopPropagation();info(key)};return b;};
 // แถบเครื่องมือ: ปิด | วิเคราะห์ HZ | ตั้งค่า
 setTimeout(()=>{const gear=$("btn-settings-toggle"),a=$("btn-hz-analysis"),bar=$("tb-header");if(!a||!bar)return;
 const x=document.createElement("button"),o=document.createElement("button");x.type=o.type="button";x.textContent="✕";x.title="ปิดแถบเครื่องมือ";o.textContent="☰";o.title="เปิดแถบเครื่องมือ";
