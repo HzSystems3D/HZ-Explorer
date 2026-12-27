@@ -357,15 +357,30 @@
   }
 
   function createRadialHaloTexture(hex) {
-    const n = 256, data = new Uint8Array(n * n * 4), c = hexToRgb(hex);
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      const r = Math.hypot(x - 127.5, y - 127.5) / 127.5, k = Math.max(0, 1 - r), w = Math.max(0, 1 - r / 0.4);
-      data.set([c.r + (255 - c.r) * w, c.g + (255 - c.g) * w, c.b + (255 - c.b) * w, 255 * Math.pow(k, 2.2)], (y * n + x) * 4);
+    const cv = document.createElement("canvas"); cv.width = cv.height = 512;
+    const g = cv.getContext("2d"), c = hexToRgb(hex), grd = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+    for (let i = 0; i <= 20; i++) {
+      const r = i / 20, w = Math.max(0, 1 - r / 0.4), m = v => Math.round(v + (255 - v) * w);
+      grd.addColorStop(r, `rgba(${m(c.r)},${m(c.g)},${m(c.b)},${Math.pow(1 - r, 2.2)})`);
     }
-    const tex = new THREE.DataTexture(data, n, n, THREE.RGBAFormat);
-    tex.magFilter = tex.minFilter = THREE.LinearFilter;
-    tex.needsUpdate = true;
-    return tex;
+    g.fillStyle = grd; g.fillRect(0, 0, 512, 512);
+    return new THREE.CanvasTexture(cv);
+  }
+
+  function createStarTexture(hex) {
+    const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 512;
+    const g = cv.getContext("2d"), c = hexToRgb(hex);
+    const tone = k => `rgb(${[c.r, c.g, c.b].map(v => Math.round(Math.min(255, v * k))).join(",")})`;
+    g.fillStyle = tone(0.85); g.fillRect(0, 0, 1024, 512);
+    for (let i = 0; i < 14000; i++) {
+      g.globalAlpha = 0.5; g.fillStyle = tone([1.35, 1.15, 0.6, 0.45][i % 4]);
+      g.beginPath(); g.arc(Math.random() * 1024, Math.random() * 512, 1 + Math.random() * 5, 0, 7); g.fill();
+    }
+    for (let i = 0; i < 14; i++) {
+      g.globalAlpha = 0.75; g.fillStyle = tone(0.25);
+      g.beginPath(); g.arc(Math.random() * 1024, 120 + Math.random() * 270, 4 + Math.random() * 14, 0, 7); g.fill();
+    }
+    return new THREE.CanvasTexture(cv);
   }
 
   function createCloudTexture() {
@@ -437,9 +452,9 @@
       craters.push({ x, z, radius, depth: radius * (0.2 + rand() * 0.12) });
     }
     if (profile.biome === "cratered") {
-      for (let i = 0; i < 130; i++) {
-        const radius = 4 + Math.pow(rand(), 3) * 16;
-        const x = (rand() - 0.5) * 420, z = (rand() - 0.5) * 420;
+      for (let i = 0; i < 700; i++) {
+        const radius = 5 + Math.pow(rand(), 3) * 34;
+        const x = (rand() - 0.5) * 900, z = (rand() - 0.5) * 900;
         if (Math.hypot(x, z) < radius + 6 || craters.some(c => Math.hypot(x - c.x, z - c.z) < (c.radius + radius) * 0.8)) continue;
         craters.push({ x, z, radius, depth: radius * (0.14 + rand() * 0.1) });
       }
@@ -507,8 +522,6 @@
     }
     if (profile.biome === "cratered") {
       h += (valueNoise(x * 0.35, z * 0.35) - 0.5) * 1.1 + (valueNoise(x * 0.9, z * 0.9) - 0.5) * 0.45;
-      const edge = z + 95 - Math.sin(x * 0.02) * 30 - valueNoise(x * 0.05, 1.7) * 14;
-      h += 7 / (1 + Math.exp(edge / 2.2));
     }
     if (profile.isEarth) {
       const k = Math.min(1, Math.max(0, (riverOffset(x, z) - 9) / 12));
@@ -638,22 +651,54 @@
     return holder;
   }
 
+  const leafMats = [0x2f6b2a, 0x3f7f2f, 0x5a8f35, 0x245a30].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, flatShading: true }));
+  const barkMats = [0x5c3c24, 0xd8d4c8].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 1 }));
+  function lumpy(radius) {
+    const geo = new THREE.IcosahedronGeometry(radius, 2), p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + Math.sin(x * 7.1 + y * 5.3) * Math.cos(z * 6.7) * 0.28;
+      p.setXYZ(i, x * k, y * k, z * k);
+    }
+    geo.computeVertexNormals(); return geo;
+  }
+  const leafGeo = lumpy(1), pineGeo = new THREE.ConeGeometry(1, 1, 11, 3), trunkGeo = new THREE.CylinderGeometry(0.6, 1, 1, 7);
   function createTree() {
-    const group = new THREE.Group();
-    const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.16, 0.24, 1.9, 7),
-      new THREE.MeshStandardMaterial({ color: 0x5c3c24, roughness: 0.95 })
-    );
-    trunk.position.y = 0.95;
-    group.add(trunk);
-
-    const crown = new THREE.Mesh(
-      new THREE.ConeGeometry(1.25 + Math.random() * 0.4, 2.8 + Math.random() * 0.8, 8),
-      new THREE.MeshStandardMaterial({ color: 0x2d6a32, roughness: 0.9 })
-    );
-    crown.position.y = 2.8;
-    group.add(crown);
+    const group = new THREE.Group(), kind = Math.floor(Math.random() * 4), leaf = leafMats[Math.floor(Math.random() * 4)];
+    const add = (geo, mat, x, y, z, sx, sy, sz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); group.add(m); };
+    if (kind === 0) { // สน
+      add(trunkGeo, barkMats[0], 0, 0.8, 0, 0.24, 1.6, 0.24);
+      for (let i = 0; i < 5; i++) add(pineGeo, leafMats[3], 0, 1.6 + i * 0.7, 0, 1.6 - i * 0.26, 1.3, 1.6 - i * 0.26);
+    } else if (kind === 3) { // พุ่มไม้
+      for (let i = 0; i < 4; i++) add(leafGeo, leaf, Math.random() - 0.5, 0.45, Math.random() - 0.5, 0.7, 0.55, 0.7);
+    } else { // ใบกว้าง และเบิร์ชลำต้นขาว
+      const slim = kind === 2, h = slim ? 3.4 : 2.4;
+      add(trunkGeo, barkMats[slim ? 1 : 0], 0, h / 2, 0, slim ? 0.17 : 0.34, h, slim ? 0.17 : 0.34);
+      for (let i = 0; i < 7; i++) {
+        const r = (slim ? 0.55 : 0.9) + Math.random() * 0.4;
+        add(leafGeo, leaf, (Math.random() - 0.5) * (slim ? 1 : 2.2), h + (Math.random() - 0.2) * 1.4, (Math.random() - 0.5) * (slim ? 1 : 2.2), r, r * 0.85, r);
+      }
+    }
+    group.scale.setScalar(0.8 + Math.random() * 0.7); group.rotation.y = Math.random() * 6.28;
     return group;
+  }
+
+  function createGrass(profile) {
+    const geo = new THREE.BufferGeometry(), v = [];
+    for (let i = 0; i < 5; i++) {
+      const a = i * 1.26, x = Math.cos(a) * 0.12, z = Math.sin(a) * 0.12;
+      v.push(x - 0.035, 0, z, x + 0.035, 0, z, x * 2.2, 0.35 + (i % 3) * 0.12, z * 2.2);
+    }
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+    geo.setAttribute("normal", new THREE.Float32BufferAttribute(v.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0x5f8f32, roughness: 1, side: THREE.DoubleSide }), 9000);
+    const o = new THREE.Object3D(); let n = 0;
+    for (let i = 0; i < 12000 && n < 9000; i++) {
+      const x = (Math.random() - 0.5) * 120, z = (Math.random() - 0.5) * 120;
+      if (riverOffset(x, z) < 14) continue;
+      o.position.set(x, sampleTerrainHeight(x, z, profile), z); o.rotation.y = Math.random() * 6.28; o.scale.setScalar(0.7 + Math.random());
+      o.updateMatrix(); mesh.setMatrixAt(n++, o.matrix);
+    }
+    mesh.count = n; return mesh;
   }
 
   function createRock(profile) {
@@ -941,7 +986,7 @@
         waveMat.map = null;
         waveMat.color.set(0x2f6f73);
         waveMat.emissive.set(profile.skyHorizon).multiplyScalar(0.12);
-        waveMat.roughness = 0.14;
+        waveMat.roughness = Math.min(0.55, 0.1 + (profile.angularDiameterDeg || 0.53) / 60);
         waveMat.metalness = 0.3;
         waveMat.opacity = 0.8;
         waveMat.normalScale.set(0.35, 0.35);
@@ -955,6 +1000,7 @@
 
     // === TREES (Earth only) ===
     if (profile.hasTrees) {
+      surfaceScene.add(createGrass(profile));
       for (let i = 0; i < 260; i++) {
         const tx = (Math.random() - 0.5) * 1400;
         const tz = (Math.random() - 0.5) * 1400;
@@ -1042,6 +1088,8 @@
       new THREE.MeshBasicMaterial({ color: starCoreColor, fog: false, toneMapped: false, transparent: true, depthWrite: false })
     );
     star.position.set(0, 155, -starDist);
+    const bigStar = clampedDeg > 8;
+    if (bigStar) { star.material.map = createStarTexture(profile.starColor); star.material.color.set(0xffffff); }
     skyScene.add(star);
 
     const haloTex = createRadialHaloTexture(profile.starColor);
@@ -1059,7 +1107,8 @@
     haloSprite.position.copy(star.position);
     skyScene.add(haloSprite);
     const core = new THREE.Sprite(haloSprite.material.clone()); // แสงจ้ารอบดวง
-    core.material.opacity = 0.9;
+    core.material.opacity = bigStar ? 0.12 : 0.9;
+    if (bigStar) haloSprite.material.opacity = 0.35;
     core.scale.set(starRadius * 2.8, starRadius * 2.8, 1);
     core.position.copy(star.position);
     skyScene.add(core);
@@ -1076,6 +1125,7 @@
     rays.scale.set(rayScale, rayScale, 1);
     rays.renderOrder = 4;
     rays.position.copy(star.position);
+    rays.visible = !bigStar;
     skyScene.add(rays);
     surfaceRenderer.shadowMap.enabled = airless;
     surfaceRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
