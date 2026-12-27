@@ -2917,7 +2917,7 @@ function render2D() {
   draw2DGravityGrid(sys, centerX, centerY, starRadiusScreen);
   if (window.hzCompareDraw) hzCompareDraw(centerX, centerY);
 
-  if (showHabitableZone) {
+  if (showHabitableZone && !window.hzCompareOn) {
     const hz = getHZBounds(sys);
     if (hz.min && hz.max) {
       const rInner = hz.min * zoom2D, rOuter = hz.max * zoom2D, diag = Math.hypot(canvas2D.width, canvas2D.height) * 0.7, distToCenter = Math.hypot(centerX - canvas2D.width * 0.5, centerY - canvas2D.height * 0.5);
@@ -3229,7 +3229,7 @@ function build3DScene() {
     const hzGeo = new THREE.RingGeometry(Math.max(0.05, hz.min), Math.max(0.1, hz.max), 128);
     hzGeo.rotateX(-Math.PI / 2);
     const hzMat = new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: showHabitableZone ? 0.24 : 0, depthWrite: false });
-    hzMesh3D = new THREE.Mesh(hzGeo, hzMat); hzMesh3D.visible = showHabitableZone; scene3D.add(hzMesh3D);
+    hzMesh3D = new THREE.Mesh(hzGeo, hzMat); hzMesh3D.visible = showHabitableZone && !window.hzCompareOn; scene3D.add(hzMesh3D);
   }
 
   if (Array.isArray(sys._belts)) {
@@ -3346,7 +3346,7 @@ function render3D(dt) {
     }
   }
 
-  if (hzMesh3D) { hzMesh3D.visible = showHabitableZone; if (showHabitableZone) hzMesh3D.material.opacity = realisticLighting ? 0.16 : 0.24; }
+  if (hzMesh3D) { hzMesh3D.visible = showHabitableZone && !window.hzCompareOn; if (showHabitableZone) hzMesh3D.material.opacity = realisticLighting ? 0.16 : 0.24; }
 
   beltPoints3D.forEach(inst => {
     const belt = inst.userData?.belt;
@@ -3558,7 +3558,7 @@ function showInfoDrawer(item, type) {
     document.getElementById("info-funfact").innerText = getDisplayFunFact(item, sys);
     const badge = document.getElementById("info-hz-badge");
     badge.classList.toggle("hidden", !item.habitable);
-    if (item.habitable) badge.innerHTML = `<i class="fa-solid fa-leaf mr-1"></i> ${t("habitableBadge")}`;
+    if (item.habitable) badge.innerHTML = `<i class="fa-solid fa-leaf mr-1"></i> ${currentLang === "en" ? "In the habitable zone" : "อยู่ในเขตเอื้อชีวิต"}`;
   }
 
   const featBox = document.getElementById("info-featured-box"), featText = document.getElementById("info-featured-note");
@@ -3579,7 +3579,7 @@ function toggleLabels() { showLabels = !showLabels; syncToolbarStates(); }
 
 function toggleHabitableZone() {
   showHabitableZone = !showHabitableZone;
-  if (hzMesh3D) { hzMesh3D.visible = showHabitableZone; hzMesh3D.material.opacity = showHabitableZone ? (realisticLighting ? 0.16 : 0.24) : 0; }
+  if (hzMesh3D) { hzMesh3D.visible = showHabitableZone && !window.hzCompareOn; hzMesh3D.material.opacity = showHabitableZone ? (realisticLighting ? 0.16 : 0.24) : 0; }
   syncToolbarStates();
 }
 
