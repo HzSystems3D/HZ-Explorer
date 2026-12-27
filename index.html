@@ -71,6 +71,17 @@
     }
   </style>
 <link rel="stylesheet" href="ui-theme.css?v=9">
+<style>
+/* หน้าโหลด: แต่ละรายการบรรทัดเดียว ของเก่าถูกดันตกขอบ */
+.in-foot{position:relative;z-index:5;display:flex;gap:10px;align-items:stretch;flex:none;min-width:0}
+#in-info{flex:1;min-width:0;padding:6px 10px;border:1px solid #30363d;border-radius:8px;background:#161b22;color:#e6edf3;font-size:12px;line-height:20px}
+#in-info div{display:flex;gap:8px;height:20px;overflow:hidden}
+#in-info b{flex:none;width:64px;color:#3fb950}
+#in-info span{flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+.in-side{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;gap:6px}
+#in-skip[hidden]{display:none}
+@media (max-width:600px){.in-foot{flex-direction:column}}
+</style>
 </head>
 <body class="relative h-[100dvh] w-screen overflow-hidden bg-[#010206]">
 
@@ -85,7 +96,7 @@
       <div><b>โมเดล</b><span id="in-models">รอคิว</span></div>
     </div>
     <div class="in-side">
-      <button type="button" id="in-skip" hidden>ข้าม ▶▶</button>
+      <button type="button" id="in-skip" hidden>ข้าม »</button>
       <button type="button" class="in-load" id="in-load"><i></i><span>กำลังเตรียมข้อมูล 0%</span></button>
     </div>
   </div>
