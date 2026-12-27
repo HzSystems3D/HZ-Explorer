@@ -384,6 +384,18 @@
     return new THREE.CanvasTexture(cv);
   }
 
+  function createMoonTexture(color) {
+    const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256;
+    const g = cv.getContext("2d"); g.fillStyle = color; g.fillRect(0, 0, 512, 256);
+    for (let i = 0; i < 9; i++) { g.fillStyle = "rgba(20,20,30,0.22)"; g.beginPath(); g.arc(Math.random() * 512, 50 + Math.random() * 156, 14 + Math.random() * 34, 0, 7); g.fill(); }
+    for (let i = 0; i < 420; i++) {
+      const x = Math.random() * 512, y = Math.random() * 256, r = 1 + Math.pow(Math.random(), 3) * 13;
+      g.fillStyle = "rgba(0,0,0,0.28)"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = Math.max(1, r * 0.22); g.beginPath(); g.arc(x, y, r, 0.3, 3.6); g.stroke();
+    }
+    return new THREE.CanvasTexture(cv);
+  }
+
   function createCloudTexture() {
     const c = document.createElement("canvas");
     c.width = 256;
@@ -1150,7 +1162,7 @@
     const ambient = new THREE.AmbientLight(ambientColor, profile.ambientLightIntensity);
     surfaceScene.add(ambient);
 
-    // === กลางวัน/กลางคืน: ดาวหมุนรอบตัวเอง 1 รอบ = 60 วินาที (ค่าจำลอง) ===
+    // === กลางวัน/กลางคืน: ดาวหมุนรอบตัวเอง 1 รอบ = 2 นาที 30 วินาที (ค่าจำลอง) ===
     {
       const D = star.position.length(), skyR = (skyScene.children[0].geometry.parameters.radius || D * 1.2) * 0.97;
       const u = new THREE.Vector3(0, 0.5, -0.866), west = new THREE.Vector3(1, 0, 0), pole = u.clone().cross(west).normalize();
@@ -1174,26 +1186,52 @@
       const starGeo = new THREE.BufferGeometry(); starGeo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
       const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false });
       heavens.add(new THREE.Points(starGeo, starMat));
+      const sunDir = { value: new THREE.Vector3() };
       (profile.moons || []).slice(0, 5).forEach((m, n) => { // มีเฉพาะดาวบริวารที่ยืนยันแล้วของระบบสุริยะ
-        const moon = new THREE.Mesh(new THREE.SphereGeometry(n ? skyR * 0.007 : skyR * 0.016, 24, 16), new THREE.MeshBasicMaterial({ color: m.color || 0xc9ccd1, fog: false }));
+        const moon = new THREE.Mesh(new THREE.SphereGeometry(n ? skyR * 0.009 : skyR * 0.022, 48, 32), new THREE.ShaderMaterial({
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+          uniforms: { map: { value: createMoonTexture(m.color || "#c9ccd1") }, uSun: sunDir },
+          vertexShader: "varying vec2 p; varying vec3 n; void main(){ p = uv; n = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+          fragmentShader: "uniform sampler2D map; uniform vec3 uSun; varying vec2 p; varying vec3 n; void main(){ float lit = max(dot(normalize(n), uSun), 0.0); gl_FragColor = vec4(texture2D(map, p).rgb * (0.07 + 1.25 * pow(lit, 0.8)), 1.0); }"
+        }));
         const a = 0.55 + n * 0.5;
         moon.position.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(west, -Math.sin(a)).addScaledVector(pole, 0.12 * (n % 3)).normalize().multiplyScalar(skyR * 0.92);
         heavens.add(moon);
       });
       const base = { irr: skyMat.uniforms.uIrradiance.value, sun: sunLight.intensity, amb: ambient.intensity, fog: surfaceScene.fog.color.clone() };
       const started = performance.now(), dir = new THREE.Vector3();
+      const sky = skyMat.uniforms, top0 = sky.uTop.value.clone(), hor0 = sky.uHorizon.value.clone();
+      const mars = profile.biome === "mars"; // อาทิตย์ตกบนดาวอังคารออกสีฟ้า
+      const duskTop = new THREE.Color(mars ? 0x4a4f6e : 0x3a3f78), duskHor = new THREE.Color(mars ? 0x6f9fd8 : 0xff8a45);
+      const nightTop = new THREE.Color(0x02040c), nightHor = new THREE.Color(0x0a1022);
+      const sunBase = sunLight.color.clone(), discBase = star.material.color.clone(), warm = new THREE.Color(mars ? 0x9cc4ff : 0xff7a2e);
       dayTick = () => {
-        const h = -0.45 + ((performance.now() - started) / 60000) * Math.PI * 2;
+        const h = -0.45 + ((performance.now() - started) / 150000) * Math.PI * 2;
         dir.copy(u).multiplyScalar(Math.cos(h)).addScaledVector(west, Math.sin(h));
         const day = THREE.MathUtils.smoothstep(dir.y, -0.12, 0.2);
         star.position.copy(dir).multiplyScalar(D); glow.position.copy(star.position); glow.quaternion.copy(skyCamera.quaternion);
         star.visible = glow.visible = dir.y > -0.1;
         heavens.quaternion.setFromAxisAngle(pole, h);
         starMat.opacity = airlessSky ? 0.9 : 1 - day;
-        skyMat.uniforms.uIrradiance.value = base.irr * (0.04 + 0.96 * day);
-        surfaceScene.fog.color.copy(base.fog).multiplyScalar(0.05 + 0.95 * day);
+        const high = Math.sqrt(THREE.MathUtils.clamp(dir.y / 0.5, 0, 1)); // ดาวยิ่งสูง แสงยิ่งแรง
+        const dusk = airlessSky ? 0 : Math.max(0, 1 - Math.abs(dir.y - 0.04) / 0.28);
+        sunDir.value.copy(dir);
+        if (airlessSky) {
+          sky.uIrradiance.value = base.irr;
+        } else {
+          sky.uTop.value.copy(nightTop).lerp(top0, day).lerp(duskTop, dusk * 0.7);
+          sky.uHorizon.value.copy(nightHor).lerp(hor0, day).lerp(duskHor, dusk);
+          sky.uIrradiance.value = THREE.MathUtils.lerp(1, base.irr, day);
+          surfaceScene.fog.color.copy(sky.uHorizon.value).multiplyScalar(sky.uIrradiance.value);
+        }
         sunLight.position.copy(dir).multiplyScalar(500);
-        sunLight.intensity = base.sun * THREE.MathUtils.clamp(dir.y * 5, 0, 1);
+        sunLight.intensity = base.sun * high;
+        const redden = airlessSky ? 0 : 1 - high;
+        sunLight.color.copy(sunBase).lerp(warm, redden * 0.8);
+        star.material.color.copy(discBase).lerp(warm, redden * 0.6);
+        glow.material.uniforms.uColor.value.set(profile.starColor).lerp(warm, redden);
+        glow.material.uniforms.uPower.value = (bigStar ? 0.3 : haloOpacity) * (airlessSky ? 1 : 0.45 + 0.55 * high);
+        if (waveMesh) waveMesh.material.emissiveIntensity = 0.05 + 0.95 * day;
         ambient.intensity = base.amb * (0.3 + 0.7 * day);
         clouds.forEach(c => { c.material.color.setScalar(0.08 + 0.92 * day); });
       };
