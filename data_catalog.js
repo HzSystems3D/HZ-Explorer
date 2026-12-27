@@ -209,9 +209,9 @@ const FAMOUS_SYSTEMS_META = [
     key: "k2-18",
     match: /^k2-?18$/i,
     rank: 5,
-    tagTh: "พบไอน้ำ/มีเทนโดย JWST",
-    tagEn: "JWST Water & Methane",
-    noteTh: "กล้อง James Webb ตรวจพบไอน้ำ มีเทน และคาร์บอนไดออกไซด์ในชั้นบรรยากาศของ K2-18b",
+    tagTh: "พบมีเทน/CO₂ โดย JWST",
+    tagEn: "JWST Methane & CO2",
+    noteTh: "กล้อง James Webb ตรวจพบมีเทนและคาร์บอนไดออกไซด์ใน K2-18b (ดาวซับเนปจูน) ยังไม่ยืนยันว่ามีมหาสมุทร",
     noteEn: "NASA's James Webb Space Telescope detected carbon-bearing molecules including methane and CO2 in K2-18b's atmosphere."
   }
 ];
