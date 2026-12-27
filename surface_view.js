@@ -1680,6 +1680,7 @@
     loop();
   }
 
+  window.getSurfaceProfile = getSurfaceProfile;
   window.enterSurfaceView = enterSurfaceView;
   window.exitSurfaceView = exitSurfaceView;
   window.HZLook = (d) => { lookYaw += d; };
