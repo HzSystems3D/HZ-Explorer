@@ -513,6 +513,12 @@
     });
   }
   function sampleTerrainHeight(x, z, profile) {
+    if (profile.isGas || profile.oceanOnly || profile.biome === "cratered") return rawTerrainHeight(x, z, profile);
+    const h = (dx, dz) => rawTerrainHeight(x + dx, z + dz, profile);
+    return (2 * h(0, 0) + h(9, 0) + h(-9, 0) + h(0, 9) + h(0, -9)) / 6;
+  }
+
+  function rawTerrainHeight(x, z, profile) {
     if (profile.oceanOnly) return 0;
     if (profile.isGas) return 0; // พื้นก๊าซเรียบ ลายไหลมาจากเชดเดอร์
     const f = getTerrainFeatures(profile);
@@ -629,7 +635,8 @@
 
   // วงแหวนพาดฟ้า เหมือนมองจากละติจูดกลางของดาว (ศูนย์กลางวงอยู่ใต้ผู้สังเกต)
   function createRingArch(profile) {
-    const R = 320, inner = R * 1.28, outer = R * 2.25, lat = 36 * Math.PI / 180;
+    const [ri, ro] = ({ jupiter: [1.4, 1.81], uranus: [1.64, 2.0], neptune: [1.7, 2.55] })[profile.biome] || [1.11, 2.35];
+    const R = 320, inner = R * ri, outer = R * ro, lat = 36 * Math.PI / 180;
     const mat = new THREE.ShaderMaterial({
       side: THREE.DoubleSide, transparent: true, depthWrite: false, fog: false,
       uniforms: { uColor: { value: new THREE.Color(profile.ringStyle.color) }, uOpacity: { value: profile.ringStyle.opacity },
@@ -716,15 +723,24 @@
     mesh.count = n; return mesh;
   }
 
+  const rockGeos = [];
   function createRock(profile) {
-    const geo = new THREE.DodecahedronGeometry(1 + Math.random() * 2.2, 0);
-    const mat = new THREE.MeshStandardMaterial({
-      color: profile.secondary || profile.ground,
-      roughness: 0.95,
-      metalness: 0.05
-    });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.scale.set(1 + Math.random() * 0.6, 0.5 + Math.random() * 0.7, 1 + Math.random() * 0.6);
+    if (!rockGeos[0] || !rockGeos[0].attributes) rockGeos.length = 0;
+    if (rockGeos.length < 6) {
+      const geo = new THREE.IcosahedronGeometry(1, 2), p = geo.attributes.position, s = Math.random() * 10;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        const k = 1 + 0.28 * Math.sin(2.3 * x + s) * Math.sin(2.7 * y + s * 2) * Math.sin(2.1 * z + s * 3) + 0.12 * Math.sin(6 * x + 5 * z + s) * Math.cos(5 * y);
+        p.setXYZ(i, x * k, Math.max(y * k, -0.55), z * k);
+      }
+      geo.computeVertexNormals();
+      rockGeos.push(geo);
+    }
+    const color = new THREE.Color(profile.secondary || profile.ground).offsetHSL(0, -0.08, (Math.random() - 0.5) * 0.08);
+    const mesh = new THREE.Mesh(rockGeos[Math.floor(Math.random() * rockGeos.length)].clone(), new THREE.MeshStandardMaterial({ color, roughness: 1, metalness: 0, flatShading: true }));
+    const size = 0.6 + Math.pow(Math.random(), 3) * 2.6;
+    mesh.scale.set(size * (1 + Math.random() * 0.5), size * (0.5 + Math.random() * 0.35), size * (1 + Math.random() * 0.5));
+    mesh.rotation.y = Math.random() * 6.28;
     return mesh;
   }
 
@@ -1063,8 +1079,9 @@
         const rz = (Math.random() - 0.5) * 1300;
         if (Math.hypot(rx, rz) < 14) continue;
         const rock = createRock(profile);
-        rock.scale.multiplyScalar(0.55);
-        rock.position.set(rx, sampleTerrainHeight(rx, rz, profile) + 0.3, rz);
+        const reach = Math.max(rock.scale.x, rock.scale.z) * 0.8;
+        const low = Math.min(...[[0, 0], [reach, 0], [-reach, 0], [0, reach], [0, -reach]].map(([dx, dz]) => sampleTerrainHeight(rx + dx, rz + dz, profile)));
+        rock.position.set(rx, low + rock.scale.y * 0.1, rz);
         surfaceScene.add(rock);
         props.push(rock);
       }
@@ -1197,7 +1214,8 @@
       const airlessSky = profile.atmosphere === "none";
       haloSprite.visible = core.visible = rays.visible = false;
       // แสงเรืองคำนวณในเชดเดอร์ ไม่ใช้รูปภาพ จึงไม่มีเม็ดสีเพี้ยน
-      const size = Math.min(Math.max(starRadius * 9, D * 0.45), D * 2);
+      const dim = THREE.MathUtils.clamp(Math.pow(profile.irradianceRatio, 0.25), 0.18, 1); // ไกลดาวฤกษ์ แสงเรืองยิ่งน้อย
+      const size = Math.min(Math.max(starRadius * 9, D * 0.45 * dim), D * 2);
       const glow = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.ShaderMaterial({
         transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
         uniforms: { uDisc: { value: 2 * starRadius / size }, uColor: { value: new THREE.Color(profile.starColor) }, uRays: { value: bigStar ? 0 : 1 }, uPower: { value: bigStar ? 0.3 : haloOpacity } },
@@ -1297,15 +1315,21 @@
         moon.position.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(west, -Math.sin(a)).addScaledVector(pole, 0.12 * (n % 3)).normalize().multiplyScalar(skyR * 0.92);
         heavens.add(moon);
         labels.push({ obj: moon, text: m.name || "ดาวบริวาร" });
-        orbiting.push({ mesh: moon, a, r: moon.position.length(), tilt: 0.12 * (n % 3), speed: (m.speedMult || 10) * 0.004 });
+        const en = String(m.name || "").toLowerCase();
+        const [days, inc] = [["moon", 27.32, 5.1], ["phobos", 0.319, 1.1], ["deimos", 1.263, 1.8], ["ganymede", 7.155, 0.2], ["callisto", 16.69, 0.3], ["europa", 3.551, 0.5], ["enceladus", 1.37, 0], ["titan", 15.95, 0.3], ["rhea", 4.518, 0.3], ["triton", 5.877, 157], ["titania", 8.706, 0.1], ["oberon", 13.46, 0.1], ["io", 1.769, 0]]
+          .find(([k]) => new RegExp("\\b" + k + "\\b").test(en))?.slice(1) || [3 + n * 4, 1];
+        orbiting.push({ mesh: moon, a: 0.9 + n * 2.4, r: moon.position.length(), inc: THREE.MathUtils.degToRad(inc), speed: 0.08 / days });
       });
       const base = { irr: skyMat.uniforms.uIrradiance.value, sun: sunLight.intensity, amb: ambient.intensity, fog: surfaceScene.fog.color.clone() };
       const started = performance.now(), dir = new THREE.Vector3();
       const sky = skyMat.uniforms, top0 = sky.uTop.value.clone(), hor0 = sky.uHorizon.value.clone();
       const mars = profile.biome === "mars"; // อาทิตย์ตกบนดาวอังคารออกสีฟ้า
-      const duskTop = new THREE.Color(mars ? 0x4a4f6e : 0x3a3f78), duskHor = new THREE.Color(mars ? 0x6f9fd8 : 0xff8a45);
+      const [dTop, dHor, dSun] = ({ "N2/O2": [0x3a3f78, 0xff8a45, 0xff7a2e], "CO2 thin": [0x4a4f6e, 0x6f9fd8, 0x9cc4ff], "CO2 thick": [0x5a3416, 0x9a5a1e, 0xd0701c],
+        dust: [0x5b4a4a, 0xc58a5a, 0xffa25a], H2O: [0x39406a, 0xf0a060, 0xff8c42], thin: [0x2b355c, 0xc9957a, 0xffb27a], hot: [0x2a0d08, 0x8a2a12, 0xff5a1e],
+        "H/He": [0x2e3a62, 0xc8a070, 0xffc07a], "H/He/CH4": [0x061a38, 0x1f6f8f, 0x8fd8e0] })[profile.atmosphere] || [0x3a3f78, 0xff8a45, 0xff7a2e];
+      const duskTop = new THREE.Color(dTop), duskHor = new THREE.Color(dHor);
       const nightTop = new THREE.Color(0x02040c), nightHor = new THREE.Color(0x0a1022);
-      const sunBase = sunLight.color.clone(), discBase = star.material.color.clone(), warm = new THREE.Color(mars ? 0x9cc4ff : 0xff7a2e);
+      const sunBase = sunLight.color.clone(), discBase = star.material.color.clone(), warm = new THREE.Color(dSun);
       dayTick = () => {
         const h = profile.tidalLocked ? 0.45 : -0.45 + ((performance.now() - started) / 240000) * Math.PI * 2; // กลางวัน 2 นาที กลางคืน 2 นาที
         dir.copy(u).multiplyScalar(Math.cos(h)).addScaledVector(west, Math.sin(h));
@@ -1330,7 +1354,7 @@
       const seconds = (performance.now() - started) / 1000;
       orbiting.forEach((o) => { // ดาวบริวารโคจร ดวงในเร็วกว่า
         const a = o.a + seconds * o.speed;
-        o.mesh.position.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(west, -Math.sin(a)).addScaledVector(pole, o.tilt).normalize().multiplyScalar(o.r);
+        o.mesh.position.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(west, -Math.sin(a) * Math.cos(o.inc)).addScaledVector(pole, Math.sin(a) * Math.sin(o.inc)).normalize().multiplyScalar(o.r);
       });
       const box = surfaceRenderer.domElement.getBoundingClientRect();
       heavens.updateMatrixWorld(true); star.updateMatrixWorld();
@@ -1362,7 +1386,7 @@
         sunLight.color.copy(sunBase).lerp(warm, redden * 0.8);
         star.material.color.copy(discBase).lerp(warm, redden * 0.6);
         glow.material.uniforms.uColor.value.set(profile.starColor).lerp(warm, redden);
-        glow.material.uniforms.uPower.value = airlessSky ? 1 : 0.6 + 0.4 * high;
+        glow.material.uniforms.uPower.value = dim * (airlessSky ? 1 : 0.6 + 0.4 * high);
         if (waveMesh) waveMesh.material.emissiveIntensity = 0.05 + 0.95 * day;
         ambient.intensity = base.amb * (0.3 + 0.7 * day);
         clouds.forEach(c => { c.material.color.setScalar(0.08 + 0.92 * day); });
