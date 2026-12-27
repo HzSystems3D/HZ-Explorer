@@ -747,6 +747,7 @@
     const profile = getSurfaceProfile(planet, sys);
     currentProfile = profile;
     profile.moons = (planet && planet._moons) || [];
+    profile.hostName = (planet && (planet.name || planet.id)) || "";
 
     surfaceCanvas = document.createElement("canvas");
     surfaceCanvas.id = "surface-view-canvas";
@@ -1162,7 +1163,7 @@
     const ambient = new THREE.AmbientLight(ambientColor, profile.ambientLightIntensity);
     surfaceScene.add(ambient);
 
-    // === กลางวัน/กลางคืน: ดาวหมุนรอบตัวเอง 1 รอบ = 2 นาที 30 วินาที (ค่าจำลอง) ===
+    // === กลางวัน/กลางคืน: ดาวหมุนรอบตัวเอง 1 รอบ = 6 นาที (ค่าจำลอง) ===
     {
       const D = star.position.length(), skyR = (skyScene.children[0].geometry.parameters.radius || D * 1.2) * 0.97;
       const u = new THREE.Vector3(0, 0.5, -0.866), west = new THREE.Vector3(1, 0, 0), pole = u.clone().cross(west).normalize();
@@ -1174,7 +1175,18 @@
         transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
         uniforms: { uColor: { value: new THREE.Color(profile.starColor) }, uRays: { value: bigStar ? 0 : 1 }, uPower: { value: bigStar ? 0.3 : haloOpacity } },
         vertexShader: "varying vec2 p; void main(){ p = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-        fragmentShader: "uniform vec3 uColor; uniform float uRays, uPower; varying vec2 p; void main(){ float r = length(p), k = max(0.0, 1.0 - r); float ray = uRays * pow(abs(cos(atan(p.y, p.x) * 6.0)), 160.0) * k; float a = pow(k, 2.6) * uPower + ray * 0.6; gl_FragColor = vec4(mix(uColor, vec3(1.0), pow(k, 4.0)), a); }"
+        fragmentShader: `uniform vec3 uColor; uniform float uRays, uPower; varying vec2 p;
+          void main(){
+            float r = length(p), k = max(0.0, 1.0 - r), a = atan(p.y, p.x), spikes = 0.0;
+            for (int i = 0; i < 3; i++) {
+              float d = r * abs(sin(a - 0.26 - float(i) * 1.0472));
+              spikes += exp(-pow(d / (0.0025 + 0.006 * k), 2.0)) * exp(-r * (3.0 + float(i)));
+            }
+            float streak = pow(abs(sin(a * 23.0 + sin(a * 7.0) * 2.0) * sin(a * 41.0)), 8.0) * exp(-r * 7.0);
+            float halo = exp(-r * 11.0) + 0.35 * exp(-r * 3.5);
+            float v = (halo * uPower * 1.3 + uRays * (spikes * 0.7 + streak * 0.35)) * k;
+            gl_FragColor = vec4(mix(uColor, vec3(1.0), exp(-r * 8.0)), min(v, 1.0));
+          }`
       }));
       glow.renderOrder = 3; skyScene.add(glow);
       const heavens = new THREE.Group(); skyScene.add(heavens);
@@ -1186,9 +1198,48 @@
       const starGeo = new THREE.BufferGeometry(); starGeo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
       const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false });
       heavens.add(new THREE.Points(starGeo, starMat));
+      // พิกัด [RA, Dec (องศา), ระยะ (พาร์เซก), ความสว่างปรากฏจากโลก]
+      const eq = (ra, dec) => {
+        const a = THREE.MathUtils.degToRad(ra), d = THREE.MathUtils.degToRad(dec);
+        return u.clone().multiplyScalar(Math.cos(d) * Math.cos(a)).addScaledVector(west, -Math.cos(d) * Math.sin(a)).addScaledVector(pole, Math.sin(d));
+      };
+      const HOSTS = [["proxima", 217.43, -62.68, 1.30], ["trappist-1", 346.62, -5.04, 12.47], ["kepler-452", 296.0, 44.28, 552], ["k2-18", 172.56, 7.59, 38], ["55 cnc", 133.15, 28.33, 12.6], ["16 cyg", 295.47, 50.52, 21.1], ["47 uma", 164.87, 40.43, 13.8]];
+      const BRIGHT = [[101.29,-16.72,2.64,-1.46],[95.99,-52.7,95,-0.74],[219.9,-60.83,1.34,-0.27],[213.9,19.18,11.3,-0.05],[279.2,38.78,7.68,0.03],[79.17,46,13.1,0.08],[78.63,-8.2,264,0.13],[114.8,5.22,3.51,0.34],[24.43,-57.24,43,0.46],[88.79,7.41,168,0.5],[186.65,-63.1,99,0.76],[297.7,8.87,5.13,0.76],[68.98,16.51,20,0.86],[201.3,-11.16,77,0.97],[247.35,-26.43,170,1.06],[116.3,28.03,10.4,1.14],[344.4,-29.62,7.7,1.16],[310.36,45.28,800,1.25],[152.1,11.97,24,1.4],[84.05,-1.2,600,1.69],[85.19,-1.94,380,1.77],[83,-0.3,380,2.23],[81.28,6.35,77,1.64],[86.94,-9.67,198,2.07],[165.93,61.75,38,1.8],[206.9,49.31,32,1.85],[37.95,89.26,133,1.98]];
+      const planetName = String(profile.hostName || profile.seedName || "").toLowerCase();
+      const host = HOSTS.find(x => planetName.startsWith(x[0]));
+      const hostPos = host ? eq(host[1], host[2]).multiplyScalar(host[3]) : new THREE.Vector3();
+      const sky2 = BRIGHT.map(x => ({ v: eq(x[0], x[1]).multiplyScalar(x[2]).sub(hostPos), d0: x[2], m: x[3] }));
+      if (host) sky2.push({ v: hostPos.clone().negate(), d0: 10, m: 4.83, sun: true }); // ดวงอาทิตย์ของเรามองจากดาวดวงนั้น
+      const brightMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, fog: false, depthWrite: false });
+      sky2.forEach(x => {
+        const d = x.v.length(), mag = x.m + 5 * Math.log10(d / x.d0);
+        if (mag > 6) return;
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(skyR * THREE.MathUtils.clamp(0.0034 - mag * 0.0005, 0.0008, 0.0045), 10, 8), x.sun ? brightMat.clone() : brightMat);
+        if (x.sun) dot.material.color.set(0xfff1b0);
+        dot.position.copy(x.v).normalize().multiplyScalar(skyR * 0.96); heavens.add(dot);
+      });
+      const galaxy = new THREE.Mesh(new THREE.SphereGeometry(skyR * 0.99, 48, 32), new THREE.ShaderMaterial({
+        side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        uniforms: { uPole: { value: eq(192.86, 27.13) }, uCentre: { value: eq(266.4, -28.94) }, uOp: { value: 0 } },
+        vertexShader: "varying vec3 q; void main(){ q = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+        fragmentShader: `uniform vec3 uPole, uCentre; uniform float uOp; varying vec3 q;
+          float h(vec3 p){ return fract(sin(dot(p, vec3(12.99, 78.23, 37.72))) * 43758.55); }
+          float n(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+            return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x), mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x), f.y),
+                       mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x), mix(h(i+vec3(0,1,1)),h(i+1.0),f.x), f.y), f.z); }
+          float fbm(vec3 p){ return 0.5*n(p) + 0.25*n(p*2.1) + 0.15*n(p*4.3) + 0.1*n(p*9.0); }
+          void main(){
+            vec3 d = normalize(q); float b = dot(d, uPole), c = max(0.0, dot(d, uCentre));
+            float band = exp(-b*b / (0.012 + 0.03 * pow(c, 4.0)));
+            float cloud = pow(fbm(d * 9.0), 2.0) * 2.2, dust = smoothstep(0.42, 0.68, fbm(d * 14.0 + 5.0)) * exp(-b*b / 0.003);
+            float v = band * cloud * (0.45 + 1.1 * pow(c, 3.0)) * (1.0 - 0.75 * dust);
+            gl_FragColor = vec4(mix(vec3(0.55, 0.65, 0.9), vec3(1.0, 0.85, 0.65), pow(c, 3.0)), v * uOp * 0.55);
+          }`
+      }));
+      heavens.add(galaxy);
       const sunDir = { value: new THREE.Vector3() };
       (profile.moons || []).slice(0, 5).forEach((m, n) => { // มีเฉพาะดาวบริวารที่ยืนยันแล้วของระบบสุริยะ
-        const moon = new THREE.Mesh(new THREE.SphereGeometry(n ? skyR * 0.009 : skyR * 0.022, 48, 32), new THREE.ShaderMaterial({
+        const moon = new THREE.Mesh(new THREE.SphereGeometry(n ? skyR * 0.009 : skyR * 0.04, 48, 32), new THREE.ShaderMaterial({
           transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
           uniforms: { map: { value: createMoonTexture(m.color || "#c9ccd1") }, uSun: sunDir },
           vertexShader: "varying vec2 p; varying vec3 n; void main(){ p = uv; n = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
@@ -1206,15 +1257,17 @@
       const nightTop = new THREE.Color(0x02040c), nightHor = new THREE.Color(0x0a1022);
       const sunBase = sunLight.color.clone(), discBase = star.material.color.clone(), warm = new THREE.Color(mars ? 0x9cc4ff : 0xff7a2e);
       dayTick = () => {
-        const h = -0.45 + ((performance.now() - started) / 150000) * Math.PI * 2;
+        const h = -0.45 + ((performance.now() - started) / 360000) * Math.PI * 2; // กลางวัน 3 นาที กลางคืน 3 นาที
         dir.copy(u).multiplyScalar(Math.cos(h)).addScaledVector(west, Math.sin(h));
         const day = THREE.MathUtils.smoothstep(dir.y, -0.12, 0.2);
         star.position.copy(dir).multiplyScalar(D); glow.position.copy(star.position); glow.quaternion.copy(skyCamera.quaternion);
         star.visible = glow.visible = dir.y > -0.1;
         heavens.quaternion.setFromAxisAngle(pole, h);
         starMat.opacity = airlessSky ? 0.9 : 1 - day;
+        brightMat.opacity = starMat.opacity; galaxy.material.uniforms.uOp.value = starMat.opacity;
+        heavens.children.forEach(o => { if (o.material && o.material !== brightMat && o.geometry.type === "SphereGeometry" && o.material.isMeshBasicMaterial) o.material.opacity = starMat.opacity; });
         const high = Math.sqrt(THREE.MathUtils.clamp(dir.y / 0.5, 0, 1)); // ดาวยิ่งสูง แสงยิ่งแรง
-        const dusk = airlessSky ? 0 : Math.max(0, 1 - Math.abs(dir.y - 0.04) / 0.28);
+        const dusk = airlessSky ? 0 : Math.max(0, 1 - Math.abs(dir.y - 0.06) / 0.42);
         sunDir.value.copy(dir);
         if (airlessSky) {
           sky.uIrradiance.value = base.irr;
