@@ -145,7 +145,7 @@
   // --------------------------------------------------------------------------
   function getSurfaceProfile(rawPlanet, rawSys) {
     const { planet, sys } = syncSystemAndPlanet(rawPlanet, rawSys);
-    const biome = inferBiomeFromData(planet, sys);
+    let biome = inferBiomeFromData(planet, sys);
     const isEarth = biome === "earth";
 
     const au = Math.max(0.004, resolveAU(planet, sys));
@@ -163,6 +163,8 @@
     // True inverse-square irradiance relative to Earth at 1 AU around Sun (1 L_sun)
     // Neptune (~30 AU) -> ~1/900 of Earth's sunlight
     const irradianceRatio = relLuminosity / (au * au);
+    // ประมาณ: ดาวหินเล็กที่รับแสงมากมักเสียบรรยากาศ
+    if (biome === "rocky" && irradianceRatio > 4 && parseNumber(planet?.realRadiusEarth ?? planet?.radius, 1) <= 1.6) biome = "cratered";
 
     // Angular diameter of star in degrees (2 * atan(R / d))
     const starRadiusKm = starRadiusSolar * R_SUN_KM;
@@ -407,7 +409,7 @@
     for (let i = 0; i < count; i++) {
       const radius = 6 + Math.pow(rand(), 2.6) * 55;
       const x = (rand() - 0.5) * 760, z = (rand() - 0.5) * 760;
-      if (Math.hypot(x, z) < radius * 1.5 + 10) continue;
+      if (profile.biome === "cratered" || Math.hypot(x, z) < radius * 1.5 + 10) continue;
       craters.push({ x, z, radius, depth: radius * (0.13 + rand() * 0.14) });
     }
     // หลุมระยะใกล้ด้านหน้าผู้ชม ให้มองเห็นขอบและก้นหลุมชัด
@@ -415,10 +417,19 @@
     for (let i = 0; i < near; i++) {
       const radius = 6 + rand() * 15;
       const x = (rand() - 0.5) * 150, z = -28 - rand() * 120;
-      if (Math.hypot(x, z) < radius * 1.5 + 6) continue;
+      if (profile.biome === "cratered" || Math.hypot(x, z) < radius * 1.5 + 6) continue;
       craters.push({ x, z, radius, depth: radius * (0.2 + rand() * 0.12) });
     }
-    profile.features = { mountain, craters, ox: rand() * 100, oz: rand() * 100 };
+    if (profile.biome === "cratered") {
+      for (let i = 0; i < 130; i++) {
+        const radius = 4 + Math.pow(rand(), 3) * 16;
+        const x = (rand() - 0.5) * 420, z = (rand() - 0.5) * 420;
+        if (Math.hypot(x, z) < radius + 6 || craters.some(c => Math.hypot(x - c.x, z - c.z) < (c.radius + radius) * 0.8)) continue;
+        craters.push({ x, z, radius, depth: radius * (0.14 + rand() * 0.1) });
+      }
+      [[-9, -24, 8], [15, -38, 11], [-28, -62, 17], [6, -72, 9]].forEach(([x, z, radius]) => craters.push({ x, z, radius, depth: radius * 0.24 }));
+    }
+    profile.features = { mountain: profile.biome === "cratered" ? mountain * 0.3 : mountain, craters, ox: rand() * 100, oz: rand() * 100 };
     return profile.features;
   }
 
@@ -426,8 +437,39 @@
   const riverOffset = (x, z) => Math.abs(x - Math.sin(z * 0.025) * 14 - Math.sin(z * 0.008) * 22);
   const timeUniform = { value: 0 };
 
+  function gasTexture(profile, alphaMode, seed) {
+    const c = document.createElement("canvas"); c.width = c.height = 512;
+    const g = c.getContext("2d"), img = g.createImageData(512, 512), rand = seededRandom(profile.biome + seed);
+    const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const a = hex(profile.ground), b = hex(profile.secondary), k = 2 * Math.PI / 512;
+    const f = [0, 1, 2, 3].map(() => rand() * 6.28);
+    for (let y = 0; y < 512; y++) for (let x = 0; x < 512; x++) {
+      // ใช้คลื่นคาบลงตัว ภาพจึงต่อกันไร้รอยต่อ
+      const warp = 18 * Math.sin(3 * x * k + f[0] + Math.sin(4 * y * k)) + 7 * Math.sin(9 * x * k + 5 * y * k + f[1]);
+      const v = 0.5 + 0.28 * Math.sin(6 * (y + warp) * k + f[2]) + 0.18 * Math.sin(17 * (y + warp * 1.6) * k + f[3]);
+      const i = (y * 512 + x) * 4, t = Math.max(0, Math.min(1, v));
+      for (let j = 0; j < 3; j++) img.data[i + j] = Math.min(255, (a[j] * (1 - t) + b[j] * t) * (0.7 + 0.6 * t));
+      img.data[i + 3] = alphaMode ? 210 * Math.pow(t, 3) : 255;
+    }
+    g.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+  function buildGas(profile) {
+    [[1.1, 0.016, 9], [2.3, -0.028, 14]].forEach(([y, speed, rep], n) => {
+      const tex = gasTexture(profile, true, "layer" + n); tex.repeat.set(rep, rep);
+      const layer = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.8, depthWrite: false }));
+      layer.rotation.x = -Math.PI / 2; layer.position.y = y; surfaceScene.add(layer);
+      gasLayers.push({ tex, speed, mesh: layer });
+    });
+  }
   function sampleTerrainHeight(x, z, profile) {
-    if (profile.oceanOnly || profile.isGas) return 0;
+    if (profile.oceanOnly) return 0;
+    if (profile.isGas) { // สันและร่องของชั้นก๊าซ เดินแล้วขรุขระ
+      const n = (k) => valueNoise(x * k + 7.3, z * k * 1.8 + 3.1) - 0.5;
+      return Math.sin(z * 0.11 + n(0.02) * 6) * 1.6 + n(0.06) * 3 + n(0.19) * 1.1 - 1.5;
+    }
     const f = getTerrainFeatures(profile);
     const dist = Math.hypot(x, z);
     const flatten = Math.min(1, Math.max(0, (dist - 12) / 45));
@@ -439,12 +481,18 @@
     const far = Math.min(1, Math.max(0, (dist - 55) / 150));
     h += f.mountain * far * range * (Math.pow(ridge(0.016), 2) * 1.25 + Math.pow(ridge(0.045), 2) * 0.3);
 
+    if (profile.biome === "cratered") h *= 0.22;
     for (const c of f.craters) {
       const dx = x - c.x, dz = z - c.z;
       if (Math.abs(dx) > c.radius * 1.7 || Math.abs(dz) > c.radius * 1.7) continue;
       const t = Math.hypot(dx, dz) / c.radius;
       if (t < 1) h -= c.depth * (1 - t * t);
       h += c.depth * 0.38 * Math.exp(-Math.pow((t - 1) / 0.24, 2));
+    }
+    if (profile.biome === "cratered") {
+      h += (valueNoise(x * 0.35, z * 0.35) - 0.5) * 1.1 + (valueNoise(x * 0.9, z * 0.9) - 0.5) * 0.45;
+      const edge = z + 95 - Math.sin(x * 0.02) * 30 - valueNoise(x * 0.05, 1.7) * 14;
+      h += 7 / (1 + Math.exp(edge / 2.2));
     }
     if (profile.isEarth) {
       const k = Math.min(1, Math.max(0, (riverOffset(x, z) - 9) / 12));
@@ -461,6 +509,16 @@
       const h = pos.getZ(i);
       let v = Math.max(0.55, Math.min(1.18, 0.95 + h * 0.012)), b = v;
       if (snowy && h > 14) { const k = Math.min(1, (h - 14) / 12); v += k * 0.9; b += k * 1.2; }
+      if (profile.biome === "cratered") { // ก้นหลุมเข้ม ขอบและเศษดินกระเด็นสว่าง
+        const x = pos.getX(i), z = -pos.getY(i);
+        for (const c of getTerrainFeatures(profile).craters) {
+          if (Math.abs(x - c.x) > c.radius * 1.4 || Math.abs(z - c.z) > c.radius * 1.4) continue;
+          const t = Math.hypot(x - c.x, z - c.z) / c.radius;
+          const k = t < 0.8 ? 0.72 : 1 + 0.45 * Math.max(0, 1 - Math.abs(t - 1) / 0.25);
+          v *= k; b *= k;
+        }
+        v = Math.max(0.35, Math.min(1.5, v)); b = Math.max(0.35, Math.min(1.5, b));
+      }
       colors.set([v, v, b], i * 3);
     }
     geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
@@ -700,7 +758,7 @@
   `;
 
   function createFlowMaterial(profile, isLava) {
-    const light = Math.max(0.4, Math.min(1, Math.pow(profile.irradianceRatio, 0.2)));
+    const light = Math.max(0.85, Math.min(1.1, Math.pow(profile.irradianceRatio, 0.2)));
     return new THREE.ShaderMaterial({
       uniforms: {
         uTime: timeUniform, uSeed: { value: Math.random() * 100 }, uLight: { value: light },
@@ -752,6 +810,12 @@
           vec3 col = mix(uA * 0.65, uB, band);
           col = mix(col, vec3(1.0, 0.95, 0.85), smoothstep(0.55, 0.8, n) * 0.55);
           float fog = 1.0 - exp(-pow(length(vView) * 0.0021, 2.0));
+          // ชั้นก๊าซ: สันสว่าง ร่องมืด และริ้วละเอียดที่ไหลเร็วกว่า
+          float h = clamp((vW.y + 3.5) / 6.0, 0.0, 1.0);
+          float streak = fbm(vec2(vW.x * 0.05 - uTime * 0.6, vW.z * 0.28 + n * 3.0));
+          col *= (0.55 + 0.75 * h) * (0.75 + 0.5 * streak);
+          float bands = 0.5 + 0.5 * sin(vW.z * 0.16 + n * 9.0 + uTime * 0.5);
+          col = mix(col * 0.65, col * 1.4 + 0.04, smoothstep(0.25, 0.75, bands));
           gl_FragColor = vec4(mix(col * uLight, uFog * uLight, fog), 1.0);
         }`)
     });
@@ -762,10 +826,10 @@
 
   let skyScene = null, skyCamera = null;
 
-  function widePlane(segments, textureSpan) {
+  function widePlane(segments, textureSpan, lin = 0.35) {
     const geo = new THREE.PlaneGeometry(2, 2, segments, segments);
     const pos = geo.attributes.position, uv = geo.attributes.uv;
-    const warp = (u) => 2200 * (0.35 * u + 0.65 * u * u * u);
+    const warp = (u) => 2200 * (lin * u + (1 - lin) * u * u * u);
     for (let i = 0; i < pos.count; i++) {
       const x = warp(pos.getX(i)), y = warp(pos.getY(i));
       pos.setXY(i, x, y);
@@ -774,7 +838,13 @@
     return geo;
   }
 
+  let gasLayers = [];
   function initSurfaceScene(profile) {
+    const airless = profile.atmosphere === "none";
+    const light = Math.max(0.001, profile.irradianceRatio || 1);
+    profile.directLightIntensity = Math.max(0.3, Math.min(3, 1.5 * Math.pow(light, 0.3)));
+    if (airless) profile.ambientLightIntensity = 0.3;
+    gasLayers = [];
     const w = window.innerWidth;
     const h = window.innerHeight;
 
@@ -805,7 +875,7 @@
     const groundTex = createGroundTexture(profile);
     if (!profile.oceanOnly) {
       const groundSegments = profile.isGas ? 300 : 360;
-      const groundGeo = widePlane(groundSegments, 1400);
+      const groundGeo = widePlane(profile.biome === "cratered" ? Math.max(groundSegments, 480) : groundSegments, 1400, profile.biome === "cratered" ? 0.14 : 0.35);
       const pos = groundGeo.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const worldX = pos.getX(i);
@@ -946,8 +1016,8 @@
 
     // === STAR (proportional angular size + inverse-square halo) ===
     const starDist = 560;
-    const clampedDeg = Math.max(0.18, Math.min(24, profile.angularDiameterDeg || 0.53));
-    const starRadius = Math.max(2.2, starDist * Math.tan((clampedDeg * 0.5) * (Math.PI / 180)));
+    const clampedDeg = Math.max(0.03, Math.min(70, profile.angularDiameterDeg || 0.53)); // ขนาดเชิงมุมจริง
+    const starRadius = Math.max(0.35, starDist * Math.tan((clampedDeg * 0.5) * (Math.PI / 180)));
     const starCoreColor = new THREE.Color(profile.starColor).lerp(new THREE.Color(0xffffff), 0.85);
 
     const star = new THREE.Mesh(
@@ -983,6 +1053,21 @@
     const sunLight = new THREE.DirectionalLight(new THREE.Color(profile.starColor).lerp(new THREE.Color(0xffffff), 0.45), profile.directLightIntensity);
     sunLight.position.copy(star.position);
     surfaceScene.add(sunLight);
+    surfaceRenderer.shadowMap.enabled = airless;
+    surfaceRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (airless && currentGroundMesh) {
+      star.position.set(starDist * 0.35, starDist * 0.48, -starDist * 0.8); // ไม่มีอากาศกระจายแสง: เงาคมและมืด
+      sunLight.position.copy(star.position).normalize().multiplyScalar(500);
+      sunLight.castShadow = true;
+      core.position.copy(star.position); haloSprite.position.copy(star.position);
+      sunLight.shadow.mapSize.set(2048, 2048);
+      const c = sunLight.shadow.camera;
+      c.left = c.bottom = -170; c.right = c.top = 170; c.near = 50; c.far = 1100;
+      sunLight.shadow.bias = -0.0008; sunLight.shadow.normalBias = 0.6;
+      currentGroundMesh.castShadow = currentGroundMesh.receiveShadow = true;
+      currentGroundMesh.material.roughness = 1;
+    }
+    if (profile.isGas && currentGroundMesh) buildGas(profile);
 
     const ambientColor = profile.atmosphere === "none" ? 0x2a2e38 : 0x7a8a9c;
     surfaceScene.add(new THREE.AmbientLight(ambientColor, profile.ambientLightIntensity));
@@ -1197,6 +1282,10 @@
         surfaceCamera.position.y = profile.isEarth ? Math.max(groundY, WATER_Y) + 2.4 : groundY + eyeHeight;
       }
 
+      gasLayers.forEach((l) => {
+        l.tex.offset.x = (t * l.speed) % 1;
+        if (l.mesh) l.mesh.position.y += Math.sin(t * 0.8 + l.speed * 200) * 0.004;
+      });
       clouds.forEach((c) => {
         c.position.x += c.userData.speed * 0.35;
         if (c.position.x > 460) c.position.x = -460;
