@@ -3218,7 +3218,7 @@ function clear3DScene() {
   planetMeshes3D = [];
   orbitLines3D.forEach(line => { scene3D.remove(line); line.geometry?.dispose(); line.material?.dispose(); });
   orbitLines3D = [];
-  beltPoints3D.forEach(obj => { scene3D.remove(obj); obj.geometry?.dispose(); obj.material?.dispose(); });
+  beltPoints3D.forEach(obj => { scene3D.remove(obj); obj.userData?.rocks?.dispose(); obj.geometry?.dispose(); obj.material?.dispose(); });
   beltPoints3D = [];
   if (oortPoints3D) { scene3D.remove(oortPoints3D); oortPoints3D.geometry?.dispose(); oortPoints3D.material?.dispose(); oortPoints3D = null; }
   if (hzMesh3D) { scene3D.remove(hzMesh3D); hzMesh3D.geometry?.dispose(); hzMesh3D.material?.dispose(); hzMesh3D = null; }
@@ -3276,6 +3276,13 @@ function build3DScene() {
     sys._belts.forEach(belt => {
       const particles = belt.particles || [];
       if (!particles.length) return;
+      if (!belt.isKuiper && window.buildSystemBelt) { // แถบดาวเคราะห์น้อยใช้โมเดลหินชุดเดียวกับในทัวร์
+        const rocks = window.buildSystemBelt({ minAU: belt.minAU, maxAU: belt.maxAU, radius: (au) => getBeltParticleDist(sys, au), speed: belt.speed || 0.02, gaps: sys.id === "sol",
+          rockUnit: getAsteroidInstanceScale3D(sys, { size: 1.25 }) });
+        rocks.group.userData = { rocks };
+        scene3D.add(rocks.group); beltPoints3D.push(rocks.group);
+        return;
+      }
       const geo = new THREE.DodecahedronGeometry(1, 0);
       const mat = new THREE.MeshStandardMaterial({ map: get3DAsteroidTexture(Boolean(belt.isKuiper)), color: new THREE.Color(belt.color || (belt.isKuiper ? "#9ec5dc" : "#9a8f82")), roughness: 0.90, metalness: 0.06 });
       const inst = new THREE.InstancedMesh(geo, mat, particles.length);
@@ -3390,6 +3397,7 @@ function render3D(dt) {
   if (hzMesh3D) { hzMesh3D.visible = showHabitableZone && !window.hzCompareOn; if (showHabitableZone) hzMesh3D.material.opacity = realisticLighting ? 0.16 : 0.24; }
 
   beltPoints3D.forEach(inst => {
+    if (inst.userData?.rocks) { inst.userData.rocks.step(isPlaying ? timeSpeed * dt : 0, realisticLighting); return; }
     const belt = inst.userData?.belt;
     if (!belt?.particles?.length) return;
     for (let i = 0; i < belt.particles.length; i++) {
