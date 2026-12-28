@@ -1,0 +1,33 @@
+// ท้องฟ้าจริง: ดาวสว่างตามพิกัดจริง + ทางช้างเผือก (ดาวจางเป็นภาพจำลอง) วางตามระนาบสุริยวิถี
+window.HZ_BRIGHT = [[101.29,-16.72,2.64,-1.46],[95.99,-52.7,95,-0.74],[219.9,-60.83,1.34,-0.27],[213.9,19.18,11.3,-0.05],[279.2,38.78,7.68,0.03],[79.17,46,13.1,0.08],[78.63,-8.2,264,0.13],[114.8,5.22,3.51,0.34],[24.43,-57.24,43,0.46],[88.79,7.41,168,0.5],[186.65,-63.1,99,0.76],[297.7,8.87,5.13,0.76],[68.98,16.51,20,0.86],[201.3,-11.16,77,0.97],[247.35,-26.43,170,1.06],[116.3,28.03,10.4,1.14],[344.4,-29.62,7.7,1.16],[310.36,45.28,800,1.25],[152.1,11.97,24,1.4],[84.05,-1.2,600,1.69],[85.19,-1.94,380,1.77],[83,-0.3,380,2.23],[81.28,6.35,77,1.64],[86.94,-9.67,198,2.07],[165.93,61.75,38,1.8],[206.9,49.31,32,1.85],[37.95,89.26,133,1.98]];
+window.buildRealSky = function () {
+  const E = 23.439 * Math.PI / 180, rad = Math.PI / 180;
+  const eq = (ra, dec) => { const x = Math.cos(dec * rad) * Math.cos(ra * rad), y = Math.cos(dec * rad) * Math.sin(ra * rad), z = Math.sin(dec * rad);
+    return new THREE.Vector3(x, -y * Math.sin(E) + z * Math.cos(E), -(y * Math.cos(E) + z * Math.sin(E))); };
+  const sky = new THREE.Group(), pole = eq(192.86, 27.13), centre = eq(266.4, -28.94);
+  const c = document.createElement("canvas"); c.width = c.height = 32;
+  const g = c.getContext("2d"), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  r.addColorStop(0, "#fff"); r.addColorStop(0.45, "#fff"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 32, 32);
+  const dot = new THREE.CanvasTexture(c), flat = { depthTest: false, depthWrite: false, transparent: false, blending: THREE.AdditiveBlending };
+  const add = (o) => { o.renderOrder = -10; o.frustumCulled = false; sky.add(o); };
+  const points = (list, size, shade) => {
+    const geo = new THREE.BufferGeometry(); geo.setFromPoints(list);
+    add(new THREE.Points(geo, new THREE.PointsMaterial(Object.assign({ map: dot, size: size * Math.min(devicePixelRatio, 2), sizeAttenuation: false, color: new THREE.Color(shade, shade, shade) }, flat))));
+  };
+  const faint = [], band = [];
+  while (faint.length < 4000 || band.length < 9000) {
+    const v = new THREE.Vector3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1), n = v.length();
+    if (n > 1 || n < 0.1) continue;
+    v.divideScalar(n);
+    if (faint.length < 4000) faint.push(v);
+    else { v.addScaledVector(pole, -v.dot(pole) * (0.8 + Math.random() * 0.2)); if (Math.random() < 0.35) v.addScaledVector(centre, Math.random() * 0.9); band.push(v.normalize()); }
+  }
+  points(faint, 1.2, 0.45); points(band, 1, 0.28);
+  [[-9, 1, 5.5, 1], [1, 2.5, 3.5, 0.8], [2.5, 7, 2.4, 0.6]].forEach(([lo, hi, size, shade]) =>
+    points(window.HZ_BRIGHT.filter((s) => s[3] >= lo && s[3] < hi).map((s) => eq(s[0], s[1])), size, shade));
+  add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.ShaderMaterial(Object.assign({ side: THREE.BackSide,
+    uniforms: { uPole: { value: pole }, uCentre: { value: centre } },
+    vertexShader: "varying vec3 q; void main(){ q = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: "uniform vec3 uPole, uCentre; varying vec3 q; float h(vec3 p){ return fract(sin(dot(p, vec3(12.99, 78.23, 37.72))) * 43758.55); } float n(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x), mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x), f.y), mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x), mix(h(i+vec3(0,1,1)),h(i+1.0),f.x), f.y), f.z); } float fbm(vec3 p){ return 0.5*n(p) + 0.25*n(p*2.1) + 0.15*n(p*4.3) + 0.1*n(p*9.0); } void main(){ vec3 d = normalize(q); float b = dot(d, uPole), c = max(0.0, dot(d, uCentre)); float band = exp(-b*b / (0.012 + 0.03 * pow(c, 4.0))); float cloud = pow(fbm(d * 9.0), 2.0) * 2.2, dust = smoothstep(0.42, 0.68, fbm(d * 14.0 + 5.0)) * exp(-b*b / 0.003); float v = band * cloud * (0.45 + 1.1 * pow(c, 3.0)) * (1.0 - 0.75 * dust); gl_FragColor = vec4(mix(vec3(0.55, 0.65, 0.9), vec3(1.0, 0.85, 0.65), pow(c, 3.0)) * v * 0.4, 1.0); }" }, flat))));
+  return sky;
+};
