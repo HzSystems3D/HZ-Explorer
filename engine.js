@@ -3397,7 +3397,7 @@ function render3D(dt) {
   if (hzMesh3D) { hzMesh3D.visible = showHabitableZone && !window.hzCompareOn; if (showHabitableZone) hzMesh3D.material.opacity = realisticLighting ? 0.16 : 0.24; }
 
   beltPoints3D.forEach(inst => {
-    if (inst.userData?.rocks) { inst.userData.rocks.step(isPlaying ? timeSpeed * dt : 0, realisticLighting); return; }
+    if (inst.userData?.rocks) { inst.userData.rocks.step(isPlaying ? timeSpeed * dt : 0, realisticLighting, camera3D.position.distanceTo(controls3D.target)); return; }
     const belt = inst.userData?.belt;
     if (!belt?.particles?.length) return;
     for (let i = 0; i < belt.particles.length; i++) {
