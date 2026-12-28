@@ -159,7 +159,7 @@ window.addEventListener("load", () => setTimeout(() => {
   tb.id = "tb"; tools.classList.add("tb-tools");
   (tb.closest(".glass-panel") || tb.parentElement).id = "tb-header";
   const br = document.createElement("span"); br.className = "tb-break";
-  const ruler = [...tb.querySelectorAll("button")].find(c => c.textContent.includes("เครื่องมือวัดระยะ"));
+  const ruler = document.getElementById("btn-ruler-toggle"); // ห้ามค้นด้วยข้อความ เพราะเปลี่ยนตามภาษา
   if (ruler) ruler.before(br);
   const logo = $("tb-header").querySelector(".fa-globe")?.parentElement;
   if (logo) { logo.classList.add("hz-logo"); logo.parentElement.classList.add("hz-brand"); logo.parentElement.parentElement.classList.add("hz-brandcol"); }
