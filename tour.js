@@ -15,7 +15,7 @@
     const lum = Math.pow(parseStarSolarRadius(sys), 2) * Math.pow(starT(sys) / 5772, 4), flux = lum / (a * a);
     return join([year && "ค้นพบปี " + year, method && "วิธีค้นพบ " + method, p.temp && "อุณหภูมิ " + p.temp, p.mass && "มวล " + p.mass,
       p.realRadiusEarth && "รัศมี " + p.realRadiusEarth + " เท่าโลก", p.periodDays && "คาบ " + p.periodDays + " วัน", a && "ห่างดาว " + a.toFixed(3) + " AU",
-      a && "รับแสง " + flux.toFixed(2) + " เท่าโลก (คำนวณ)", a && (a >= Math.sqrt(lum / 1.1) && a <= Math.sqrt(lum / 0.36) ? "อยู่ในเขตเอื้อชีวิต" : "อยู่นอกเขตเอื้อชีวิต"),
+      a && "รับแสง " + flux.toFixed(2) + " เท่าโลก (คำนวณ)", a && (((b) => a >= b.min && a <= b.max)(window.HZA.boundsFor(sys, "cons")) ? "อยู่ในเขตเอื้อชีวิต" : "อยู่นอกเขตเอื้อชีวิต"),
       a && "โอกาสเห็นผ่านหน้าดาว " + (parseStarSolarRadius(sys) / (a * 215.03) * 100).toFixed(2) + "% (คำนวณ)", ...moreInfo(sys, p), ...more(sys, p), p.desc]);
   };
 
@@ -85,6 +85,7 @@
     if (!tour) return;
     const t = tour; tour = null; window.HZHour = null;
     cancelAnimationFrame(t.raf);
+    t.belt?.dispose(); t.oldBelt?.dispose();
     try { window.exitSurfaceView(); } catch (e) {}
     t.renderer.dispose(); t.renderer.forceContextLoss(); t.root.remove(); t.ui.remove();
     document.body.classList.remove("hz-touring");
@@ -227,8 +228,8 @@
           o.dot.material.color.set(0xffffff); o.dot.material.opacity = 1 - near;
           o.dot.scale.setScalar(0.012 + near * 0.02);
         } gap = Math.min(gap, camera.position.distanceTo(o.group.position) - o.size); });
-      halo.visible = false; // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล
-      camera.near = Math.max(1e-5, gap * 0.3); camera.updateProjectionMatrix();
+      halo.visible = !!t.belt; // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล ยกเว้นตอนชมแถบดาวเคราะห์น้อย
+      camera.near = t.belt ? 3 : Math.max(1e-5, gap * 0.3); // ในแถบดาวต้องเห็นหินที่อยู่ใกล้กล้อง camera.updateProjectionMatrix();
       renderer.render(scene, camera);
       tags.forEach((g) => {
         v.copy(g.o.position); v.y -= g.r * 1.15; v.project(camera);
@@ -256,28 +257,31 @@
     await slide(1);
     await hold(15, new THREE.Vector3(), starView, 0.6, null, false);
 
-    // บินชมแถบดาวเคราะห์น้อย 20 วินาที (ขนาดและความหนาแน่นของหินขยายให้เห็น)
+    // บินวนรอบดวงอาทิตย์ครบ 1 รอบตามแถบดาวเคราะห์น้อย 30 วินาที (ขนาดและความหนาแน่นของหินขยายให้เห็น)
     const beltTour = async () => {
-      const group = new THREE.Group(), r = 2.7 * unit, geo = new THREE.DodecahedronGeometry(1, 0);
-      const mats = [0x8b8178, 0x6b625a, 0xa39a8c].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true }));
-      for (let i = 0; i < 900; i++) {
-        const m = new THREE.Mesh(geo, mats[i % 3]), a = Math.random() * 0.4 - 0.03, d = r + (Math.random() - 0.5) * 120, k = 0.3 + Math.random() ** 4 * 5;
-        m.position.set(Math.cos(a) * d, (Math.random() - 0.5) * 60, Math.sin(a) * d);
-        m.scale.set(k, k * (0.6 + Math.random() * 0.5), k * (0.7 + Math.random() * 0.6)); m.rotation.set(a * 40, d, k);
-        group.add(m);
-      }
-      group.add(new THREE.AmbientLight(0xffffff, 0.35)); const lamp = new THREE.DirectionalLight(0xfff1d6, 0.9); lamp.position.set(-r, r / 3, 0); group.add(lamp);
-      scene.add(group);
-      const at = (a, y) => new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
-      showSide({ name: tx("แถบดาวเคราะห์น้อย", "Asteroid Belt") }, BELT()); await slide(1);
-      window.HZSound?.warp(20);
-      await animate(t, 20, (k) => {
-        const a = k * 0.3; camera.position.copy(at(a, 6 + Math.sin(k * 9) * 8));
-        look.copy(at(a + 0.03, Math.sin(k * 5) * 4)); camera.lookAt(look); render();
-      });
-      await animate(t, 8, () => render());
-      scene.remove(group); geo.dispose(); mats.forEach((m) => m.dispose()); await slide(0, 1);
+      await slide(0, 1);
+      await animate(t, 0.8, (k) => { flash.style.opacity = ease(k); render(); });
+      const belt = window.buildAsteroidBelt(unit); scene.add(belt.group);
+      const a0 = Math.atan2(camera.position.z, camera.position.x), at = (a, r, y) => new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+      // เดินทางทวนเข็ม ดวงอาทิตย์อยู่ด้านซ้าย (ด้านขวาเป็นแถบข้อมูล) เริ่มจากมุมสูง แล้วลดลงไปเลาะระหว่างก้อนหิน
+      const pose = (k, lift) => {
+        const a = a0 - k * Math.PI * 2, here = belt.path(a), ahead = belt.path(a - 0.11);
+        const high = 260 * (1 - ease(Math.min(1, k / 0.14))) + lift;
+        const pan = Math.sin(k * Math.PI * 14) * 115; // แพนกล้องมองซ้ายขวา
+        camera.position.copy(at(a, here.r, here.y + high));
+        look.copy(at(a - 0.11, ahead.r + pan, ahead.y * 0.55 + Math.sin(k * Math.PI * 9) * 22));
+      };
+      t.belt = belt;
+      pose(0, 0); render();
+      showSide({ name: tx("แถบดาวเคราะห์น้อย", "Asteroid Belt") }, BELT()); await slide(1, 0.6);
+      await animate(t, 0.6, (k) => { flash.style.opacity = 1 - ease(k); render(); });
+      window.HZSound?.warp(30);
+      await animate(t, 30, (k) => { pose(k, 0); render(); });
+      // ลอยขึ้นเหนือแถบก่อนออกเดินทางต่อ
+      await animate(t, 3, (k) => { pose(1, ease(k) * 1200); render(); });
+      t.belt = null; t.oldBelt = belt;
     };
+    const clearBelt = () => { if (!t.oldBelt) return; scene.remove(t.oldBelt.group); t.oldBelt.dispose(); t.oldBelt = null; };
 
     let prev = new THREE.Vector3();
     for (const o of planets) {
@@ -291,6 +295,7 @@
       toPlanet = true;
       await fly(8, o.view, o.group.position, Math.min(gap * 0.05, 200));
       toPlanet = false; t.beacon = null;
+      clearBelt();
       showSide(o.p);
       await slide(1);
       await hold(10, o.group.position, o.view.clone().sub(o.group.position), 0.7, o.mesh);
@@ -385,7 +390,11 @@
     const now = Math.pow(parseStarSolarRadius(sys), 2) * Math.pow(starT(sys) / 5772, 4);
     const life = 10 * Math.pow(M, -2.5), age = num(sys.star.age), age0 = Math.min(life, age || 4.6);
     const f = (time) => 1 / (1 + 0.4 * (1 - time / life));
-    const theories = [["Conservative (Kopparapu 2014)", 0.95, 1.67], ["Optimistic (Kopparapu 2014)", 0.75, 1.77], ["Kasting et al. 1993", 0.95, 1.37]];
+    // ขอบ HZ ที่ L = 1 คิดตามอุณหภูมิดาวดวงนี้ ใช้สูตรเดียวกับหน้าหลัก
+    const theories = [["Conservative (Kopparapu 2014)", "cons"], ["Optimistic (Kopparapu 2014)", "opt"], ["Kasting et al. 1993", "kas"]].map(([name, key]) => {
+      const b = window.HZA.boundsFor(sys, key);
+      return [name, b.min / Math.sqrt(b.L), b.max / Math.sqrt(b.L)];
+    });
     const u = panel("เขตเอื้อชีวิตตามอายุดาว: " + sys.name), view = u.box.querySelector("canvas");
     let pick = 0, zoom = 1, pinch = 0;
     const bar = el("div", "display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px;", "", u.box);
