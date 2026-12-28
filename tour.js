@@ -54,7 +54,7 @@
     const f = facts(sys, p);
     return [f.rho && "ความหนาแน่น " + f.rho.toFixed(2) + " g/cm³ (คำนวณ)", f.g && "แรงโน้มถ่วง " + f.g.toFixed(2) + " เท่าโลก (บุคคลมวล 60 กิโลกรัมจะรู้สึกเสมือนมีน้ำหนัก " + Math.round(60 * f.g) + " กิโลกรัมบนโลก)",
       f.esc && "ความเร็วหลุดพ้น " + f.esc.toFixed(1) + " กม./วินาที", f.day && "กลางวันรวมกลางคืน 1 รอบ " + f.day,
-      f.a && "แสงดาวใช้เวลาเดินทางมาถึง " + (f.a * 8.317).toFixed(1) + " นาที", p.moons && p.moons.length && "ดวงจันทร์ในแบบจำลอง " + p.moons.length + " ดวง"];
+      f.a && "แสงดาวใช้เวลาเดินทางมาถึง " + (f.a * 8.317).toFixed(1) + " นาที", p._moons && p._moons.length && "ดวงจันทร์ในแบบจำลอง " + p._moons.length + " ดวง"];
   };
   const story = (sys, p) => {
     let pr = null; try { pr = window.getSurfaceProfile(p, sys); } catch (e) {}
@@ -158,6 +158,7 @@
     const t = (tour = { root, ui, renderer, raf: 0, jump: 0, locked: false, index: 0, phase: "", direct: false, started: false, from: new THREE.Vector3() });
     document.body.classList.add("hz-touring");
 
+    if (sys.planets.some((p) => !p._moons)) window.populatePlanetaryMoons?.(sys);
     const list = [...sys.planets].sort((a, b) => auOf(sys, a) - auOf(sys, b));
     const unit = 1000; // 1 AU = 1000 หน่วย: ระยะและขนาดใช้มาตราส่วนเดียวกัน
     const stars = window.buildRealSky(); stars.scale.setScalar(1000); scene.add(stars);
@@ -184,12 +185,21 @@
         ring.rotation.x = Math.PI / 2; tilt.add(ring);
         window.HZRingDust?.(ring, p, size);
       }
-      (p.moons || []).slice(0, 4).forEach((m, n) => { const moon = new THREE.Mesh(new THREE.SphereGeometry(size * 0.14, 16, 16), new THREE.MeshStandardMaterial({ color: 0xb8b8b8, roughness: 1 })), d = size * (2.6 + n * 0.6); moon.position.set(Math.cos(n * 2) * d, 0, Math.sin(n * 2) * d); moon.userData.moon = m; group.add(moon); });
       // เส้นทางที่กล้องมองดาว: ฝั่งกลางวัน เยื้องให้เห็นเงา
       const view = group.position.clone().add(group.position.clone().negate().normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.75).multiplyScalar(size / Math.sin(Math.atan(0.414 * Math.max(0.46, Math.min(0.68, 0.56 * Math.pow(R, 0.1))))))).add(new THREE.Vector3(0, size, 0));
       const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "#fff"); r.addColorStop(0.3, "#fff"); r.addColorStop(0.5, "rgba(255,255,255,0.35)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }), sizeAttenuation: false, depthWrite: false, depthTest: false, transparent: true }));
       dot.scale.set(0.005, 0.005, 1); group.add(dot);
-      return { p, group, mesh, size, view, dot };
+      // ดาวบริวาร: วางไว้สองข้างของมุมกล้อง จะได้ไม่ถูกดาวแม่บัง
+      const face = view.clone().sub(group.position), az = Math.atan2(face.x, face.z) + 0.35;
+      let moonReach = 0;
+      (p._moons || []).slice(0, 5).forEach((m, n) => {
+        const mr = size * Math.max(0.07, m.sizeMult || 0.1), d = size * m.distMult, an = az + [1.35, -1.35, 1.9, -1.9, 0.9][n];
+        const skin = /ดวงจันทร์|\bmoon\b/i.test(m.name) ? { map: get3DPlanetTexture(m) } : { color: m.color || 0xb8b8b8 };
+        const moon = new THREE.Mesh(new THREE.SphereGeometry(mr, 32, 32), new THREE.MeshStandardMaterial({ ...skin, roughness: 1 }));
+        moon.position.set(Math.sin(an) * d, 0, Math.cos(an) * d); moon.userData.moon = m; group.add(moon);
+        moonReach = Math.max(moonReach, (d + mr) / size);
+      });
+      return { p, group, mesh, size, view, dot, moonReach };
     });
     const edge = Math.max(...planets.map((o) => o.group.position.length()));
     const v = new THREE.Vector3(), look = new THREE.Vector3();
@@ -202,32 +212,81 @@
     addEventListener("resize", onResize);
     const UP = new THREE.Vector3(0, 1, 0);
     // ลากเพื่อหมุนดูรอบดาว
-    const cv = renderer.domElement; let drag = null, yaw = 0, pitch = 0;
-    cv.style.touchAction = "none";
+    const cv = renderer.domElement, fingers = new Map();
+    let yaw = 0, pitch = 0, gesture = null, pinch = 0, lockUntil = 0;
+    let first = null; // นิ้วแรก: ตำแหน่งล่าสุด เวลาที่แตะ และมุมกล้องตอนแตะ
     cv.style.touchAction = "none";
     cv.onwheel = (e) => { e.preventDefault(); setZoom(e.deltaY > 0 ? 1.12 : 1 / 1.12); };
-    cv.ontouchmove = (e) => { if (e.touches.length < 2) return; drag = null; const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pinch) setZoom(pinch / d); pinch = d; };
-    cv.ontouchend = () => (pinch = 0);
-    cv.onpointerdown = (e) => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); };
-    cv.onpointermove = (e) => { if (!drag) return; yaw -= (e.clientX - drag[0]) * 0.006; pitch -= (e.clientY - drag[1]) * 0.006; drag = [e.clientX, e.clientY]; };
-    cv.onpointerup = cv.onpointercancel = () => (drag = null);
+    cv.onpointerdown = (e) => {
+      if (e.isPrimary) { fingers.clear(); gesture = null; } // กันนิ้วค้างจากเหตุการณ์ที่เบราว์เซอร์ไม่ส่งมา
+      fingers.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0;
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      const now = performance.now();
+      if (fingers.size === 1 && now >= lockUntil) {
+        gesture = "one"; first = { x: e.clientX, y: e.clientY, at: now, yaw, pitch, moving: false };
+      } else {
+        // นิ้วที่สองแตะตามมาติด ๆ: คืนมุมที่เผลอขยับไปแล้ว
+        if (gesture === "one" && now - first.at < 300) { yaw = first.yaw; pitch = first.pitch; }
+        gesture = "pinch";
+      }
+    };
+    cv.onpointermove = (e) => {
+      if (!fingers.has(e.pointerId)) return;
+      fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (gesture === "pinch") {
+        if (fingers.size < 2) return; // เหลือนิ้วเดียวหลังซูม: ไม่หมุนมุมมอง
+        const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (pinch && d) setZoom(pinch / d);
+        pinch = d;
+      } else if (gesture === "one") {
+        const dx = e.clientX - first.x, dy = e.clientY - first.y;
+        if (!first.moving && Math.hypot(dx, dy) < 10) return; // มือสั่นเล็กน้อยไม่นับเป็นการลาก
+        if (first.moving) { yaw -= dx * 0.006; pitch -= dy * 0.006; }
+        first.moving = true; first.x = e.clientX; first.y = e.clientY;
+      }
+    };
+    cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = (e) => {
+      if (!fingers.delete(e.pointerId)) return;
+      pinch = 0;
+      if (fingers.size) return;
+      if (gesture === "pinch") lockUntil = performance.now() + 400; // นิ้วหลุดแล้วแตะกลับทันที ยังไม่ให้หมุน
+      gesture = null;
+    };
+    // จบช่วงชมดาว: นิ้วที่ยังค้างอยู่ต้องยกก่อนจึงจะหมุนได้อีก
+    const releaseGesture = () => { gesture = fingers.size ? "pinch" : null; };
     // ชมดาวตามเวลาที่กำหนด โดยหยุดนับเวลาขณะผู้ชมลาก และให้เวลาต่ออีกอย่างน้อย 3 วินาทีหลังปล่อย
-    let zoom = 1, pinch = 0, zoomed = false;
-    const setZoom = (k) => { zoom = Math.max(0.35, Math.min(14, zoom * k)); zoomed = true; };
-    const hold = (seconds, center, base, turn, spin, free = true) => new Promise((done, fail) => {
-      let used = 0, last = performance.now(); yaw = pitch = 0; zoom = 1;
+    let zoom = 1, zoomed = false, viewing = null;
+    // [ใกล้สุด, ไกลสุด] เป็นจำนวนเท่าของระยะชมปกติ
+    const zoomRange = () => {
+      if (!viewing) return [1, 1];
+      const { o, d0 } = viewing, half = Math.tan(Math.PI / 8); // ครึ่งมุมมองแนวตั้ง 45°
+      // พื้นที่ว่างรอบดาว (พิกเซล) หลังหักแถบข้อมูลและปุ่มด้านล่าง
+      const cx = W * 0.33, side2 = Math.min(W * 0.34, 380) + 12;
+      const room = Math.max(80, W >= 700 ? Math.min(cx - 12, W - side2 - cx - 12, H / 2 - 70) : Math.min(W / 2 - 12, H * 0.25 - 8));
+      // ไกลสุด: ครอบดาวบริวาร/วงแหวนพอดี ถ้าไม่มีก็ให้ดาวกว้างราวครึ่งหนึ่งของพื้นที่
+      const reach = Math.max(2, o.moonReach / 0.92, o.p.hasRing ? 2.28 / 0.88 : 0);
+      const far = reach * o.size / Math.sin(Math.atan(half * room / (H / 2)));
+      // ใกล้สุด: ภาพพื้นผิว 1 พิกเซล ขยายบนจอไม่เกินราว 3 พิกเซล
+      const texW = o.mesh.material.map?.image?.width || 512;
+      const near = o.size * (1 + (2 * Math.PI / texW) * H * renderer.getPixelRatio() / (2 * half * 3));
+      return [Math.max(0.45, Math.min(0.75, near / d0)), Math.max(1.15, far / d0)];
+    };
+    const setZoom = (k) => { const [lo, hi] = zoomRange(); zoom = Math.max(lo, Math.min(hi, zoom * k)); zoomed = true; };
+    const hold = (seconds, center, base, turn, spin, free = true, o = null) => new Promise((done, fail) => {
+      let used = 0, last = performance.now(); yaw = pitch = 0; zoom = 1; releaseGesture();
+      viewing = o && { o, d0: base.length() };
       const tick = (now) => {
         if (tour !== t) return;
         if (t.jump) return fail(SKIP);
         const dt = Math.min(0.1, (now - last) / 1000); last = now;
-        if (!free) { drag = null; yaw = pitch = 0; } // ดาวฤกษ์ไม่ให้ลากหมุน
-        if (drag || zoomed) { used = Math.min(used, seconds - 3); zoomed = false; } else used += dt;
+        if (!free) { yaw = pitch = 0; } // ดาวฤกษ์ไม่ให้ลากหมุน
+        if (fingers.size || zoomed) { used = Math.min(used, seconds - 3); zoomed = false; } else used += dt;
         if (spin) spin.rotation.y += dt * 0.3;
         const v = base.clone().applyAxisAngle(UP, yaw + turn * Math.min(1, used / seconds)), side2 = new THREE.Vector3().crossVectors(UP, v).normalize();
         const elev = Math.asin(v.y / v.length()), tilt = Math.max(-1.3 + elev, Math.min(1.3 + elev, pitch));
         pitch = tilt; v.applyAxisAngle(side2, tilt);
         camera.position.copy(center).addScaledVector(v, free ? zoom : 1); look.copy(center); render();
-        if (used < seconds) t.raf = requestAnimationFrame(tick); else { drag = null; done(); }
+        if (used < seconds) t.raf = requestAnimationFrame(tick); else { releaseGesture(); done(); }
       };
       t.raf = requestAnimationFrame(tick);
     });
@@ -256,9 +315,9 @@
       renderer.render(scene, camera);
       planets.forEach((o) => o.group.children.forEach((c) => {
         const m = c.userData.moon; if (!m) return;
-        const show = t.phase === "view" && zoom > 1.15 && root.style.display !== "none" && camera.position.distanceTo(o.group.position) < o.size * 110;
+        const show = t.phase === "view" && zoom > 1.08 && root.style.display !== "none" && camera.position.distanceTo(o.group.position) < o.size * 110;
         if (!show) { if (c.userData.el) c.userData.el.style.display = "none"; return; }
-        if (!c.userData.el) c.userData.el = el("div", "position:absolute;transform:translateX(-50%);color:#cbd5e1;font-size:11px;white-space:nowrap;text-shadow:0 1px 4px #000;", tx(m.name, m.nameEn || m.name), ui);
+        if (!c.userData.el) c.userData.el = el("div", "position:absolute;transform:translateX(-50%);color:#cbd5e1;font-size:11px;white-space:nowrap;text-shadow:0 1px 4px #000;", tx(m.name, m.nameEn || (m.name.match(/\(([^)]+)\)/) || [])[1] || m.name), ui);
         c.getWorldPosition(v).project(camera);
         Object.assign(c.userData.el.style, { display: v.z < 1 ? "" : "none", left: (v.x + 1) * W / 2 + "px", top: (1 - v.y) * H / 2 + 6 + "px" });
       }));
@@ -347,7 +406,7 @@
       t.phase = "view";
       showSide(o.p);
       await slide(1);
-      await hold(10, o.group.position, o.view.clone().sub(o.group.position), 0.7, o.mesh);
+      await hold(10, o.group.position, o.view.clone().sub(o.group.position), 0.7, o.mesh, true, o);
       // บินเข้าใส่ดาว จอสว่าง 1 วินาที แล้วยืนบนดาว
       const outside = camera.position.clone(), dive = outside.clone().sub(o.group.position).setLength(o.size * 1.2).add(o.group.position);
       t.shot = { o, outside, dive };
