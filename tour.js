@@ -378,7 +378,7 @@
 
   // ---------- วางปุ่มไว้ในจุดของแต่ละเครื่องมือ ----------
   el("style", "", "body.hz-touring #surface-joystick,body.hz-touring #surface-tag-toggle{display:none!important}", document.head);
-  const findButton = (text) => [...document.querySelectorAll("button")].find((b) => !b.dataset.hz && b.textContent.includes(text));
+  const findButton = (text) => [...document.querySelectorAll("button")].find((b) => !b.dataset.hz && (b.textContent.includes(text) || (window.hzTr && b.textContent.includes(hzTr(text)))));
   const place = (key, anchorText, label, css, run) => {
     const anchor = findButton(anchorText);
     if (!anchor || anchor.parentElement.querySelector(`[data-hz="${key}"]`) || (key === "tour" && document.getElementById("btn-tour-float"))) return;
