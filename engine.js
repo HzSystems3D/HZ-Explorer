@@ -1160,7 +1160,7 @@ let isSystemSidebarOpen = window.innerWidth >= 768;
 let isSettingsOpen = false;
 let isPlanetStripOpen = true;
 let isSpeedBarOpen = true;
-let showStarfield = true;
+let showStarfield = false;
 let realisticLighting = false;
 let showGravityGrid = false;
 let viewMode = "2d";
@@ -1785,6 +1785,10 @@ function updateScaleBar() {
 
 // --- Proportional Orbital Velocity Helper ---
 function getPlanetAngularSpeed(sys, planet) {
+  if (window.hzRealTime && planet) { // 1 วันของโลก = 1 วินาที
+    const days = Number(planet.periodDays) || 365.25 * Math.sqrt(Math.pow(planet._resolvedAU || Number(planet.realDistAU) || 1, 3) / parseStarSolarMass(sys));
+    return (Math.PI * 2) / days;
+  }
   if (!sys || !planet || !sys.planets?.length) return 0;
   if (sys.id === "sol") return (Math.PI * 2) / (15 * ((Number(planet.periodDays) || 365.25) / 365.25));
   let innermost = sys.planets[0];
@@ -1938,7 +1942,26 @@ function createSolarSurfaceMaterial3D(starColorHex, isSolSystem) {
   return { material: mat, uniforms };
 }
 
+// แสงรอบดาวฤกษ์คงรูปเดิม แต่คิดความลึกที่ผิวหน้าดาว ดาวเคราะห์ที่อยู่ข้างหน้าจึงบังแสงได้
 function createSolarCoronaMesh3D(starRadius, starColorHex, isSolSystem) {
+  const root = buildSolarCorona3D(starRadius, starColorHex, isSolSystem);
+  const c = new THREE.Vector3(), eye = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+  root.traverse((o) => {
+    if (!o.material) return;
+    o.material.depthTest = true;
+    o.onBeforeRender = (renderer, scene, camera) => {
+      o.matrixWorld.decompose(c, q, s);
+      eye.setFromMatrixPosition(camera.matrixWorld);
+      const d = eye.distanceTo(c), lift = starRadius * 1.02;
+      if (d <= lift * 1.2) return;
+      c.lerp(eye, lift / d); s.multiplyScalar((d - lift) / d);
+      o.matrixWorld.compose(c, q, s);
+    };
+  });
+  return root;
+}
+
+function buildSolarCorona3D(starRadius, starColorHex, isSolSystem) {
   const baseCol = new THREE.Color(starColorHex || "#ffd27d");
   const isSunLike = Boolean(isSolSystem);
   const outerCol = isSunLike ? new THREE.Color(1.0, 0.64, 0.20) : baseCol.clone().multiplyScalar(0.95);
@@ -2342,7 +2365,7 @@ function toggleSettingsPanel(forceState) {
   }
 }
 
-let hzBg = "real", hzSky = null;
+let hzBg = "black", hzSky = null;
 function setStarfieldMode(enabled) {
   hzBg = enabled === "real" ? "real" : enabled ? "stars" : "black";
   showStarfield = hzBg !== "black";
