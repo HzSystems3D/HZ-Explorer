@@ -99,7 +99,8 @@
 
   async function startTour(id) {
     stopTour();
-    const sys = systemsData[id], W = innerWidth, H = innerHeight, solar = sys.planets.some((p) => /โลก|earth/i.test(p.name)) && sys.planets.length >= 8;
+    const sys = systemsData[id], solar = sys.planets.some((p) => /โลก|earth/i.test(p.name)) && sys.planets.length >= 8;
+    let W = innerWidth, H = innerHeight;
     const root = el("div", "position:fixed;inset:0;z-index:250;background:#010309;");
     const ui = el("div", "position:fixed;inset:0;z-index:300;pointer-events:none;");
     const flash = el("div", "position:absolute;inset:0;background:#fff;opacity:0;", "", ui);
@@ -154,11 +155,21 @@
     const v = new THREE.Vector3(), look = new THREE.Vector3();
     const tags = []; // ไม่แสดงป้ายชื่อในทัวร์
     let shift = 0; // เลื่อนดาวไปทางซ้ายเพื่อเว้นที่ให้แถบข้อมูล
-    const offset2 = (s) => { shift = s; if (W >= 700) camera.setViewOffset(W, H, W * 0.17 * s, 0, W, H); else camera.setViewOffset(W, H, 0, H * 0.2 * s, W, H); };
+    const offset2 = (s) => { shift = s; side.style.opacity = s; side.style.transform = `translateX(${(1 - s) * 40}px)`; if (W >= 700) camera.setViewOffset(W, H, W * 0.17 * s, 0, W, H); else camera.setViewOffset(W, H, 0, H * 0.2 * s, W, H); };
+    // เลื่อนดาวไปด้านข้างพร้อมแสดงแถบข้อมูลอย่างนุ่มนวล (to = 0 คือกลับมากลางจอ)
+    const slide = (to, seconds = 1.2) => { const from = shift; return animate(t, seconds, (k) => { offset2(from + (to - from) * ease(k)); render(); }); };
+    const onResize = () => { if (tour !== t) return removeEventListener("resize", onResize); W = innerWidth; H = innerHeight; renderer.setSize(W, H); camera.aspect = W / H; offset2(shift); };
+    addEventListener("resize", onResize);
+    const UP = new THREE.Vector3(0, 1, 0);
+    // ถอยออกจากดาวพร้อมค่อย ๆ หันไปยังดวงถัดไป
+    const depart = (center, next) => { const rel = camera.position.clone().sub(center), d0 = look.clone().sub(camera.position).normalize();
+      return animate(t, 3, (k) => { const s = ease(k); camera.position.copy(rel).applyAxisAngle(UP, s * 0.5).multiplyScalar(Math.pow(4, s)).add(center);
+        const d1 = next.clone().sub(camera.position).normalize(), q = new THREE.Quaternion().setFromUnitVectors(d0, d1), turn = new THREE.Quaternion().slerp(q, s);
+        look.copy(camera.position).add(d0.clone().applyQuaternion(turn).multiplyScalar(next.distanceTo(camera.position))); render(); }); };
     tags.forEach((g) => { g.el = el("div", "position:absolute;transform:translateX(-50%);color:#fff;font-size:12px;white-space:nowrap;text-shadow:0 1px 4px #000;", g.name, ui); ui.insertBefore(g.el, caption); });
     const render = () => {
       camera.lookAt(look); stars.position.copy(camera.position);
-      const now = performance.now() / 1000; plasma.uniforms.t.value = now;
+      const now = performance.now() / 1000; plasma.uniforms.t.value = now; star.rotation.y = now * 0.3;
       if (corona.material && corona.material.uniforms) corona.material.uniforms.t.value = now;
       let gap = camera.position.length() - Rs;
       planets.forEach((o) => { o.dot.visible = false; gap = Math.min(gap, camera.position.distanceTo(o.group.position) - o.size); });
@@ -174,7 +185,10 @@
     let toPlanet = false;
     const fly = (seconds, pos, target, arc = 0) => {
       const p0 = camera.position.clone(), l0 = look.clone();
-      return animate(t, seconds, (k) => { const s = toPlanet ? ease(ease(k)) : ease(k); if (shift > 0 && !toPlanet) offset2(1 - s); if (toPlanet) offset2(s); camera.position.lerpVectors(p0, pos, s); camera.position.y += Math.sin(Math.PI * s) * arc; look.lerpVectors(l0, target, ease(Math.min(1, k * 1.6))); render(); });
+      const d0 = look.clone().sub(p0).normalize(), len = l0.distanceTo(p0);
+      return animate(t, seconds, (k) => { const s = toPlanet ? ease(ease(k)) : ease(k), turn = ease(Math.min(1, k * 1.6)); camera.position.lerpVectors(p0, pos, s); camera.position.y += Math.sin(Math.PI * s) * arc;
+        const d1 = target.clone().sub(camera.position), dist = d1.length(), q = new THREE.Quaternion().setFromUnitVectors(d0, d1.normalize());
+        look.copy(camera.position).add(d0.clone().applyQuaternion(new THREE.Quaternion().slerp(q, turn)).multiplyScalar(len + (dist - len) * turn)); render(); });
     };
     const around = (a, d) => new THREE.Vector3(Math.sin(a) * d, d * 0.45, Math.cos(a) * d);
 
@@ -185,22 +199,27 @@
     say(sys.star.name || sys.name, "กำลังเข้าสู่ดาวฤกษ์ของ" + sys.name);
     toPlanet = true; await fly(6, starView, new THREE.Vector3()); toPlanet = false;
     showSide({ name: sys.star.name || sys.name }, starLines(sys));
-    await animate(t, 15, (k, dk) => { star.rotation.y += dk * 0.8; camera.position.copy(starView).applyAxisAngle(new THREE.Vector3(0, 1, 0), k * 0.6); render(); });
+    await slide(1);
+    await animate(t, 15, (k, dk) => { camera.position.copy(starView).applyAxisAngle(new THREE.Vector3(0, 1, 0), k * 0.6); render(); });
 
     let prev = new THREE.Vector3();
     for (const o of planets) {
       // 2) บินไปหาดาว แล้วชมดาว 10 วินาที
       const leg = prev.distanceTo(o.group.position) / unit; prev = o.group.position;
+      await slide(0, 1);
       say("กำลังเดินทางไปยัง" + o.p.name, `ระยะทาง ${leg.toFixed(3)} AU (ประมาณ ${(leg * 149.6).toLocaleString("th-TH", { maximumFractionDigits: 1 })} ล้านกิโลเมตร) ใช้เวลาจำลอง 8 วินาที อัตราเร็วเฉลี่ยคิดเป็น ${Math.round(leg * 499 / 8).toLocaleString("th-TH")} เท่าของอัตราเร็วแสง`);
+      await depart(look.clone(), o.group.position);
       const gap = camera.position.distanceTo(o.view);
       toPlanet = true;
       await fly(8, o.view, o.group.position, Math.min(gap * 0.05, 200));
       toPlanet = false;
       showSide(o.p);
+      await slide(1);
       const offset = o.view.clone().sub(o.group.position), up = new THREE.Vector3(0, 1, 0);
       await animate(t, 10, (k, dk) => { o.mesh.rotation.y += dk * Math.PI; camera.position.copy(offset).applyAxisAngle(up, ease(k) * 0.7).add(o.group.position); render(); });
       // 3) บินเข้าใส่ดาว จอสว่าง 1 วินาที แล้วยืนบนดาว 40 วินาที
       const outside = camera.position.clone(), dive = outside.clone().sub(o.group.position).setLength(o.size * 1.2).add(o.group.position);
+      await slide(0, 1);
       side.style.display = "none";
       await fly(3.5, dive, o.group.position);
       await animate(t, 0.5, (k) => { flash.style.opacity = k; });
