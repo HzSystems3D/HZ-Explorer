@@ -1970,7 +1970,7 @@ function buildSolarCorona3D(starRadius, starColorHex, isSolSystem) {
   const mat = new THREE.ShaderMaterial({
     uniforms: { t: { value: 0 }, edge: { value: 1.01 }, uOuter: { value: outerCol }, uInner: { value: innerCol } },
     transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
-    vertexShader: `precision highp float; varying vec2 u; void main() { u = (uv - 0.5) * 4.4; vec4 mvCenter = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); mvCenter.xy += position.xy; gl_Position = projectionMatrix * mvCenter; }`,
+    vertexShader: `precision highp float; varying vec2 u; void main() { u = (uv - 0.5) * 4.4; vec4 mvCenter = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); mvCenter.xy += position.xy * length(modelMatrix[0].xyz); gl_Position = projectionMatrix * mvCenter; }`,
     fragmentShader: `
       precision highp float; uniform float t, edge; uniform vec3 uOuter, uInner; varying vec2 u;
       float h(vec3 q) { q = fract(q * 0.3183099 + 0.1); q *= 17.0; return fract(q.x * q.y * q.z * (q.x + q.y + q.z)); }
