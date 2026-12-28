@@ -1,5 +1,28 @@
 (() => {
-const X=`ดาวเคราะห์ที่อยู่ใกล้ดวงอาทิตย์ที่สุด ไม่มีชั้นบรรยากาศหนาแน่น~The planet closest to the Sun, with no dense atmosphere
+const X=`ดาวฤกษ์ศูนย์กลางของระบบสุริยะของเรา เป็นดาวแคระเหลืองที่มีอายุประมาณ 4,600 ล้านปี~The star at the centre of our Solar System, a yellow dwarf about 4.6 billion years old
+อายุดาวกับเขต HZ~Stellar age and the HZ
+อายุดาว~Stellar age
+แถบลำดับหลัก~hydrogen-burning
+ดาวยักษ์ใหญ่~very large, luminous star
+ดาวยักษ์สว่าง~luminous giant
+ดาวยักษ์แดง~cool, expanded star
+ดาวยักษ์ย่อย • กำลังเลี้ยวขึ้นกิ่ง Giants~turning onto the giant branch
+ดาวแคระขาว~stellar remnant
+ขยาย / ย่อไดอะแกรม~Expand / shrink diagram
+ย่อขนาด~Shrink
+ขยาย~Expand
+ปิดหน้าต่าง~Close
+สูตรคำนวณทางดาราศาสตร์~Astronomical formulas
+แทนค่า~Substituting
+สถานะวิวัฒนาการ~Evolutionary stage
+อายุขัยบน Main Sequence~Main Sequence lifetime
+พันล้านปี (Gyr)~billion years (Gyr)
+จัดอยู่ในกลุ่มสเปกตรัม~belongs to spectral class
+มีอุณหภูมิผิว~with a surface temperature of
+และกำลังส่องสว่าง~and a luminosity of
+เท่าของดวงอาทิตย์~× the Sun
+ดาวฤกษ์ ~Star 
+ดาวเคราะห์ที่อยู่ใกล้ดวงอาทิตย์ที่สุด ไม่มีชั้นบรรยากาศหนาแน่น~The planet closest to the Sun, with no dense atmosphere
 ดาวเคราะห์ที่ร้อนที่สุดในระบบสุริยะเนื่องจากสภาวะเรือนกระจกแบบกู้อย่างไม่ได้~The hottest planet in the Solar System, due to a runaway greenhouse effect
 บ้านของเรา ดาวเคราะห์ดวงเดียวที่ยืนยันว่ามีสิ่งมีชีวิตและน้ำสถานะของเหลว~Our home, the only planet confirmed to have life and liquid water
 ดาวเคราะห์แดงที่มีภูเขาไฟสูงสุดในระบบสุริยะ~The red planet, with the tallest volcano in the Solar System
@@ -84,6 +107,9 @@ setInterval(()=>{const en=typeof currentLang!=="undefined"&&currentLang==="en";
 [["1 วิ = 1 วัน","1 s = 1 day"],["ทัวร์ระบบดาวนี้","Tour this system"]].forEach(([th,e])=>{const[from,to]=en?[th,e]:[e,th];
 document.querySelectorAll("button").forEach(b=>{if(b.textContent.trim()===from)b.innerHTML=b.innerHTML.replace(from,to);});});},500);
 // แปลข้อความทุกจุดบนหน้าเว็บเมื่อเลือกภาษาอังกฤษ และคืนภาษาไทยเมื่อสลับกลับ
+// ข้อความที่วาดบน canvas (เช่น H-R diagram และกราฟ)
+const ft=CanvasRenderingContext2D.prototype.fillText;
+CanvasRenderingContext2D.prototype.fillText=function(t,...a){return ft.call(this,window.hzTr(t),...a);};
 const TH=/[\u0e00-\u0e7f]/;
 const fix=(root)=>{const en=typeof currentLang!=="undefined"&&currentLang==="en",w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
 while((n=w.nextNode())){if(en){if(TH.test(n.nodeValue)&&n.nodeValue.trim()!=="ไทย"){const t=window.hzTr(n.nodeValue);if(t!==n.nodeValue){n._th=n.nodeValue;n._en=t;n.nodeValue=t;}}}else if(n._th&&n.nodeValue===n._en)n.nodeValue=n._th;}};
