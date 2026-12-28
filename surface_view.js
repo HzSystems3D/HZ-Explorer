@@ -814,10 +814,24 @@
     startSurfaceLoop();
     bindLookControls();
     createJoystick();
+  createTimeControl();
   }
 
-  function exitSurfaceView() {
+  // ตัวคูณเวลา 1–10 เท่า และปุ่มหยุด
+function createTimeControl() {
+  window.HZSpeed = 1; window.HZPaused = false;
+  const box = document.createElement("div"); box.id = "surface-time";
+  box.style.cssText = "position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:86;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(15,23,42,.9);border:1px solid #475569;color:#fff;font-size:13px";
+  box.innerHTML = '<button type="button" style="width:44px;height:44px;border-radius:10px;background:#2563eb;font-size:16px">❚❚</button><input type="range" min="1" max="10" step="1" value="1" style="width:160px"><b style="min-width:34px">1x</b>';
+  const [btn, range, out] = box.children;
+  btn.onclick = () => { window.HZPaused = !window.HZPaused; btn.textContent = window.HZPaused ? "▶" : "❚❚"; };
+  range.oninput = () => { window.HZSpeed = +range.value; out.textContent = range.value + "x"; };
+  document.body.appendChild(box);
+}
+
+function exitSurfaceView() {
     document.getElementById("surface-joystick")?.remove();
+  document.getElementById("surface-time")?.remove();
     document.getElementById("surface-tags")?.remove();
     document.getElementById("surface-tag-toggle")?.remove();
     stick.x = stick.y = 0;
@@ -1236,8 +1250,8 @@
       // เริ่มเมื่อดาวฤกษ์ขึ้นสูงพอ แล้วหมุนท้องฟ้าให้ดาวอยู่มุมซ้ายบนของจอ
       {
         const at = (h) => u.clone().multiplyScalar(Math.cos(h)).addScaledVector(west, Math.sin(h)).multiplyScalar(Math.cos(dec)).addScaledVector(pole, -Math.sin(dec));
-        let h0 = -Math.PI / 2; while (h0 < -0.5 && at(h0).y < 0.27) h0 += 0.02;
-        if (profile.tidalLocked) h0 = 0.45;
+        let h0 = 0, best = 9;
+        for (let h = -Math.PI; h < Math.PI; h += 0.02) { const e = Math.abs(at(h).y - 0.22) + (h > 0 ? 0.02 : 0); if (e < best) { best = e; h0 = h; } }
         const d = at(h0), hf = Math.atan(Math.tan(THREE.MathUtils.degToRad((surfaceCamera.fov || 60) / 2)) * (innerWidth / innerHeight));
         const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(d.x, -d.z) + hf * 0.65);
         u.applyQuaternion(q); west.applyQuaternion(q); pole.applyQuaternion(q);
@@ -1362,8 +1376,10 @@
       const duskTop = new THREE.Color(dTop), duskHor = new THREE.Color(dHor);
       const nightTop = new THREE.Color(0x02040c), nightHor = new THREE.Color(0x0a1022);
       const sunBase = sunLight.color.clone(), discBase = star.material.color.clone(), warm = new THREE.Color(dSun);
+      let simT = 0, lastT = performance.now();
       dayTick = () => {
-        const h = window.HZHour != null && !profile.tidalLocked ? window.HZHour : profile.tidalLocked ? 0.45 : (window.HZStartHour ?? -0.45) + ((performance.now() - started) / 240000) * Math.PI * 2; // กลางวัน 2 นาที กลางคืน 2 นาที
+      const nowT = performance.now(); simT += (nowT - lastT) * (window.HZPaused ? 0 : window.HZSpeed || 1); lastT = nowT;
+        const h = window.HZHour != null && !profile.tidalLocked ? window.HZHour : profile.tidalLocked ? window.HZStartHour : (window.HZStartHour ?? -0.45) + (simT / 240000) * Math.PI * 2; // กลางวัน 2 นาที กลางคืน 2 นาที
         dir.copy(u).multiplyScalar(Math.cos(h)).addScaledVector(west, Math.sin(h)).multiplyScalar(Math.cos(dec)).addScaledVector(pole, -Math.sin(dec));
         const day = THREE.MathUtils.smoothstep(dir.y, -0.12, 0.2);
         star.position.copy(dir).multiplyScalar(D); glow.position.copy(star.position); glow.quaternion.copy(skyCamera.quaternion);
@@ -1384,7 +1400,7 @@
         const near = glare.uGlare.value * THREE.MathUtils.smoothstep(o.getWorldPosition(wp).normalize().dot(dir), 0.45, 0.99);
         o.material.opacity = starMat.opacity * (1 - 0.93 * near);
       });
-      const seconds = (performance.now() - started) / 1000;
+      const seconds = simT / 1000;
       orbiting.forEach((o) => { // ดาวบริวารโคจร ดวงในเร็วกว่า
         const a = o.a + seconds * o.speed;
         o.mesh.position.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(west, -Math.sin(a) * Math.cos(o.inc)).addScaledVector(pole, Math.sin(a) * Math.sin(o.inc)).normalize().multiplyScalar(o.r);
