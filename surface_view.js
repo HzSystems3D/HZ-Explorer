@@ -807,7 +807,8 @@
       <div class="text-[10px] text-slate-400 mt-1">ภูมิประเทศและสภาพพื้นผิวเป็นภาพจำลอง</div>
       <div class="text-[10px] text-slate-400 mt-1">ลากเพื่อมอง • จอยสติ๊ก / WASD / ลูกศรเพื่อเดิน</div>
     `;
-    document.body.appendChild(info);
+    if (window.hzTr) { info.innerHTML = hzTr(info.innerHTML); exitBtn.innerHTML = hzTr(exitBtn.innerHTML); }
+  document.body.appendChild(info);
 
     initSurfaceScene(profile);
     startSurfaceLoop();
@@ -1232,6 +1233,16 @@
       const day0 = (Date.now() - Date.UTC(new Date().getFullYear(), 2, 21)) / 86400000;
       const dec = THREE.MathUtils.degToRad(tilt) * Math.sin((day0 / 365.25) * Math.PI * 2);
       const u = new THREE.Vector3(0, Math.cos(lat), -Math.sin(lat)), west = new THREE.Vector3(1, 0, 0), pole = u.clone().cross(west).normalize();
+      // เริ่มเมื่อดาวฤกษ์ขึ้นสูงพอ แล้วหมุนท้องฟ้าให้ดาวอยู่มุมซ้ายบนของจอ
+      {
+        const at = (h) => u.clone().multiplyScalar(Math.cos(h)).addScaledVector(west, Math.sin(h)).multiplyScalar(Math.cos(dec)).addScaledVector(pole, -Math.sin(dec));
+        let h0 = -Math.PI / 2; while (h0 < -0.5 && at(h0).y < 0.27) h0 += 0.02;
+        if (profile.tidalLocked) h0 = 0.45;
+        const d = at(h0), hf = Math.atan(Math.tan(THREE.MathUtils.degToRad((surfaceCamera.fov || 60) / 2)) * (innerWidth / innerHeight));
+        const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(d.x, -d.z) + hf * 0.65);
+        u.applyQuaternion(q); west.applyQuaternion(q); pole.applyQuaternion(q);
+        window.HZStartHour = h0;
+      }
       const airlessSky = profile.atmosphere === "none";
       haloSprite.visible = core.visible = rays.visible = false;
       // แสงเรืองคำนวณในเชดเดอร์ ไม่ใช้รูปภาพ จึงไม่มีเม็ดสีเพี้ยน
@@ -1339,7 +1350,7 @@
         const en = String(m.name || "").toLowerCase();
         const [days, inc] = [["moon", 27.32, 5.1], ["phobos", 0.319, 1.1], ["deimos", 1.263, 1.8], ["ganymede", 7.155, 0.2], ["callisto", 16.69, 0.3], ["europa", 3.551, 0.5], ["enceladus", 1.37, 0], ["titan", 15.95, 0.3], ["rhea", 4.518, 0.3], ["triton", 5.877, 157], ["titania", 8.706, 0.1], ["oberon", 13.46, 0.1], ["io", 1.769, 0]]
           .find(([k]) => new RegExp("\\b" + k + "\\b").test(en))?.slice(1) || [3 + n * 4, 1];
-        orbiting.push({ mesh: moon, a: 0.9 + n * 2.4, r: moon.position.length(), inc: THREE.MathUtils.degToRad(inc), speed: 0.08 / days });
+        orbiting.push({ mesh: moon, a: Math.random() * Math.PI * 2, roll: (Math.random() - 0.5) * 2.6, r: moon.position.length(), inc: THREE.MathUtils.degToRad(inc), speed: 0.08 / days });
       });
       const base = { irr: skyMat.uniforms.uIrradiance.value, sun: sunLight.intensity, amb: ambient.intensity, fog: surfaceScene.fog.color.clone() };
       const started = performance.now(), dir = new THREE.Vector3();
@@ -1352,7 +1363,7 @@
       const nightTop = new THREE.Color(0x02040c), nightHor = new THREE.Color(0x0a1022);
       const sunBase = sunLight.color.clone(), discBase = star.material.color.clone(), warm = new THREE.Color(dSun);
       dayTick = () => {
-        const h = window.HZHour != null && !profile.tidalLocked ? window.HZHour : profile.tidalLocked ? 0.45 : -0.45 + ((performance.now() - started) / 240000) * Math.PI * 2; // กลางวัน 2 นาที กลางคืน 2 นาที
+        const h = window.HZHour != null && !profile.tidalLocked ? window.HZHour : profile.tidalLocked ? 0.45 : (window.HZStartHour ?? -0.45) + ((performance.now() - started) / 240000) * Math.PI * 2; // กลางวัน 2 นาที กลางคืน 2 นาที
         dir.copy(u).multiplyScalar(Math.cos(h)).addScaledVector(west, Math.sin(h)).multiplyScalar(Math.cos(dec)).addScaledVector(pole, -Math.sin(dec));
         const day = THREE.MathUtils.smoothstep(dir.y, -0.12, 0.2);
         star.position.copy(dir).multiplyScalar(D); glow.position.copy(star.position); glow.quaternion.copy(skyCamera.quaternion);
@@ -1382,7 +1393,8 @@
         const side = dm.addScaledVector(u, -c);
         if (side.lengthSq() < 1e-6) side.copy(west);
         const sep = THREE.MathUtils.degToRad(110) + Math.acos(c) * (70 / 180);
-        o.mesh.position.copy(u).multiplyScalar(Math.cos(sep)).addScaledVector(side.normalize(), Math.sin(sep)).multiplyScalar(o.r);
+        side.normalize().applyAxisAngle(u, o.roll); // สุ่มทิศของดาวบริวารแต่ละดวง
+          o.mesh.position.copy(u).multiplyScalar(Math.cos(sep)).addScaledVector(side.normalize(), Math.sin(sep)).multiplyScalar(o.r);
       });
       const box = surfaceRenderer.domElement.getBoundingClientRect();
       heavens.updateMatrixWorld(true); star.updateMatrixWorld();
