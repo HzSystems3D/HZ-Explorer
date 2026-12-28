@@ -1320,17 +1320,17 @@
             float band = exp(-b*b / (0.012 + 0.03 * pow(c, 4.0)));
             float cloud = pow(fbm(d * 9.0), 2.0) * 2.2, dust = smoothstep(0.42, 0.68, fbm(d * 14.0 + 5.0)) * exp(-b*b / 0.003);
             float v = band * cloud * (0.45 + 1.1 * pow(c, 3.0)) * (1.0 - 0.75 * dust);
-            gl_FragColor = vec4(mix(vec3(0.55, 0.65, 0.9), vec3(1.0, 0.85, 0.65), pow(c, 3.0)), v * uOp * 0.55);
+            gl_FragColor = vec4(mix(vec3(0.28, 0.5, 1.0), vec3(0.55, 0.72, 1.0), pow(c, 3.0)), v * uOp * 0.45);
           }`
       }));
       heavens.add(galaxy);
-      const sunDir = { value: new THREE.Vector3() };
+      const sunDir = { value: new THREE.Vector3() }, moonFade = { value: 1 };
       (profile.moons || []).slice(0, 5).forEach((m, n) => { // มีเฉพาะดาวบริวารที่ยืนยันแล้วของระบบสุริยะ
-        const moon = new THREE.Mesh(new THREE.SphereGeometry((n ? 0.4 : 1) * THREE.MathUtils.clamp(0.92 * skyR * (starRadius / D) * 1.25, skyR * 0.012, skyR * 0.022), 48, 32), new THREE.ShaderMaterial({
+        const moon = new THREE.Mesh(new THREE.SphereGeometry(Math.max(skyR * 0.0018, 0.92 * skyR * ((m.realRadiusEarth || 0.1) * 6371 / (m.realKm || 500000)) * ((starRadius / D) / Math.tan(THREE.MathUtils.degToRad((profile.angularDiameterDeg || 0.53) / 2)))), 48, 32), new THREE.ShaderMaterial({
           transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-          uniforms: { map: { value: createMoonTexture(m.color || "#c9ccd1") }, uSun: sunDir },
+          uniforms: { map: { value: createMoonTexture(m.color || "#c9ccd1") }, uSun: sunDir, uFade: moonFade },
           vertexShader: "varying vec2 p; varying vec3 n; void main(){ p = uv; n = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-          fragmentShader: "uniform sampler2D map; uniform vec3 uSun; varying vec2 p; varying vec3 n; void main(){ float lit = max(dot(normalize(n), uSun), 0.0); gl_FragColor = vec4(texture2D(map, p).rgb * (0.07 + 1.25 * pow(lit, 0.8)), 1.0); }"
+          fragmentShader: "uniform sampler2D map; uniform vec3 uSun; uniform float uFade; varying vec2 p; varying vec3 n; void main(){ float lit = max(dot(normalize(n), uSun), 0.0); gl_FragColor = vec4(texture2D(map, p).rgb * (0.04 + 1.15 * pow(lit, 0.8)) * uFade, 1.0); }"
         }));
         const a = 2.75 + n * 0.3; // อยู่เกือบตรงข้ามดาวฤกษ์ จึงขึ้นตอนกลางคืน
         moon.position.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(west, -Math.sin(a)).addScaledVector(pole, 0.12 * (n % 3)).normalize().multiplyScalar(skyR * 0.92);
@@ -1363,6 +1363,7 @@
         const high = Math.sqrt(THREE.MathUtils.clamp(dir.y / 0.5, 0, 1)); // ดาวยิ่งสูง แสงยิ่งแรง
         const dusk = airlessSky ? 0 : Math.max(0, 1 - Math.abs(dir.y - 0.06) / 0.42);
         sunDir.value.copy(dir);
+        moonFade.value = airlessSky ? 1 : 1 - 0.55 * day;
       glare.uSun.value.copy(dir);
       glare.uGlare.value = dir.y > -0.1 ? 1 : 0;
       heavens.updateMatrixWorld(true);
@@ -1376,6 +1377,12 @@
       orbiting.forEach((o) => { // ดาวบริวารโคจร ดวงในเร็วกว่า
         const a = o.a + seconds * o.speed;
         o.mesh.position.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(west, -Math.sin(a) * Math.cos(o.inc)).addScaledVector(pole, Math.sin(a) * Math.sin(o.inc)).normalize().multiplyScalar(o.r);
+        // บีบมุมห่างจากดาวฤกษ์ 0–180° ให้เหลือ 110–180° ดาวบริวารจึงไม่ไปอยู่ชิดดาวฤกษ์
+        const dm = o.mesh.position.clone().normalize(), c = THREE.MathUtils.clamp(dm.dot(u), -1, 1);
+        const side = dm.addScaledVector(u, -c);
+        if (side.lengthSq() < 1e-6) side.copy(west);
+        const sep = THREE.MathUtils.degToRad(110) + Math.acos(c) * (70 / 180);
+        o.mesh.position.copy(u).multiplyScalar(Math.cos(sep)).addScaledVector(side.normalize(), Math.sin(sep)).multiplyScalar(o.r);
       });
       const box = surfaceRenderer.domElement.getBoundingClientRect();
       heavens.updateMatrixWorld(true); star.updateMatrixWorld();
