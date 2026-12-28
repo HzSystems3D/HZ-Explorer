@@ -1,6 +1,6 @@
 // ทัวร์ระบบดาว • Radial Velocity • เขตเอื้อชีวิตตามอายุดาว
 (function () {
-  const el = (tag, css, text, parent = document.body) => { text = window.hzTr ? hzTr(text) : text; const e = document.createElement(tag); e.style.cssText = css || ""; if (text) e.textContent = text; parent.appendChild(e); return e; };
+  const el = (tag, css, text, parent = document.body) => { const e = document.createElement(tag); e.style.cssText = css || ""; if (text) e.textContent = text; parent.appendChild(e); return e; };
   const BTN = "padding:8px 12px;border-radius:8px;border:1px solid #475569;background:#161b22;color:#e6edf3;font-size:13px;cursor:pointer;";
   const num = (v) => { const n = parseFloat(String(v ?? "").replace(/,/g, "")); return Number.isFinite(n) ? n : null; };
   const auOf = (sys, p) => p._resolvedAU || resolvePlanetAU(sys, p);
@@ -16,8 +16,30 @@
     return join([year && "ค้นพบปี " + year, method && "วิธีค้นพบ " + method, p.temp && "อุณหภูมิ " + p.temp, p.mass && "มวล " + p.mass,
       p.realRadiusEarth && "รัศมี " + p.realRadiusEarth + " เท่าโลก", p.periodDays && "คาบ " + p.periodDays + " วัน", a && "ห่างดาว " + a.toFixed(3) + " AU",
       a && "รับแสง " + flux.toFixed(2) + " เท่าโลก (คำนวณ)", a && (a >= Math.sqrt(lum / 1.1) && a <= Math.sqrt(lum / 0.36) ? "อยู่ในเขตเอื้อชีวิต" : "อยู่นอกเขตเอื้อชีวิต"),
-      a && "โอกาสเห็นผ่านหน้าดาว " + (parseStarSolarRadius(sys) / (a * 215.03) * 100).toFixed(2) + "% (คำนวณ)", ...moreInfo(sys, p), p.desc]);
+      a && "โอกาสเห็นผ่านหน้าดาว " + (parseStarSolarRadius(sys) / (a * 215.03) * 100).toFixed(2) + "% (คำนวณ)", ...moreInfo(sys, p), ...more(sys, p), p.desc]);
   };
+
+  const tx = (th, en) => (currentLang === "en" ? en : th);
+  const MORE = [
+    [/พุธ|mercury/i, "แกนเหล็กกินรัศมีประมาณ 85% ของดาว  •  อุณหภูมิต่างกันราว 430 ถึง −180°C  •  ยาน MESSENGER และ BepiColombo ถูกส่งไปสำรวจ", "Iron core spans about 85% of its radius  •  Temperatures range from about 430 to −180°C  •  Explored by MESSENGER; BepiColombo was sent to study it"],
+    [/ศุกร์|venus/i, "บรรยากาศคาร์บอนไดออกไซด์หนาประมาณ 92 เท่าของโลก  •  ผิวร้อนราว 465°C จากเรือนกระจกรุนแรง  •  หมุนย้อนกลับทิศกับดาวเคราะห์ส่วนใหญ่", "CO2 atmosphere about 92 times Earth's pressure  •  Surface near 465°C from a strong greenhouse effect  •  Rotates backwards"],
+    [/^โลก$|^earth$/i, "น้ำปกคลุมผิวราว 71%  •  สนามแม่เหล็กช่วยกันลมสุริยะ  •  มีการเคลื่อนที่ของแผ่นเปลือกโลกซึ่งช่วยควบคุมคาร์บอน", "Water covers about 71%  •  A magnetic field deflects the solar wind  •  Plate tectonics helps regulate carbon"],
+    [/อังคาร|mars/i, "มีโอลิมปัสมอนส์ ภูเขาไฟสูงราว 22 กม.  •  มีน้ำแข็งที่ขั้วและร่องรอยน้ำในอดีต  •  ดวงจันทร์สองดวงคือโฟบอสและดีมอส", "Olympus Mons rises about 22 km  •  Polar ice and traces of ancient water  •  Two moons, Phobos and Deimos"],
+    [/พฤหัส|jupiter/i, "มวลมากกว่าดาวเคราะห์อื่นรวมกันราว 2.5 เท่า  •  จุดแดงใหญ่เป็นพายุที่ใหญ่กว่าโลก  •  ดวงจันทร์ยูโรปาอาจมีมหาสมุทรใต้น้ำแข็ง", "About 2.5 times the mass of all other planets combined  •  The Great Red Spot is a storm wider than Earth  •  Europa may hide an ocean under its ice"],
+    [/เสาร์|saturn/i, "วงแหวนส่วนใหญ่เป็นน้ำแข็ง กว้างมากแต่บาง  •  ความหนาแน่นเฉลี่ยต่ำกว่าน้ำ  •  ดวงจันทร์ไททันมีบรรยากาศหนาและทะเลมีเทน", "Rings are mostly ice, very wide but thin  •  Average density below water  •  Titan has a thick atmosphere and methane seas"],
+    [/ยูเรนัส|uranus/i, "แกนหมุนเอียงราว 98° เหมือนนอนตะแคง  •  เป็นดาวยักษ์น้ำแข็ง  •  ยานวอยเอเจอร์ 2 บินผ่านปี 1986", "Tilted about 98°, rolling on its side  •  An ice giant  •  Visited by Voyager 2 in 1986"],
+    [/เนปจูน|neptune/i, "ลมแรงได้ราว 2,000 กม./ชม.  •  ค้นพบจากการคำนวณในปี 1846  •  ดวงจันทร์ไทรทันโคจรย้อนทิศ", "Winds reach about 2,000 km/h  •  Predicted by calculation and found in 1846  •  Its moon Triton orbits backwards"],
+  ];
+  const more = (sys, p) => {
+    const hit = sys.id === "sol" && MORE.find((m) => m[0].test(p.name));
+    if (hit) return tx(hit[1], hit[2]).split("  •  ");
+    const R = num(p.realRadiusEarth), P = num(p.periodDays);
+    return [R && tx("ปริมาตรประมาณ " + (R ** 3).toFixed(1) + " เท่าโลก (คำนวณ)", "Volume about " + (R ** 3).toFixed(1) + " × Earth (calculated)"),
+      P && tx("หนึ่งปีของดาวนี้เท่ากับ " + (P / 365.25).toPrecision(2) + " ปีโลก", "One year here is " + (P / 365.25).toPrecision(2) + " Earth years")];
+  };
+  const BELT = () => tx(
+    "ตำแหน่ง: ระหว่างวงโคจรดาวอังคารกับดาวพฤหัสบดี ห่างดวงอาทิตย์ประมาณ 2.1–3.3 AU|ชั้นใน (2.06–2.5 AU): พบดาวเคราะห์น้อยชนิดหินซิลิเกต (S-type) มาก|ชั้นกลาง (2.5–2.82 AU): มีหินและคาร์บอนปะปนกัน|ชั้นนอก (2.82–3.28 AU): ส่วนใหญ่เป็นชนิดคาร์บอน (C-type) สีคล้ำ|องค์ประกอบ: C-type ราว 75%, S-type ราว 17% ที่เหลือรวมถึงชนิดโลหะ (M-type)|ดวงเด่น: ซีรีส (ดาวเคราะห์แคระ เส้นผ่านศูนย์กลางราว 940 กม.), เวสตา (ราว 525 กม.), พัลลัส และไฮเจีย|มวลรวมราว 3% ของดวงจันทร์ โดยสี่ดวงใหญ่รวมกันราวครึ่งหนึ่ง|กำเนิด: เศษวัตถุตั้งต้นจากยุคกำเนิดระบบสุริยะ แรงโน้มถ่วงของดาวพฤหัสบดีรบกวนจนรวมเป็นดาวเคราะห์ไม่ได้|ช่องว่างเคิร์กวูด: บริเวณที่มีวัตถุน้อย เกิดจากการสั่นพ้องกับดาวพฤหัสบดี เช่นที่ 2.50 และ 3.27 AU|แม้มีจำนวนมาก แต่ระยะห่างระหว่างกันไกลมาก ยานอวกาศผ่านได้โดยมีโอกาสชนต่ำ|การสำรวจ: ยาน Dawn ศึกษาเวสตา (2011) และซีรีส (2015)",
+    "Location: between Mars and Jupiter, about 2.1–3.3 AU from the Sun|Inner belt (2.06–2.5 AU): rich in stony silicate (S-type) asteroids|Middle belt (2.5–2.82 AU): a mix of stony and carbonaceous bodies|Outer belt (2.82–3.28 AU): mostly dark carbonaceous (C-type) bodies|Composition: about 75% C-type, 17% S-type; the rest includes metallic M-type|Notable: Ceres (dwarf planet, about 940 km), Vesta (about 525 km), Pallas and Hygiea|Total mass about 3% of the Moon; the four largest hold about half|Origin: leftover building blocks; Jupiter's gravity stopped them forming a planet|Kirkwood gaps: sparse zones caused by resonances with Jupiter, e.g. 2.50 and 3.27 AU|Though numerous, they are very far apart, so spacecraft rarely come close|Exploration: Dawn studied Vesta (2011) and Ceres (2015)").split("|");
 
   // ---------- ข้อมูลละเอียดของดาวเคราะห์ ----------
   const DAYS = [[/พุธ|mercury/i, "176 วันโลก"], [/ศุกร์|venus/i, "117 วันโลก"], [/^โลก$|^earth$/i, "24 ชั่วโมง"], [/อังคาร|mars/i, "24 ชม. 39 นาที"], [/พฤหัส|jupiter/i, "9 ชม. 56 นาที"], [/เสาร์|saturn/i, "ประมาณ 10 ชม. 34 นาที"], [/ยูเรนัส|uranus/i, "17 ชม. 14 นาที"], [/เนปจูน|neptune/i, "16 ชม. 6 นาที"]];
@@ -59,7 +81,7 @@
   };
 
   let tour = null;
-  function stopTour() {
+  function stopTour() { window.HZSound?.stop();
     if (!tour) return;
     const t = tour; tour = null; window.HZHour = null;
     cancelAnimationFrame(t.raf);
@@ -104,16 +126,14 @@
     const root = el("div", "position:fixed;inset:0;z-index:250;background:#010309;");
     const ui = el("div", "position:fixed;inset:0;z-index:300;pointer-events:none;");
     const flash = el("div", "position:absolute;inset:0;background:#000;opacity:0;", "", ui);
-    const caption = el("div", "position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:10px 14px;border-radius:12px;background:rgba(13,17,23,.82);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.6;", "", ui);
-    const exitTour = el("button", BTN + "position:absolute;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));border-radius:12px;padding:10px 16px;pointer-events:auto;", "✕ ออกจากการนำชม", ui); exitTour.onclick = stopTour;
-    // ปุ่มออกอยู่เหนือกรอบคำอธิบายเสมอ
-    new ResizeObserver(() => { const h = caption.offsetHeight; exitTour.style.bottom = `calc(${h ? h + 22 : 20}px + env(safe-area-inset-bottom))`; }).observe(caption);
+    const caption = el("div", "position:absolute;left:12px;right:12px;bottom:64px;padding:10px 14px;border-radius:12px;background:rgba(13,17,23,.82);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.6;", "", ui);
+    el("button", BTN + "position:absolute;right:28px;bottom:calc(20px + env(safe-area-inset-bottom));border-radius:12px;padding:10px 16px;pointer-events:auto;", "✕ ออกจากการนำชม", ui).onclick = stopTour;
     const side = el("div", "position:absolute;right:12px;width:min(34vw,380px);top:24px;bottom:70px;overflow:auto;padding:14px 16px;border-radius:14px;background:rgba(13,17,23,.86);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.5;pointer-events:auto;display:none;", "", ui);
     if (W < 700) side.style.cssText += "left:12px;width:auto;top:55%;";
     const showSide = (p, lines) => { side.innerHTML = ""; el("b", "display:block;font-size:17px;margin-bottom:6px;", p.name, side); (lines || planetInfo(sys, p).split("  •  ")).forEach((line) => el("div", "padding:5px 0;border-top:1px solid #21262d;", line, side)); side.style.display = ""; caption.style.display = "none"; };
-    const type = (title, text) => { text = window.hzTr ? hzTr(text) : text; say(title, ""); const span = caption.lastChild, chars = Array.from(text), rate = Math.max(22, chars.length / 17), t0 = performance.now(), mine = tour;
-      const id = setInterval(() => { const n = Math.floor((performance.now() - t0) * rate / 1000); span.textContent = chars.slice(0, n).join(""); if (n >= chars.length || tour !== mine) clearInterval(id); }, 40); };
-    const say = (title, body) => { if (window.hzTr) { title = hzTr(title); body = hzTr(body); } caption.style.display = ""; side.style.display = "none"; caption.innerHTML = ""; el("b", "display:block;font-size:15px;", title, caption); el("span", "", body, caption); };
+    const type = (title, text) => { say(title, ""); const span = caption.lastChild, chars = Array.from(window.TR ? TR(text) : text), rate = Math.max(22, chars.length / 17), t0 = performance.now(), mine = tour;
+      const id = setInterval(() => { const n = Math.floor((performance.now() - t0) * rate / 1000); if (n > span.textContent.length && n <= chars.length && tour === mine) window.HZSound?.tick(); span.textContent = chars.slice(0, n).join(""); if (n >= chars.length || tour !== mine) clearInterval(id); }, 40); };
+    const say = (title, body) => { caption.style.display = ""; side.style.display = "none"; caption.innerHTML = ""; el("b", "display:block;font-size:15px;", title, caption); el("span", "", body, caption); };
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(W, H); root.appendChild(renderer.domElement);
@@ -216,7 +236,7 @@
       });
     };
     let toPlanet = false;
-    const fly = (seconds, pos, target, arc = 0) => {
+    const fly = (seconds, pos, target, arc = 0) => { window.HZSound?.warp(seconds);
       const p0 = camera.position.clone(), l0 = look.clone();
       const d0 = look.clone().sub(p0).normalize(), len = l0.distanceTo(p0);
       return animate(t, seconds, (k) => { const s = toPlanet ? ease(ease(k)) : ease(k), turn = ease(Math.min(1, k * 1.6)); camera.position.lerpVectors(p0, pos, s); camera.position.y += Math.sin(Math.PI * s) * arc;
@@ -235,8 +255,32 @@
     await slide(1);
     await hold(15, new THREE.Vector3(), starView, 0.6, null, false);
 
+    // บินชมแถบดาวเคราะห์น้อย 20 วินาที (ขนาดและความหนาแน่นของหินขยายให้เห็น)
+    const beltTour = async () => {
+      const group = new THREE.Group(), r = 2.7 * unit, geo = new THREE.DodecahedronGeometry(1, 0);
+      const mats = [0x8b8178, 0x6b625a, 0xa39a8c].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true }));
+      for (let i = 0; i < 900; i++) {
+        const m = new THREE.Mesh(geo, mats[i % 3]), a = Math.random() * 0.4 - 0.03, d = r + (Math.random() - 0.5) * 120, k = 0.3 + Math.random() ** 4 * 5;
+        m.position.set(Math.cos(a) * d, (Math.random() - 0.5) * 60, Math.sin(a) * d);
+        m.scale.set(k, k * (0.6 + Math.random() * 0.5), k * (0.7 + Math.random() * 0.6)); m.rotation.set(a * 40, d, k);
+        group.add(m);
+      }
+      group.add(new THREE.AmbientLight(0xffffff, 0.35)); const lamp = new THREE.DirectionalLight(0xfff1d6, 0.9); lamp.position.set(-r, r / 3, 0); group.add(lamp);
+      scene.add(group);
+      const at = (a, y) => new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+      showSide({ name: tx("แถบดาวเคราะห์น้อย", "Asteroid Belt") }, BELT()); await slide(1);
+      window.HZSound?.warp(20);
+      await animate(t, 20, (k) => {
+        const a = k * 0.3; camera.position.copy(at(a, 6 + Math.sin(k * 9) * 8));
+        look.copy(at(a + 0.03, Math.sin(k * 5) * 4)); camera.lookAt(look); render();
+      });
+      await animate(t, 8, () => render());
+      scene.remove(group); geo.dispose(); mats.forEach((m) => m.dispose()); await slide(0, 1);
+    };
+
     let prev = new THREE.Vector3();
     for (const o of planets) {
+      if (sys.id === "sol" && /พฤหัส|jupiter/i.test(o.p.name)) await beltTour();
       // 2) บินไปหาดาว แล้วชมดาว 10 วินาที
       const leg = prev.distanceTo(o.group.position) / unit; prev = o.group.position;
       await slide(0, 1);
@@ -258,7 +302,7 @@
       await animate(t, 4, (k) => { camera.position.copy(rel).multiplyScalar(Math.pow(ratio, ease(k))).add(o.group.position); flash.style.opacity = ease(Math.max(0, (k - 0.6) / 0.4)); render(); });
       let landed = false;
       try {
-        window.HZHour = -Math.PI / 2; window.enterSurfaceView(o.p, sys); window.HZHour = window.HZStartHour ?? -Math.PI / 2;
+        window.HZHour = -Math.PI / 2; window.enterSurfaceView(o.p, sys);
         root.style.display = "none"; landed = true; type("พื้นผิวของ" + o.p.name, story(sys, o.p) + "  •  ลากบนหน้าจอเพื่อหันมองโดยรอบ");
       } catch (e) { console.warn("ทัวร์พื้นผิวไม่ได้", e); }
       await animate(t, 0.6, () => {});
@@ -266,7 +310,7 @@
       if (landed) {
         // กลางวัน 10 วิ → กลางคืน 10 วิ, ผู้ชมลากหน้าจอเพื่อหันมองเอง
         await animate(t, 20, (k) => {
-          window.HZHour = (window.HZStartHour ?? -Math.PI / 2) + k * Math.PI * 2;
+          window.HZHour = -Math.PI / 2 + k * Math.PI * 2;
         });
         await animate(t, 1, (k) => { flash.style.opacity = ease(k); });
         window.HZHour = null; window.exitSurfaceView();
@@ -378,7 +422,7 @@
 
   // ---------- วางปุ่มไว้ในจุดของแต่ละเครื่องมือ ----------
   el("style", "", "body.hz-touring #surface-joystick,body.hz-touring #surface-tag-toggle{display:none!important}", document.head);
-  const findButton = (text) => [...document.querySelectorAll("button")].find((b) => !b.dataset.hz && (b.textContent.includes(text) || (window.hzTr && b.textContent.includes(hzTr(text)))));
+  const findButton = (text) => [...document.querySelectorAll("button")].find((b) => !b.dataset.hz && [].concat(text).some((x) => b.textContent.includes(x)));
   const place = (key, anchorText, label, css, run) => {
     const anchor = findButton(anchorText);
     if (!anchor || anchor.parentElement.querySelector(`[data-hz="${key}"]`) || (key === "tour" && document.getElementById("btn-tour-float"))) return;
@@ -387,8 +431,8 @@
     anchor.after(b);
   };
   setInterval(() => {
-    place("tour", "ที่มาและสูตร", '<i class="fa-solid fa-rocket" style="color:#fff;margin-right:6px"></i>ทัวร์ระบบดาวนี้', BTN + "min-width:220px;font-size:15px;font-weight:700;background:#1f6feb;border-color:#388bfd;", () => startTour(currentSystemId));
+    place("tour", ["ที่มาและสูตร", "Sources"], '<i class="fa-solid fa-rocket" style="color:#fff;margin-right:6px"></i>ทัวร์ระบบดาวนี้', BTN + "min-width:220px;font-size:15px;font-weight:700;background:#1f6feb;border-color:#388bfd;", () => startTour(currentSystemId));
     place("rv", "(Transit)", "จำลอง Radial Velocity", "width:100%;margin-top:8px;", radialVelocity);
-    place("age", "เปรียบเทียบทั้ง 3", "อายุดาวกับเขต HZ", "width:100%;margin-top:6px;", habitableAge);
+    place("age", ["เปรียบเทียบทั้ง 3", "Compare all 3"], "อายุดาวกับเขต HZ", "width:100%;margin-top:6px;", habitableAge);
   }, 500);
 })();
