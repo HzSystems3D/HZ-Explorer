@@ -105,7 +105,7 @@
     const ui = el("div", "position:fixed;inset:0;z-index:300;pointer-events:none;");
     const flash = el("div", "position:absolute;inset:0;background:#000;opacity:0;", "", ui);
     const caption = el("div", "position:absolute;left:12px;right:12px;bottom:64px;padding:10px 14px;border-radius:12px;background:rgba(13,17,23,.82);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.6;", "", ui);
-    el("button", BTN + "position:absolute;right:110px;bottom:14px;pointer-events:auto;", "✕ ออกจากการนำชม", ui).onclick = stopTour;
+    el("button", BTN + "position:absolute;right:0;bottom:0;border-radius:12px 0 0 0;padding:8px 14px calc(8px + env(safe-area-inset-bottom));pointer-events:auto;", "✕ ออกจากการนำชม", ui).onclick = stopTour;
     const side = el("div", "position:absolute;right:12px;width:min(34vw,380px);top:24px;bottom:70px;overflow:auto;padding:14px 16px;border-radius:14px;background:rgba(13,17,23,.86);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.5;pointer-events:auto;display:none;", "", ui);
     if (W < 700) side.style.cssText += "left:12px;width:auto;top:55%;";
     const showSide = (p, lines) => { side.innerHTML = ""; el("b", "display:block;font-size:17px;margin-bottom:6px;", p.name, side); (lines || planetInfo(sys, p).split("  •  ")).forEach((line) => el("div", "padding:5px 0;border-top:1px solid #21262d;", line, side)); side.style.display = ""; caption.style.display = "none"; };
@@ -147,7 +147,7 @@
       (p.moons || []).slice(0, 4).forEach((m, n) => { const moon = new THREE.Mesh(new THREE.SphereGeometry(size * 0.14, 16, 16), new THREE.MeshStandardMaterial({ color: 0xb8b8b8, roughness: 1 })), d = size * (2.6 + n * 0.6); moon.position.set(Math.cos(n * 2) * d, 0, Math.sin(n * 2) * d); group.add(moon); });
       // เส้นทางที่กล้องมองดาว: ฝั่งกลางวัน เยื้องให้เห็นเงา
       const view = group.position.clone().add(group.position.clone().negate().normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.75).multiplyScalar(size / Math.sin(Math.atan(0.414 * Math.max(0.46, Math.min(0.68, 0.56 * Math.pow(R, 0.1))))))).add(new THREE.Vector3(0, size, 0));
-      const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(32, 32, (g) => { g.fillStyle = p.color || "#cbd5e1"; g.beginPath(); g.arc(16, 16, 14, 0, 7); g.fill(); }), sizeAttenuation: false, depthWrite: false }));
+      const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "#fff"); r.addColorStop(0.3, "#fff"); r.addColorStop(0.5, "rgba(255,255,255,0.35)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }), sizeAttenuation: false, depthWrite: false, depthTest: false, transparent: true }));
       dot.scale.set(0.005, 0.005, 1); group.add(dot);
       return { p, group, mesh, size, view, dot };
     });
@@ -195,7 +195,15 @@
       const now = performance.now() / 1000; plasma.uniforms.t.value = now; star.rotation.y = now * 0.3;
       if (corona.material && corona.material.uniforms) corona.material.uniforms.t.value = now;
       let gap = camera.position.length() - Rs;
-      planets.forEach((o) => { o.dot.visible = false; gap = Math.min(gap, camera.position.distanceTo(o.group.position) - o.size); });
+      planets.forEach((o) => {
+        // ดาวปลายทาง: เห็นเป็นจุดแสงนิ่ง แล้วค่อยจางเมื่อเข้าใกล้จนเห็นตัวดาว
+        const app = o.size / camera.position.distanceTo(o.group.position);
+        o.dot.visible = t.beacon === o && app < 0.06;
+        if (o.dot.visible) {
+          const near = Math.max(0, Math.min(1, (app - 0.004) / 0.056));
+          o.dot.material.color.set(0xffffff); o.dot.material.opacity = 1 - near;
+          o.dot.scale.setScalar(0.012 + near * 0.02);
+        } gap = Math.min(gap, camera.position.distanceTo(o.group.position) - o.size); });
       halo.visible = false; // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล
       camera.near = Math.max(1e-5, gap * 0.3); camera.updateProjectionMatrix();
       renderer.render(scene, camera);
@@ -231,11 +239,11 @@
       const leg = prev.distanceTo(o.group.position) / unit; prev = o.group.position;
       await slide(0, 1);
       say("กำลังเดินทางไปยัง" + o.p.name, `ระยะทาง ${leg.toFixed(3)} AU (ประมาณ ${(leg * 149.6).toLocaleString("th-TH", { maximumFractionDigits: 1 })} ล้านกิโลเมตร) ใช้เวลาจำลอง 8 วินาที อัตราเร็วเฉลี่ยคิดเป็น ${Math.round(leg * 499 / 8).toLocaleString("th-TH")} เท่าของอัตราเร็วแสง`);
-      await depart(look.clone(), o.group.position);
+      t.beacon = o; await depart(look.clone(), o.group.position);
       const gap = camera.position.distanceTo(o.view);
       toPlanet = true;
       await fly(8, o.view, o.group.position, Math.min(gap * 0.05, 200));
-      toPlanet = false;
+      toPlanet = false; t.beacon = null;
       showSide(o.p);
       await slide(1);
       await hold(10, o.group.position, o.view.clone().sub(o.group.position), 0.7, o.mesh);
@@ -371,7 +379,7 @@
   const findButton = (text) => [...document.querySelectorAll("button")].find((b) => !b.dataset.hz && b.textContent.includes(text));
   const place = (key, anchorText, label, css, run) => {
     const anchor = findButton(anchorText);
-    if (!anchor || anchor.parentElement.querySelector(`[data-hz="${key}"]`)) return;
+    if (!anchor || anchor.parentElement.querySelector(`[data-hz="${key}"]`) || (key === "tour" && document.getElementById("btn-tour-float"))) return;
     const b = document.createElement("button");
     b.type = "button"; b.dataset.hz = key; b.innerHTML = label; b.className = anchor.className; b.style.cssText = css; b.onclick = run;
     anchor.after(b);
