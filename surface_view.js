@@ -1226,7 +1226,12 @@
     // === กลางวัน/กลางคืน: ดาวหมุนรอบตัวเอง 1 รอบ = 4 นาที (ค่าจำลอง) ===
     {
       const D = star.position.length(), skyR = (skyScene.children[0].geometry.parameters.radius || D * 1.2) * 0.97;
-      const u = new THREE.Vector3(0, 0.5, -0.866), west = new THREE.Vector3(1, 0, 0), pole = u.clone().cross(west).normalize();
+      // ผู้สังเกตสมมติที่ละติจูด 15° เหนือ เดคลิเนชันของดาวฤกษ์ตามแกนเอียงและช่วงเวลาของปี (จำลอง)
+      const lat = THREE.MathUtils.degToRad(15), who = String(profile.hostName || "");
+      let tilt = (window.getAxialTilt && window.getAxialTilt({ name: who })) || 0; if (tilt > 90) tilt = 180 - tilt;
+      const day0 = (Date.now() - Date.UTC(new Date().getFullYear(), 2, 21)) / 86400000;
+      const dec = THREE.MathUtils.degToRad(tilt) * Math.sin((day0 / 365.25) * Math.PI * 2);
+      const u = new THREE.Vector3(0, Math.cos(lat), -Math.sin(lat)), west = new THREE.Vector3(1, 0, 0), pole = u.clone().cross(west).normalize();
       const airlessSky = profile.atmosphere === "none";
       haloSprite.visible = core.visible = rays.visible = false;
       // แสงเรืองคำนวณในเชดเดอร์ ไม่ใช้รูปภาพ จึงไม่มีเม็ดสีเพี้ยน
@@ -1348,7 +1353,7 @@
       const sunBase = sunLight.color.clone(), discBase = star.material.color.clone(), warm = new THREE.Color(dSun);
       dayTick = () => {
         const h = window.HZHour != null && !profile.tidalLocked ? window.HZHour : profile.tidalLocked ? 0.45 : -0.45 + ((performance.now() - started) / 240000) * Math.PI * 2; // กลางวัน 2 นาที กลางคืน 2 นาที
-        dir.copy(u).multiplyScalar(Math.cos(h)).addScaledVector(west, Math.sin(h));
+        dir.copy(u).multiplyScalar(Math.cos(h)).addScaledVector(west, Math.sin(h)).multiplyScalar(Math.cos(dec)).addScaledVector(pole, -Math.sin(dec));
         const day = THREE.MathUtils.smoothstep(dir.y, -0.12, 0.2);
         star.position.copy(dir).multiplyScalar(D); glow.position.copy(star.position); glow.quaternion.copy(skyCamera.quaternion);
         star.visible = glow.visible = dir.y > -0.1;
