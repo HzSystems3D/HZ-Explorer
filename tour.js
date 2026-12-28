@@ -103,7 +103,7 @@
     let W = innerWidth, H = innerHeight;
     const root = el("div", "position:fixed;inset:0;z-index:250;background:#010309;");
     const ui = el("div", "position:fixed;inset:0;z-index:300;pointer-events:none;");
-    const flash = el("div", "position:absolute;inset:0;background:#fff;opacity:0;", "", ui);
+    const flash = el("div", "position:absolute;inset:0;background:#000;opacity:0;", "", ui);
     const caption = el("div", "position:absolute;left:12px;right:12px;bottom:64px;padding:10px 14px;border-radius:12px;background:rgba(13,17,23,.82);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.6;", "", ui);
     el("button", BTN + "position:absolute;right:110px;bottom:14px;pointer-events:auto;", "✕ ออกจากการนำชม", ui).onclick = stopTour;
     const side = el("div", "position:absolute;right:12px;width:min(34vw,380px);top:24px;bottom:70px;overflow:auto;padding:14px 16px;border-radius:14px;background:rgba(13,17,23,.86);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.5;pointer-events:auto;display:none;", "", ui);
@@ -161,6 +161,28 @@
     const onResize = () => { if (tour !== t) return removeEventListener("resize", onResize); W = innerWidth; H = innerHeight; renderer.setSize(W, H); camera.aspect = W / H; offset2(shift); };
     addEventListener("resize", onResize);
     const UP = new THREE.Vector3(0, 1, 0);
+    // ลากเพื่อหมุนดูรอบดาว
+    const cv = renderer.domElement; let drag = null, yaw = 0, pitch = 0;
+    cv.style.touchAction = "none";
+    cv.onpointerdown = (e) => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); };
+    cv.onpointermove = (e) => { if (!drag) return; yaw -= (e.clientX - drag[0]) * 0.006; pitch -= (e.clientY - drag[1]) * 0.006; drag = [e.clientX, e.clientY]; };
+    cv.onpointerup = cv.onpointercancel = () => (drag = null);
+    // ชมดาวตามเวลาที่กำหนด โดยหยุดนับเวลาขณะผู้ชมลาก และให้เวลาต่ออีกอย่างน้อย 3 วินาทีหลังปล่อย
+    const hold = (seconds, center, base, turn, spin) => new Promise((done) => {
+      let used = 0, last = performance.now(); yaw = pitch = 0;
+      const tick = (now) => {
+        if (tour !== t) return;
+        const dt = Math.min(0.1, (now - last) / 1000); last = now;
+        if (drag) used = Math.min(used, seconds - 3); else used += dt;
+        if (spin) spin.rotation.y += dt * 0.3;
+        const v = base.clone().applyAxisAngle(UP, yaw + turn * Math.min(1, used / seconds)), side2 = new THREE.Vector3().crossVectors(UP, v).normalize();
+        const elev = Math.asin(v.y / v.length()), tilt = Math.max(-1.3 + elev, Math.min(1.3 + elev, pitch));
+        pitch = tilt; v.applyAxisAngle(side2, tilt);
+        camera.position.copy(center).add(v); look.copy(center); render();
+        if (used < seconds) t.raf = requestAnimationFrame(tick); else { drag = null; done(); }
+      };
+      t.raf = requestAnimationFrame(tick);
+    });
     // ถอยออกจากดาวพร้อมค่อย ๆ หันไปยังดวงถัดไป
     const depart = (center, next) => { const rel = camera.position.clone().sub(center), d0 = look.clone().sub(camera.position).normalize();
       return animate(t, 3, (k) => { const s = ease(k); camera.position.copy(rel).applyAxisAngle(UP, s * 0.5).multiplyScalar(Math.pow(4, s)).add(center);
@@ -200,7 +222,7 @@
     toPlanet = true; await fly(6, starView, new THREE.Vector3()); toPlanet = false;
     showSide({ name: sys.star.name || sys.name }, starLines(sys));
     await slide(1);
-    await animate(t, 15, (k, dk) => { camera.position.copy(starView).applyAxisAngle(new THREE.Vector3(0, 1, 0), k * 0.6); render(); });
+    await hold(15, new THREE.Vector3(), starView, 0.6);
 
     let prev = new THREE.Vector3();
     for (const o of planets) {
@@ -215,29 +237,31 @@
       toPlanet = false;
       showSide(o.p);
       await slide(1);
-      const offset = o.view.clone().sub(o.group.position), up = new THREE.Vector3(0, 1, 0);
-      await animate(t, 10, (k, dk) => { o.mesh.rotation.y += dk * Math.PI; camera.position.copy(offset).applyAxisAngle(up, ease(k) * 0.7).add(o.group.position); render(); });
+      await hold(10, o.group.position, o.view.clone().sub(o.group.position), 0.7, o.mesh);
       // 3) บินเข้าใส่ดาว จอสว่าง 1 วินาที แล้วยืนบนดาว 40 วินาที
       const outside = camera.position.clone(), dive = outside.clone().sub(o.group.position).setLength(o.size * 1.2).add(o.group.position);
       await slide(0, 1);
       side.style.display = "none";
-      await fly(3.5, dive, o.group.position);
-      await animate(t, 0.5, (k) => { flash.style.opacity = k; });
+      const rel = outside.clone().sub(o.group.position), ratio = dive.distanceTo(o.group.position) / rel.length();
+      look.copy(o.group.position);
+      await animate(t, 4, (k) => { camera.position.copy(rel).multiplyScalar(Math.pow(ratio, ease(k))).add(o.group.position); flash.style.opacity = ease(Math.max(0, (k - 0.6) / 0.4)); render(); });
       let landed = false;
       try {
-        window.HZHour = -Math.PI; window.enterSurfaceView(o.p, sys);
+        window.HZHour = -Math.PI / 2; window.enterSurfaceView(o.p, sys);
         root.style.display = "none"; landed = true; type("พื้นผิวของ" + o.p.name, story(sys, o.p) + "  •  ลากบนหน้าจอเพื่อหันมองโดยรอบ");
       } catch (e) { console.warn("ทัวร์พื้นผิวไม่ได้", e); }
-      await animate(t, 0.5, (k) => { flash.style.opacity = 1 - k; });
+      await animate(t, 0.6, () => {});
+      await animate(t, 1.8, (k) => { flash.style.opacity = 1 - ease(k); });
       if (landed) {
         // กลางวัน 10 วิ → กลางคืน 10 วิ, ผู้ชมลากหน้าจอเพื่อหันมองเอง
         await animate(t, 20, (k) => {
           window.HZHour = -Math.PI / 2 + k * Math.PI * 2;
         });
+        await animate(t, 1, (k) => { flash.style.opacity = ease(k); });
         window.HZHour = null; window.exitSurfaceView();
       }
-      root.style.display = "";
-      await fly(1.5, outside, o.group.position);
+      root.style.display = ""; camera.position.copy(outside); look.copy(o.group.position); render();
+      await animate(t, 1.2, (k) => { flash.style.opacity = 1 - ease(k); render(); });
     }
 
     say("จบทัวร์ " + sys.name, "การเยี่ยมชมดาวเคราะห์ตั้งแต่วงในสุดถึงวงนอกสุดเสร็จสิ้นแล้ว");
