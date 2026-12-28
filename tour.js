@@ -165,6 +165,7 @@
         for (let n = 0; n < pos.count; n++) uv.setXY(n, (Math.hypot(pos.getX(n), pos.getY(n)) / size - 1.24) / 1.04, 0.5);
         const ring = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: get3DPlanetaryRingTexture(p), transparent: true, side: THREE.DoubleSide, depthWrite: false }));
         ring.rotation.x = Math.PI / 2; tilt.add(ring);
+        window.HZRingDust?.(ring, p, size);
       }
       (p.moons || []).slice(0, 4).forEach((m, n) => { const moon = new THREE.Mesh(new THREE.SphereGeometry(size * 0.14, 16, 16), new THREE.MeshStandardMaterial({ color: 0xb8b8b8, roughness: 1 })), d = size * (2.6 + n * 0.6); moon.position.set(Math.cos(n * 2) * d, 0, Math.sin(n * 2) * d); group.add(moon); });
       // เส้นทางที่กล้องมองดาว: ฝั่งกลางวัน เยื้องให้เห็นเงา
@@ -421,7 +422,7 @@
   }
 
   // ---------- วางปุ่มไว้ในจุดของแต่ละเครื่องมือ ----------
-  el("style", "", "body.hz-touring #surface-joystick,body.hz-touring #surface-tag-toggle{display:none!important}", document.head);
+  el("style", "", "body.hz-touring #surface-time,body.hz-touring #surface-joystick,body.hz-touring #surface-tag-toggle{display:none!important}", document.head);
   const findButton = (text) => [...document.querySelectorAll("button")].find((b) => !b.dataset.hz && [].concat(text).some((x) => b.textContent.includes(x)));
   const place = (key, anchorText, label, css, run) => {
     const anchor = anchorText[0] === "#" ? document.querySelector(anchorText) : findButton(anchorText);
