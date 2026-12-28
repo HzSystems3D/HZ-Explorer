@@ -251,13 +251,18 @@
       return place(a, c.r + side * (k * 2 + rand() * 75), c.y + (rand() - 0.62) * (k * 2 + 45), k);
     });
     addRocks(kit, group, heroes, 5, 4, owned);
-    addRocks(kit, group, scatter(900, 5, 16, 0.3, 125), 3, 3, owned);
-    addRocks(kit, group, scatter(5200, 1.2, 5.5, 0.34, 130), 2, 2, owned);
+    addRocks(kit, group, scatter(600, 5, 16, 0.3, 125), 3, 3, owned);
+    addRocks(kit, group, scatter(2800, 1.2, 5.5, 0.34, 130), 2, 2, owned);
     const dust = dustCloud(rand, 32000, 2.06, 3.28, (au) => au * unit, 130, true, 1.5, 0.5);
-    group.add(dust); owned.push(dust.geometry, dust.material);
-    const start = performance.now();
-    dust.onBeforeRender = () => (kit.material.uniforms.time.value = (performance.now() - start) / 1000);
-    dust.frustumCulled = false;
+    const start = performance.now(), tick = () => (kit.material.uniforms.time.value = (performance.now() - start) / 1000);
+    const all = dust.geometry.getAttribute("position"), parts = Array.from({ length: 16 }, () => []);
+    for (let i = 0; i < all.count; i += 2) { const x = all.getX(i), z = all.getZ(i); parts[Math.min(15, Math.floor((Math.atan2(z, x) / (Math.PI * 2) + 0.5) * 16))].push(x, all.getY(i), z); }
+    parts.forEach((list) => {
+      const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(list, 3)); geo.computeBoundingSphere();
+      const piece = new THREE.Points(geo, dust.material); piece.onBeforeRender = tick; group.add(piece); owned.push(geo);
+    });
+    group.children.forEach((m) => { if (m.isInstancedMesh) m.onBeforeRender = tick; });
+    dust.geometry.dispose(); owned.push(dust.material);
     return { group, path, dispose: () => { owned.forEach((o) => o.dispose()); kit.dispose(); } };
   };
   window.buildSystemBelt = buildSystemBelt;
