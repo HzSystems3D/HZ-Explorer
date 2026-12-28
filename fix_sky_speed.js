@@ -87,7 +87,7 @@
   // จอสัมผัสความละเอียดสูง: ลดความละเอียด 3D เล็กน้อย
   const afterStart = () => {
     if (navigator.maxTouchPoints && typeof renderer3D !== "undefined" && renderer3D) renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    setStarfieldMode("real"); // ท้องฟ้าเริ่มต้นเป็นท้องฟ้าจริง
+    setStarfieldMode(false); // พื้นหลังเริ่มต้นสีดำ
   };
   // engine เริ่มทำงานตอน DOMContentLoaded จึงต้องรอให้เริ่มก่อน
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", afterStart); else afterStart();
