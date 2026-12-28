@@ -1,6 +1,6 @@
 // ทัวร์ระบบดาว • Radial Velocity • เขตเอื้อชีวิตตามอายุดาว
 (function () {
-  const el = (tag, css, text, parent = document.body) => { const e = document.createElement(tag); e.style.cssText = css || ""; if (text) e.textContent = text; parent.appendChild(e); return e; };
+  const el = (tag, css, text, parent = document.body) => { text = window.hzTr ? hzTr(text) : text; const e = document.createElement(tag); e.style.cssText = css || ""; if (text) e.textContent = text; parent.appendChild(e); return e; };
   const BTN = "padding:8px 12px;border-radius:8px;border:1px solid #475569;background:#161b22;color:#e6edf3;font-size:13px;cursor:pointer;";
   const num = (v) => { const n = parseFloat(String(v ?? "").replace(/,/g, "")); return Number.isFinite(n) ? n : null; };
   const auOf = (sys, p) => p._resolvedAU || resolvePlanetAU(sys, p);
@@ -104,14 +104,16 @@
     const root = el("div", "position:fixed;inset:0;z-index:250;background:#010309;");
     const ui = el("div", "position:fixed;inset:0;z-index:300;pointer-events:none;");
     const flash = el("div", "position:absolute;inset:0;background:#000;opacity:0;", "", ui);
-    const caption = el("div", "position:absolute;left:12px;right:12px;bottom:64px;padding:10px 14px;border-radius:12px;background:rgba(13,17,23,.82);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.6;", "", ui);
-    el("button", BTN + "position:absolute;right:28px;bottom:calc(20px + env(safe-area-inset-bottom));border-radius:12px;padding:10px 16px;pointer-events:auto;", "✕ ออกจากการนำชม", ui).onclick = stopTour;
+    const caption = el("div", "position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:10px 14px;border-radius:12px;background:rgba(13,17,23,.82);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.6;", "", ui);
+    const exitTour = el("button", BTN + "position:absolute;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));border-radius:12px;padding:10px 16px;pointer-events:auto;", "✕ ออกจากการนำชม", ui); exitTour.onclick = stopTour;
+    // ปุ่มออกอยู่เหนือกรอบคำอธิบายเสมอ
+    new ResizeObserver(() => { const h = caption.offsetHeight; exitTour.style.bottom = `calc(${h ? h + 22 : 20}px + env(safe-area-inset-bottom))`; }).observe(caption);
     const side = el("div", "position:absolute;right:12px;width:min(34vw,380px);top:24px;bottom:70px;overflow:auto;padding:14px 16px;border-radius:14px;background:rgba(13,17,23,.86);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.5;pointer-events:auto;display:none;", "", ui);
     if (W < 700) side.style.cssText += "left:12px;width:auto;top:55%;";
     const showSide = (p, lines) => { side.innerHTML = ""; el("b", "display:block;font-size:17px;margin-bottom:6px;", p.name, side); (lines || planetInfo(sys, p).split("  •  ")).forEach((line) => el("div", "padding:5px 0;border-top:1px solid #21262d;", line, side)); side.style.display = ""; caption.style.display = "none"; };
-    const type = (title, text) => { say(title, ""); const span = caption.lastChild, chars = Array.from(text), rate = Math.max(22, chars.length / 17), t0 = performance.now(), mine = tour;
+    const type = (title, text) => { text = window.hzTr ? hzTr(text) : text; say(title, ""); const span = caption.lastChild, chars = Array.from(text), rate = Math.max(22, chars.length / 17), t0 = performance.now(), mine = tour;
       const id = setInterval(() => { const n = Math.floor((performance.now() - t0) * rate / 1000); span.textContent = chars.slice(0, n).join(""); if (n >= chars.length || tour !== mine) clearInterval(id); }, 40); };
-    const say = (title, body) => { caption.style.display = ""; side.style.display = "none"; caption.innerHTML = ""; el("b", "display:block;font-size:15px;", title, caption); el("span", "", body, caption); };
+    const say = (title, body) => { if (window.hzTr) { title = hzTr(title); body = hzTr(body); } caption.style.display = ""; side.style.display = "none"; caption.innerHTML = ""; el("b", "display:block;font-size:15px;", title, caption); el("span", "", body, caption); };
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(W, H); root.appendChild(renderer.domElement);
@@ -256,7 +258,7 @@
       await animate(t, 4, (k) => { camera.position.copy(rel).multiplyScalar(Math.pow(ratio, ease(k))).add(o.group.position); flash.style.opacity = ease(Math.max(0, (k - 0.6) / 0.4)); render(); });
       let landed = false;
       try {
-        window.HZHour = -Math.PI / 2; window.enterSurfaceView(o.p, sys);
+        window.HZHour = -Math.PI / 2; window.enterSurfaceView(o.p, sys); window.HZHour = window.HZStartHour ?? -Math.PI / 2;
         root.style.display = "none"; landed = true; type("พื้นผิวของ" + o.p.name, story(sys, o.p) + "  •  ลากบนหน้าจอเพื่อหันมองโดยรอบ");
       } catch (e) { console.warn("ทัวร์พื้นผิวไม่ได้", e); }
       await animate(t, 0.6, () => {});
@@ -264,7 +266,7 @@
       if (landed) {
         // กลางวัน 10 วิ → กลางคืน 10 วิ, ผู้ชมลากหน้าจอเพื่อหันมองเอง
         await animate(t, 20, (k) => {
-          window.HZHour = -Math.PI / 2 + k * Math.PI * 2;
+          window.HZHour = (window.HZStartHour ?? -Math.PI / 2) + k * Math.PI * 2;
         });
         await animate(t, 1, (k) => { flash.style.opacity = ease(k); });
         window.HZHour = null; window.exitSurfaceView();
