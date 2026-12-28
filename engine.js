@@ -51,6 +51,7 @@ function hideStrayOverlays() {
       el.contains(document.getElementById("ui-top-wrapper"))
     ) return;
     const rect = el.getBoundingClientRect();
+    if (!rect.width || el.id === "hza-panel" || el.id === "sys-info") return;
     const txt = (el.textContent || "").trim();
     if (rect.left < 180 && rect.top < 260 && rect.width < 220 && rect.height < 320 && txt.includes("ดาวเสาร์")) {
       el.style.display = "none";
