@@ -195,7 +195,7 @@
       if (corona.material && corona.material.uniforms) corona.material.uniforms.t.value = now;
       let gap = camera.position.length() - Rs;
       planets.forEach((o) => { o.dot.visible = false; gap = Math.min(gap, camera.position.distanceTo(o.group.position) - o.size); });
-      halo.visible = camera.position.length() > Rs * 150;
+      halo.visible = false; // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล
       camera.near = Math.max(1e-5, gap * 0.3); camera.updateProjectionMatrix();
       renderer.render(scene, camera);
       tags.forEach((g) => {
