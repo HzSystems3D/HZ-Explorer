@@ -1444,6 +1444,15 @@ function stepSolarActivity(dt, starRadius, starColorHex) {
 
 // --- Crisp Concentric Multi-Band Planetary Ring Texture Generator (3D) ---
 function get3DPlanetaryRingTexture(p) {
+  if (/jupiter|พฤหัส/i.test((p.id || "") + (p.name || ""))) {
+    if (!ringTextureCache3D.has("ring_jupiter_few")) {
+      const c = document.createElement("canvas"); c.width = 512; c.height = 16;
+      const g = c.getContext("2d");
+      [[0, 128, 0.1], [230, 100, 0.3], [410, 50, 0.18]].forEach(([x, w, a]) => { g.fillStyle = `rgba(185,152,122,${a})`; g.fillRect(x, 0, w, 16); });
+      ringTextureCache3D.set("ring_jupiter_few", new THREE.CanvasTexture(c));
+    }
+    return ringTextureCache3D.get("ring_jupiter_few");
+  }
   const biome = analyzePlanetComposition(p).biome;
   const key = `ring_${biome}_${p.id || p.name || "default"}`;
   if (ringTextureCache3D.has(key)) return ringTextureCache3D.get(key);
@@ -2333,19 +2342,24 @@ function toggleSettingsPanel(forceState) {
   }
 }
 
+let hzBg = "real", hzSky = null;
 function setStarfieldMode(enabled) {
-  showStarfield = !!enabled;
+  hzBg = enabled === "real" ? "real" : enabled ? "stars" : "black";
+  showStarfield = hzBg !== "black";
+  const btnReal = document.getElementById("btn-bg-real");
   const btnStars = document.getElementById("btn-bg-stars"), btnBlack = document.getElementById("btn-bg-black");
   if (btnStars && btnBlack) {
     btnStars.className = showStarfield ? "py-1.5 px-2 rounded-lg font-semibold text-[11px] bg-blue-600 text-white shadow transition-all flex items-center justify-center gap-1.5" : "py-1.5 px-2 rounded-lg font-semibold text-[11px] text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5";
     btnBlack.className = !showStarfield ? "py-1.5 px-2 rounded-lg font-semibold text-[11px] bg-blue-600 text-white shadow transition-all flex items-center justify-center gap-1.5" : "py-1.5 px-2 rounded-lg font-semibold text-[11px] text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5";
   }
+  const on = "py-1.5 px-2 rounded-lg font-semibold text-[11px] bg-blue-600 text-white shadow flex items-center justify-center gap-1.5", off = "py-1.5 px-2 rounded-lg font-semibold text-[11px] text-slate-400 hover:text-white flex items-center justify-center gap-1.5";
+  [[btnReal, "real"], [btnStars, "stars"], [btnBlack, "black"]].forEach(([b, k]) => { if (b) b.className = hzBg === k ? on : off; });
   const bgColor = showStarfield ? "#010206" : "#000000";
   document.documentElement.style.backgroundColor = bgColor;
   document.body.style.backgroundColor = bgColor;
   if (renderer3D) renderer3D.setClearColor(showStarfield ? 0x010206 : 0x000000, 1);
-  if (starGroup3D) starGroup3D.visible = showStarfield;
-  if (nebulaGroup3D) nebulaGroup3D.visible = showStarfield;
+  if (starGroup3D) starGroup3D.visible = hzBg === "stars";
+  if (nebulaGroup3D) nebulaGroup3D.visible = hzBg === "stars";
   if (galaxyGroup3D) galaxyGroup3D.visible = showStarfield;
 }
 
@@ -3404,7 +3418,11 @@ function render3D(dt) {
     controls3D.target.copy(targetPos); lastTrackedPos3D.copy(targetPos);
   }
 
-  controls3D.update(); updateOrbitLines3D(sys); update3DGravityGrid(); renderer3D.render(scene3D, camera3D);
+  controls3D.update(); updateOrbitLines3D(sys); update3DGravityGrid();
+  if (!hzSky && window.buildRealSky) { hzSky = window.buildRealSky(); scene3D.add(hzSky); }
+  if (hzSky) { hzSky.visible = hzBg === "real"; hzSky.position.copy(camera3D.position); hzSky.scale.setScalar(camera3D.far * 0.5); }
+  if (hzBg === "real") { if (starGroup3D) starGroup3D.visible = false; if (nebulaGroup3D) nebulaGroup3D.visible = false; }
+  renderer3D.render(scene3D, camera3D);
 
   if (showLabels) {
     const widthHalf = window.innerWidth / 2, heightHalf = window.innerHeight / 2;
@@ -3681,6 +3699,7 @@ function setupEventListeners() {
   bind("btn-close-settings", () => toggleSettingsPanel(false));
   bind("btn-lang-th", () => setLanguage("th"));
   bind("btn-lang-en", () => setLanguage("en"));
+  bind("btn-bg-real", () => setStarfieldMode("real"));
   bind("btn-bg-stars", () => setStarfieldMode(true));
   bind("btn-bg-black", () => setStarfieldMode(false));
   bind("btn-light-normal", () => setRealisticLighting(false));
