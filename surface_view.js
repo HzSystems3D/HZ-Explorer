@@ -822,9 +822,9 @@ function createTimeControl() {
   window.HZSpeed = 1; window.HZPaused = false;
   const box = document.createElement("div"); box.id = "surface-time";
   box.style.cssText = "position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:86;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(15,23,42,.9);border:1px solid #475569;color:#fff;font-size:13px";
-  box.innerHTML = '<button type="button" style="width:44px;height:44px;border-radius:10px;background:#2563eb;font-size:16px">❚❚</button><input type="range" min="1" max="10" step="1" value="1" style="width:160px"><b style="min-width:34px">1x</b>';
+  box.innerHTML = '<button type="button" style="width:44px;height:44px;border-radius:10px;background:#2563eb;"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" style="display:block;margin:auto"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><input type="range" min="1" max="10" step="1" value="1" style="width:160px"><b style="min-width:34px">1x</b>';
   const [btn, range, out] = box.children;
-  btn.onclick = () => { window.HZPaused = !window.HZPaused; btn.textContent = window.HZPaused ? "▶" : "❚❚"; };
+  btn.onclick = () => { window.HZPaused = !window.HZPaused; btn.innerHTML = window.HZPaused ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" style="display:block;margin:auto"><path d="M8 5l11 7-11 7z"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" style="display:block;margin:auto"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'; };
   range.oninput = () => { window.HZSpeed = +range.value; out.textContent = range.value + "x"; };
   document.body.appendChild(box);
 }
