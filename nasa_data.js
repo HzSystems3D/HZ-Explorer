@@ -4,10 +4,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "16 Cyg B",
     "type": "G3 V (NASA)",
     "discoveryYear": "1996",
-    "hzMin": 55.7,
-    "hzMax": 131.0,
-    "hzMinAU": 0.8407,
-    "hzMaxAU": 1.9773,
+    "hzMin": 70.6,
+    "hzMax": 124.5,
+    "hzMinAU": 1.065,
+    "hzMaxAU": 1.8795,
     "realAuScale": 135.0,
     "star": {
       "name": "16 Cyg B",
@@ -18,7 +18,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,750 K",
       "mass": "1.08 M☉",
       "displayRadius": "1.13 R☉",
-      "desc": "ความสว่าง 1.2511 L☉ | วงแหวน HZ: 0.8407 – 1.9773 AU"
+      "desc": "ความสว่าง 1.2511 L☉ | วงแหวน HZ: 1.065 – 1.8795 AU"
     },
     "planets": [
       {
@@ -46,10 +46,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "47 UMa",
     "type": "G0V (NASA)",
     "discoveryYear": "1996",
-    "hzMin": 26.0,
-    "hzMax": 67.1,
-    "hzMinAU": 0.9439,
-    "hzMaxAU": 2.2199,
+    "hzMin": 32.7,
+    "hzMax": 57.5,
+    "hzMinAU": 1.1869,
+    "hzMaxAU": 2.088,
     "realAuScale": 135.0,
     "star": {
       "name": "47 UMa",
@@ -60,7 +60,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,872 K",
       "mass": "1.06 M☉",
       "displayRadius": "1.21 R☉",
-      "desc": "ความสว่าง 1.5769 L☉ | วงแหวน HZ: 0.9439 – 2.2199 AU"
+      "desc": "ความสว่าง 1.5769 L☉ | วงแหวน HZ: 1.1869 – 2.088 AU"
     },
     "planets": [
       {
@@ -77,7 +77,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "804.08 M⊕",
         "radius": "13.2 R⊕",
         "temp": "215 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ 47 UMa โคจรที่ระยะ 2.1 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ 47 UMa ครบ 1 รอบในเวลา 1078.0 วันโลก"
       },
@@ -124,10 +124,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "55 Cnc",
     "type": "G8 V (NASA)",
     "discoveryYear": "1996",
-    "hzMin": 213.5,
-    "hzMax": 251.2,
-    "hzMinAU": 0.5992,
-    "hzMaxAU": 1.4091,
+    "hzMin": 279.4,
+    "hzMax": 502.3,
+    "hzMinAU": 0.7841,
+    "hzMaxAU": 1.4097,
     "realAuScale": 135.0,
     "star": {
       "name": "55 Cnc",
@@ -138,7 +138,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,172 K",
       "mass": "0.91 M☉",
       "displayRadius": "0.94 R☉",
-      "desc": "ความสว่าง 0.6354 L☉ | วงแหวน HZ: 0.5992 – 1.4091 AU"
+      "desc": "ความสว่าง 0.6354 L☉ | วงแหวน HZ: 0.7841 – 1.4097 AU"
     },
     "planets": [
       {
@@ -238,10 +238,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "55 Cnc B",
     "type": "M4.5 V (NASA)",
     "discoveryYear": "2025",
-    "hzMin": 84.3,
-    "hzMax": 154.8,
-    "hzMinAU": 0.0664,
-    "hzMaxAU": 0.1561,
+    "hzMin": 116.4,
+    "hzMax": 228.5,
+    "hzMinAU": 0.0917,
+    "hzMaxAU": 0.18,
     "realAuScale": 135.0,
     "star": {
       "name": "55 Cnc B",
@@ -252,7 +252,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,286 K",
       "mass": "0.26 M☉",
       "displayRadius": "0.27 R☉",
-      "desc": "ความสว่าง 0.0078 L☉ | วงแหวน HZ: 0.0664 – 0.1561 AU"
+      "desc": "ความสว่าง 0.0078 L☉ | วงแหวน HZ: 0.0917 – 0.18 AU"
     },
     "planets": [
       {
@@ -298,10 +298,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "BD+14 4559",
     "type": "K2 V (NASA)",
     "discoveryYear": "2009",
-    "hzMin": 73.3,
-    "hzMax": 172.5,
-    "hzMinAU": 0.52,
-    "hzMaxAU": 1.223,
+    "hzMin": 97.4,
+    "hzMax": 177.2,
+    "hzMinAU": 0.6907,
+    "hzMaxAU": 1.2569,
     "realAuScale": 135.0,
     "star": {
       "name": "BD+14 4559",
@@ -312,7 +312,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,864 K",
       "mass": "0.49 M☉",
       "displayRadius": "0.86 R☉",
-      "desc": "ความสว่าง 0.4786 L☉ | วงแหวน HZ: 0.52 – 1.223 AU"
+      "desc": "ความสว่าง 0.4786 L☉ | วงแหวน HZ: 0.6907 – 1.2569 AU"
     },
     "planets": [
       {
@@ -340,10 +340,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "BD+45 564",
     "type": "K1 (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 62.9,
-    "hzMax": 148.0,
-    "hzMinAU": 0.4747,
-    "hzMaxAU": 1.1164,
+    "hzMin": 83,
+    "hzMax": 150.2,
+    "hzMinAU": 0.6265,
+    "hzMaxAU": 1.1336,
     "realAuScale": 135.0,
     "star": {
       "name": "BD+45 564",
@@ -354,7 +354,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,004 K",
       "mass": "0.81 M☉",
       "displayRadius": "0.81 R☉",
-      "desc": "ความสว่าง 0.3989 L☉ | วงแหวน HZ: 0.4747 – 1.1164 AU"
+      "desc": "ความสว่าง 0.3989 L☉ | วงแหวน HZ: 0.6265 – 1.1336 AU"
     },
     "planets": [
       {
@@ -382,10 +382,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "BD+49 828",
     "type": "K0 (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 106.9,
-    "hzMax": 251.5,
-    "hzMinAU": 4.0833,
-    "hzMaxAU": 9.6034,
+    "hzMin": 141.5,
+    "hzMax": 256.6,
+    "hzMinAU": 5.4042,
+    "hzMaxAU": 9.8024,
     "realAuScale": 135.0,
     "star": {
       "name": "BD+49 828",
@@ -396,7 +396,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,943 K",
       "mass": "1.52 M☉",
       "displayRadius": "7.6 R☉",
-      "desc": "ความสว่าง 29.5121 L☉ | วงแหวน HZ: 4.0833 – 9.6034 AU"
+      "desc": "ความสว่าง 29.5121 L☉ | วงแหวน HZ: 5.4042 – 9.8024 AU"
     },
     "planets": [
       {
@@ -413,7 +413,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "508.5 M⊕",
         "radius": "13.5 R⊕",
         "temp": "321 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ BD+49 828 โคจรที่ระยะ 4.2 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ BD+49 828 ครบ 1 รอบในเวลา 2590.0 วันโลก"
       }
@@ -424,10 +424,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "BD+55 362",
     "type": "K3 (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 73.9,
-    "hzMax": 173.9,
-    "hzMinAU": 0.5242,
-    "hzMaxAU": 1.233,
+    "hzMin": 97.5,
+    "hzMax": 176.4,
+    "hzMinAU": 0.6916,
+    "hzMaxAU": 1.251,
     "realAuScale": 135.0,
     "star": {
       "name": "BD+55 362",
@@ -438,7 +438,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,012 K",
       "mass": "0.91 M☉",
       "displayRadius": "0.9 R☉",
-      "desc": "ความสว่าง 0.4865 L☉ | วงแหวน HZ: 0.5242 – 1.233 AU"
+      "desc": "ความสว่าง 0.4865 L☉ | วงแหวน HZ: 0.6916 – 1.251 AU"
     },
     "planets": [
       {
@@ -466,10 +466,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "BD-06 1339",
     "type": "K7/M0 V (NASA)",
     "discoveryYear": "2013",
-    "hzMin": 119.2,
-    "hzMax": 148.4,
-    "hzMinAU": 0.2317,
-    "hzMaxAU": 0.545,
+    "hzMin": 161.6,
+    "hzMax": 301.4,
+    "hzMinAU": 0.3142,
+    "hzMaxAU": 0.5858,
     "realAuScale": 135.0,
     "star": {
       "name": "BD-06 1339",
@@ -480,7 +480,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,324 K",
       "mass": "0.7 M☉",
       "displayRadius": "0.69 R☉",
-      "desc": "ความสว่าง 0.0951 L☉ | วงแหวน HZ: 0.2317 – 0.545 AU"
+      "desc": "ความสว่าง 0.0951 L☉ | วงแหวน HZ: 0.3142 – 0.5858 AU"
     },
     "planets": [
       {
@@ -526,10 +526,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "BD-08 2823",
     "type": "K3 V (NASA)",
     "discoveryYear": "2009",
-    "hzMin": 120.6,
-    "hzMax": 148.4,
-    "hzMinAU": 0.3656,
-    "hzMaxAU": 0.8599,
+    "hzMin": 160.5,
+    "hzMax": 292.7,
+    "hzMinAU": 0.4866,
+    "hzMaxAU": 0.8874,
     "realAuScale": 135.0,
     "star": {
       "name": "BD-08 2823",
@@ -540,7 +540,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,816 K",
       "mass": "0.5 M☉",
       "displayRadius": "0.71 R☉",
-      "desc": "ความสว่าง 0.2366 L☉ | วงแหวน HZ: 0.3656 – 0.8599 AU"
+      "desc": "ความสว่าง 0.2366 L☉ | วงแหวน HZ: 0.4866 – 0.8874 AU"
     },
     "planets": [
       {
@@ -586,10 +586,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "BD-11 4672",
     "type": "K7V (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 53.1,
-    "hzMax": 89.3,
-    "hzMinAU": 0.2978,
-    "hzMaxAU": 0.7004,
+    "hzMin": 71.4,
+    "hzMax": 131.8,
+    "hzMinAU": 0.4006,
+    "hzMaxAU": 0.7392,
     "realAuScale": 135.0,
     "star": {
       "name": "BD-11 4672",
@@ -600,7 +600,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,550 K",
       "mass": "0.65 M☉",
       "displayRadius": "0.64 R☉",
-      "desc": "ความสว่าง 0.157 L☉ | วงแหวน HZ: 0.2978 – 0.7004 AU"
+      "desc": "ความสว่าง 0.157 L☉ | วงแหวน HZ: 0.4006 – 0.7392 AU"
     },
     "planets": [
       {
@@ -617,7 +617,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "15.37 M⊕",
         "radius": "4.04 R⊕",
         "temp": "320 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ BD-11 4672 โคจรที่ระยะ 0.3 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ BD-11 4672 ครบ 1 รอบในเวลา 74.2 วันโลก"
       },
@@ -646,10 +646,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "BEBOP-3",
     "type": "N/A (NASA)",
     "discoveryYear": "2025",
-    "hzMin": 89.0,
-    "hzMax": 209.3,
-    "hzMinAU": 1.1685,
-    "hzMaxAU": 2.7481,
+    "hzMin": 110.8,
+    "hzMax": 194.2,
+    "hzMinAU": 1.455,
+    "hzMaxAU": 2.5499,
     "realAuScale": 135.0,
     "star": {
       "name": "BEBOP-3",
@@ -660,7 +660,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,033 K",
       "mass": "1.08 M☉",
       "displayRadius": "1.41 R☉",
-      "desc": "ความสว่าง 2.4166 L☉ | วงแหวน HZ: 1.1685 – 2.7481 AU"
+      "desc": "ความสว่าง 2.4166 L☉ | วงแหวน HZ: 1.455 – 2.5499 AU"
     },
     "planets": [
       {
@@ -677,7 +677,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "177.35 M⊕",
         "radius": "14.2 R⊕",
         "temp": "288 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ BEBOP-3 โคจรที่ระยะ 1.444 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ BEBOP-3 ครบ 1 รอบในเวลา 547.0 วันโลก"
       }
@@ -688,10 +688,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "BEBOP-4 A",
     "type": "G3 V (NASA)",
     "discoveryYear": "2025",
-    "hzMin": 61.2,
-    "hzMax": 143.9,
-    "hzMinAU": 2.0215,
-    "hzMaxAU": 4.7543,
+    "hzMin": 77.8,
+    "hzMax": 137.4,
+    "hzMinAU": 2.5683,
+    "hzMaxAU": 4.5387,
     "realAuScale": 135.0,
     "star": {
       "name": "BEBOP-4 A",
@@ -702,7 +702,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,701 K",
       "mass": "1.51 M☉",
       "displayRadius": "2.76 R☉",
-      "desc": "ความสว่าง 7.2332 L☉ | วงแหวน HZ: 2.0215 – 4.7543 AU"
+      "desc": "ความสว่าง 7.2332 L☉ | วงแหวน HZ: 2.5683 – 4.5387 AU"
     },
     "planets": [
       {
@@ -730,10 +730,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "bet Pic",
     "type": "A6 V (NASA)",
     "discoveryYear": "2008",
-    "hzMin": 53.2,
-    "hzMax": 103.6,
-    "hzMinAU": 2.2512,
-    "hzMaxAU": 5.2946,
+    "hzMin": 62.2,
+    "hzMax": 107.2,
+    "hzMinAU": 2.6306,
+    "hzMaxAU": 4.5379,
     "realAuScale": 135.0,
     "star": {
       "name": "bet Pic",
@@ -744,7 +744,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "8,039 K",
       "mass": "1.79 M☉",
       "displayRadius": "1.54 R☉",
-      "desc": "ความสว่าง 8.9706 L☉ | วงแหวน HZ: 2.2512 – 5.2946 AU"
+      "desc": "ความสว่าง 8.9706 L☉ | วงแหวน HZ: 2.6306 – 4.5379 AU"
     },
     "planets": [
       {
@@ -808,10 +808,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "EPIC 201238110",
     "type": "N/A (NASA)",
     "discoveryYear": "2019",
-    "hzMin": 108.2,
-    "hzMax": 254.5,
-    "hzMinAU": 0.1324,
-    "hzMaxAU": 0.3114,
+    "hzMin": 148.9,
+    "hzMax": 288,
+    "hzMinAU": 0.1822,
+    "hzMaxAU": 0.3524,
     "realAuScale": 135.0,
     "star": {
       "name": "EPIC 201238110",
@@ -822,7 +822,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,587 K",
       "mass": "0.41 M☉",
       "displayRadius": "0.37 R☉",
-      "desc": "ความสว่าง 0.031 L☉ | วงแหวน HZ: 0.1324 – 0.3114 AU"
+      "desc": "ความสว่าง 0.031 L☉ | วงแหวน HZ: 0.1822 – 0.3524 AU"
     },
     "planets": [
       {
@@ -839,7 +839,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "4.16 M⊕",
         "radius": "1.87 R⊕",
         "temp": "291 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ EPIC 201238110 โคจรที่ระยะ 0.135 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ EPIC 201238110 ครบ 1 รอบในเวลา 28.2 วันโลก"
       }
@@ -850,10 +850,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "G 261-6",
     "type": "M5.5 V (NASA)",
     "discoveryYear": "2025",
-    "hzMin": 108.1,
-    "hzMax": 254.3,
-    "hzMinAU": 0.0292,
-    "hzMaxAU": 0.0687,
+    "hzMin": 149.6,
+    "hzMax": 298.8,
+    "hzMinAU": 0.0404,
+    "hzMaxAU": 0.0807,
     "realAuScale": 135.0,
     "star": {
       "name": "G 261-6",
@@ -864,7 +864,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "2,907 K",
       "mass": "0.12 M☉",
       "displayRadius": "0.15 R☉",
-      "desc": "ความสว่าง 0.0015 L☉ | วงแหวน HZ: 0.0292 – 0.0687 AU"
+      "desc": "ความสว่าง 0.0015 L☉ | วงแหวน HZ: 0.0404 – 0.0807 AU"
     },
     "planets": [
       {
@@ -881,7 +881,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "1.37 M⊕",
         "radius": "1.1 R⊕",
         "temp": "322 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ G 261-6 โคจรที่ระยะ 0.03 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ G 261-6 ครบ 1 รอบในเวลา 5.5 วันโลก"
       }
@@ -892,10 +892,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 96",
     "type": "M2 (NASA)",
     "discoveryYear": "2018",
-    "hzMin": 84.7,
-    "hzMax": 199.1,
-    "hzMinAU": 0.224,
-    "hzMaxAU": 0.5268,
+    "hzMin": 116.2,
+    "hzMax": 222.6,
+    "hzMinAU": 0.3074,
+    "hzMaxAU": 0.5887,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 96",
@@ -906,7 +906,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,785 K",
       "mass": "0.6 M☉",
       "displayRadius": "0.58 R☉",
-      "desc": "ความสว่าง 0.0888 L☉ | วงแหวน HZ: 0.224 – 0.5268 AU"
+      "desc": "ความสว่าง 0.0888 L☉ | วงแหวน HZ: 0.3074 – 0.5887 AU"
     },
     "planets": [
       {
@@ -923,7 +923,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "19.66 M⊕",
         "radius": "4.67 R⊕",
         "temp": "258 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ GJ 96 โคจรที่ระยะ 0.291 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ GJ 96 ครบ 1 รอบในเวลา 73.9 วันโลก"
       }
@@ -934,10 +934,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 163",
     "type": "M (NASA)",
     "discoveryYear": "2013",
-    "hzMin": 78.6,
-    "hzMax": 119.6,
-    "hzMinAU": 0.1052,
-    "hzMaxAU": 0.2474,
+    "hzMin": 108.3,
+    "hzMax": 210.5,
+    "hzMinAU": 0.145,
+    "hzMaxAU": 0.2817,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 163",
@@ -948,7 +948,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,500 K",
       "mass": "0.4 M☉",
       "displayRadius": "0.41 R☉",
-      "desc": "ความสว่าง 0.0196 L☉ | วงแหวน HZ: 0.1052 – 0.2474 AU"
+      "desc": "ความสว่าง 0.0196 L☉ | วงแหวน HZ: 0.145 – 0.2817 AU"
     },
     "planets": [
       {
@@ -983,7 +983,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "6.8 M⊕",
         "radius": "2.5 R⊕",
         "temp": "305 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ GJ 163 โคจรที่ระยะ 0.125 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ GJ 163 ครบ 1 รอบในเวลา 25.6 วันโลก"
       },
@@ -1012,10 +1012,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 180",
     "type": "M3 (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 43.5,
-    "hzMax": 139.9,
-    "hzMinAU": 0.0857,
-    "hzMaxAU": 0.2016,
+    "hzMin": 60,
+    "hzMax": 117.4,
+    "hzMinAU": 0.1183,
+    "hzMaxAU": 0.2312,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 180",
@@ -1026,7 +1026,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,371 K",
       "mass": "0.43 M☉",
       "displayRadius": "0.41 R☉",
-      "desc": "ความสว่าง 0.013 L☉ | วงแหวน HZ: 0.0857 – 0.2016 AU"
+      "desc": "ความสว่าง 0.013 L☉ | วงแหวน HZ: 0.1183 – 0.2312 AU"
     },
     "planets": [
       {
@@ -1043,7 +1043,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "6.49 M⊕",
         "radius": "2.43 R⊕",
         "temp": "344 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ GJ 180 โคจรที่ระยะ 0.092 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ GJ 180 ครบ 1 รอบในเวลา 17.1 วันโลก"
       },
@@ -1090,10 +1090,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 251",
     "type": "M3.0 V (NASA)",
     "discoveryYear": "2020",
-    "hzMin": 65.5,
-    "hzMax": 151.6,
-    "hzMinAU": 0.0936,
-    "hzMaxAU": 0.2201,
+    "hzMin": 90.4,
+    "hzMax": 177,
+    "hzMinAU": 0.1292,
+    "hzMaxAU": 0.2529,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 251",
@@ -1104,7 +1104,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,342 K",
       "mass": "0.35 M☉",
       "displayRadius": "0.36 R☉",
-      "desc": "ความสว่าง 0.0155 L☉ | วงแหวน HZ: 0.0936 – 0.2201 AU"
+      "desc": "ความสว่าง 0.0155 L☉ | วงแหวน HZ: 0.1292 – 0.2529 AU"
     },
     "planets": [
       {
@@ -1150,10 +1150,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 273",
     "type": "M3.5 (NASA)",
     "discoveryYear": "2017",
-    "hzMin": 114.5,
-    "hzMax": 198.6,
-    "hzMinAU": 0.0705,
-    "hzMaxAU": 0.1658,
+    "hzMin": 158,
+    "hzMax": 308.7,
+    "hzMinAU": 0.0973,
+    "hzMaxAU": 0.1901,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 273",
@@ -1164,7 +1164,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,382 K",
       "mass": "0.29 M☉",
       "displayRadius": "0.29 R☉",
-      "desc": "ความสว่าง 0.0088 L☉ | วงแหวน HZ: 0.0705 – 0.1658 AU"
+      "desc": "ความสว่าง 0.0088 L☉ | วงแหวน HZ: 0.0973 – 0.1901 AU"
     },
     "planets": [
       {
@@ -1199,7 +1199,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "2.89 M⊕",
         "radius": "1.51 R⊕",
         "temp": "292 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ GJ 273 โคจรที่ระยะ 0.091 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ GJ 273 ครบ 1 รอบในเวลา 18.6 วันโลก"
       }
@@ -1210,10 +1210,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 357",
     "type": "M2.5 V (NASA)",
     "discoveryYear": "2019",
-    "hzMin": 126.9,
-    "hzMax": 194.9,
-    "hzMinAU": 0.0948,
-    "hzMaxAU": 0.223,
+    "hzMin": 174.8,
+    "hzMax": 339.6,
+    "hzMinAU": 0.1306,
+    "hzMaxAU": 0.2537,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 357",
@@ -1224,7 +1224,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,505 K",
       "mass": "0.34 M☉",
       "displayRadius": "0.34 R☉",
-      "desc": "ความสว่าง 0.0159 L☉ | วงแหวน HZ: 0.0948 – 0.223 AU"
+      "desc": "ความสว่าง 0.0159 L☉ | วงแหวน HZ: 0.1306 – 0.2537 AU"
     },
     "planets": [
       {
@@ -1288,10 +1288,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 367",
     "type": "M V (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 178.3,
-    "hzMax": 216.3,
-    "hzMinAU": 0.1276,
-    "hzMaxAU": 0.3,
+    "hzMin": 245.5,
+    "hzMax": 476.1,
+    "hzMinAU": 0.1757,
+    "hzMaxAU": 0.3407,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 367",
@@ -1302,7 +1302,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,535 K",
       "mass": "0.45 M☉",
       "displayRadius": "0.46 R☉",
-      "desc": "ความสว่าง 0.0288 L☉ | วงแหวน HZ: 0.1276 – 0.3 AU"
+      "desc": "ความสว่าง 0.0288 L☉ | วงแหวน HZ: 0.1757 – 0.3407 AU"
     },
     "planets": [
       {
@@ -1355,7 +1355,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "6.03 M⊕",
         "radius": "2.33 R⊕",
         "temp": "263 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ GJ 367 โคจรที่ระยะ 0.159 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ GJ 367 ครบ 1 รอบในเวลา 34.4 วันโลก"
       }
@@ -1366,10 +1366,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 422",
     "type": "M3.5 V (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 78.1,
-    "hzMax": 183.7,
-    "hzMinAU": 0.0788,
-    "hzMaxAU": 0.1854,
+    "hzMin": 107.9,
+    "hzMax": 211.4,
+    "hzMinAU": 0.1089,
+    "hzMaxAU": 0.2133,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 422",
@@ -1380,7 +1380,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,323 K",
       "mass": "0.35 M☉",
       "displayRadius": "0.37 R☉",
-      "desc": "ความสว่าง 0.011 L☉ | วงแหวน HZ: 0.0788 – 0.1854 AU"
+      "desc": "ความสว่าง 0.011 L☉ | วงแหวน HZ: 0.1089 – 0.2133 AU"
     },
     "planets": [
       {
@@ -1408,10 +1408,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 433",
     "type": "M2V (NASA)",
     "discoveryYear": "2013",
-    "hzMin": 68.5,
-    "hzMax": 95.4,
-    "hzMinAU": 0.1063,
-    "hzMaxAU": 0.25,
+    "hzMin": 94.5,
+    "hzMax": 183.8,
+    "hzMinAU": 0.1466,
+    "hzMaxAU": 0.2853,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 433",
@@ -1422,7 +1422,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,461 K",
       "mass": "0.48 M☉",
       "displayRadius": "0.5 R☉",
-      "desc": "ความสว่าง 0.02 L☉ | วงแหวน HZ: 0.1063 – 0.25 AU"
+      "desc": "ความสว่าง 0.02 L☉ | วงแหวน HZ: 0.1466 – 0.2853 AU"
     },
     "planets": [
       {
@@ -1486,10 +1486,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 536",
     "type": "M1 V (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 138.2,
-    "hzMax": 223.8,
-    "hzMinAU": 0.1583,
-    "hzMaxAU": 0.3724,
+    "hzMin": 190.2,
+    "hzMax": 366.9,
+    "hzMinAU": 0.2179,
+    "hzMaxAU": 0.4203,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 536",
@@ -1500,7 +1500,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,641 K",
       "mass": "0.53 M☉",
       "displayRadius": "0.53 R☉",
-      "desc": "ความสว่าง 0.0444 L☉ | วงแหวน HZ: 0.1583 – 0.3724 AU"
+      "desc": "ความสว่าง 0.0444 L☉ | วงแหวน HZ: 0.2179 – 0.4203 AU"
     },
     "planets": [
       {
@@ -1535,7 +1535,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "5.89 M⊕",
         "radius": "2.3 R⊕",
         "temp": "290 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ GJ 536 โคจรที่ระยะ 0.162 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ GJ 536 ครบ 1 รอบในเวลา 32.8 วันโลก"
       }
@@ -1546,10 +1546,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 667 C",
     "type": "M1.5 V (NASA)",
     "discoveryYear": "2012",
-    "hzMin": 105.5,
-    "hzMax": 188.8,
-    "hzMinAU": 0.088,
-    "hzMaxAU": 0.207,
+    "hzMin": 145.7,
+    "hzMax": 285,
+    "hzMinAU": 0.1215,
+    "hzMaxAU": 0.2377,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 667 C",
@@ -1560,7 +1560,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,350 K",
       "mass": "0.33 M☉",
       "displayRadius": "0.35 R☉",
-      "desc": "ความสว่าง 0.0137 L☉ | วงแหวน HZ: 0.088 – 0.207 AU"
+      "desc": "ความสว่าง 0.0137 L☉ | วงแหวน HZ: 0.1215 – 0.2377 AU"
     },
     "planets": [
       {
@@ -1631,7 +1631,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "2.7 M⊕",
         "radius": "1.45 R⊕",
         "temp": "189 K",
-        "habitable": false,
+        "habitable": true,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ GJ 667 C โคจรที่ระยะ 0.213 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ GJ 667 C ครบ 1 รอบในเวลา 62.2 วันโลก"
       },
@@ -1660,10 +1660,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 687",
     "type": "M3.0V (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 35.5,
-    "hzMax": 73.3,
-    "hzMinAU": 0.1097,
-    "hzMaxAU": 0.2579,
+    "hzMin": 49,
+    "hzMax": 95.5,
+    "hzMinAU": 0.1514,
+    "hzMaxAU": 0.2952,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 687",
@@ -1674,7 +1674,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,413 K",
       "mass": "0.4 M☉",
       "displayRadius": "0.42 R☉",
-      "desc": "ความสว่าง 0.0213 L☉ | วงแหวน HZ: 0.1097 – 0.2579 AU"
+      "desc": "ความสว่าง 0.0213 L☉ | วงแหวน HZ: 0.1514 – 0.2952 AU"
     },
     "planets": [
       {
@@ -1720,10 +1720,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 876",
     "type": "M2.5V (NASA)",
     "discoveryYear": "1998",
-    "hzMin": 169.9,
-    "hzMax": 242.7,
-    "hzMinAU": 0.0837,
-    "hzMaxAU": 0.1968,
+    "hzMin": 234.7,
+    "hzMax": 460.6,
+    "hzMinAU": 0.1156,
+    "hzMaxAU": 0.2269,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 876",
@@ -1734,7 +1734,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,294 K",
       "mass": "0.32 M☉",
       "displayRadius": "0.3 R☉",
-      "desc": "ความสว่าง 0.0124 L☉ | วงแหวน HZ: 0.0837 – 0.1968 AU"
+      "desc": "ความสว่าง 0.0124 L☉ | วงแหวน HZ: 0.1156 – 0.2269 AU"
     },
     "planets": [
       {
@@ -1787,7 +1787,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "723.22 M⊕",
         "radius": "13.3 R⊕",
         "temp": "191 K",
-        "habitable": false,
+        "habitable": true,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ GJ 876 โคจรที่ระยะ 0.208 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ GJ 876 ครบ 1 รอบในเวลา 61.1 วันโลก"
       },
@@ -1816,10 +1816,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 887",
     "type": "M1 V (NASA)",
     "discoveryYear": "2020",
-    "hzMin": 192.1,
-    "hzMax": 289.9,
-    "hzMinAU": 0.1442,
-    "hzMaxAU": 0.3391,
+    "hzMin": 264,
+    "hzMax": 508.1,
+    "hzMinAU": 0.1982,
+    "hzMaxAU": 0.3814,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 887",
@@ -1830,7 +1830,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,688 K",
       "mass": "0.49 M☉",
       "displayRadius": "0.47 R☉",
-      "desc": "ความสว่าง 0.0368 L☉ | วงแหวน HZ: 0.1442 – 0.3391 AU"
+      "desc": "ความสว่าง 0.0368 L☉ | วงแหวน HZ: 0.1982 – 0.3814 AU"
     },
     "planets": [
       {
@@ -1912,10 +1912,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 1002",
     "type": "M5.5 V (NASA)",
     "discoveryYear": "2022",
-    "hzMin": 23.3,
-    "hzMax": 119.1,
-    "hzMinAU": 0.0282,
-    "hzMaxAU": 0.0663,
+    "hzMin": 32.2,
+    "hzMax": 64,
+    "hzMinAU": 0.039,
+    "hzMaxAU": 0.0774,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 1002",
@@ -1926,7 +1926,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,024 K",
       "mass": "0.12 M☉",
       "displayRadius": "0.14 R☉",
-      "desc": "ความสว่าง 0.0014 L☉ | วงแหวน HZ: 0.0282 – 0.0663 AU"
+      "desc": "ความสว่าง 0.0014 L☉ | วงแหวน HZ: 0.039 – 0.0774 AU"
     },
     "planets": [
       {
@@ -1961,7 +1961,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "1.36 M⊕",
         "radius": "1.1 R⊕",
         "temp": "182 K",
-        "habitable": false,
+        "habitable": true,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ GJ 1002 โคจรที่ระยะ 0.074 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ GJ 1002 ครบ 1 รอบในเวลา 21.2 วันโลก"
       }
@@ -1972,10 +1972,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 1061",
     "type": "M5.5 V (NASA)",
     "discoveryYear": "2020",
-    "hzMin": 106.3,
-    "hzMax": 231.2,
-    "hzMinAU": 0.031,
-    "hzMaxAU": 0.0729,
+    "hzMin": 147.4,
+    "hzMax": 293.5,
+    "hzMinAU": 0.043,
+    "hzMaxAU": 0.0856,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 1061",
@@ -1986,7 +1986,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "2,953 K",
       "mass": "0.12 M☉",
       "displayRadius": "0.16 R☉",
-      "desc": "ความสว่าง 0.0017 L☉ | วงแหวน HZ: 0.031 – 0.0729 AU"
+      "desc": "ความสว่าง 0.0017 L☉ | วงแหวน HZ: 0.043 – 0.0856 AU"
     },
     "planets": [
       {
@@ -2021,7 +2021,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "1.81 M⊕",
         "radius": "1.19 R⊕",
         "temp": "304 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ GJ 1061 โคจรที่ระยะ 0.034 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ GJ 1061 ครบ 1 รอบในเวลา 6.7 วันโลก"
       },
@@ -2050,10 +2050,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 1148",
     "type": "M5 (NASA)",
     "discoveryYear": "2010",
-    "hzMin": 31.1,
-    "hzMax": 70.8,
-    "hzMinAU": 0.0874,
-    "hzMaxAU": 0.2055,
+    "hzMin": 42.9,
+    "hzMax": 84.3,
+    "hzMinAU": 0.1207,
+    "hzMaxAU": 0.2368,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 1148",
@@ -2064,7 +2064,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,287 K",
       "mass": "0.34 M☉",
       "displayRadius": "0.36 R☉",
-      "desc": "ความสว่าง 0.0135 L☉ | วงแหวน HZ: 0.0874 – 0.2055 AU"
+      "desc": "ความสว่าง 0.0135 L☉ | วงแหวน HZ: 0.1207 – 0.2368 AU"
     },
     "planets": [
       {
@@ -2110,10 +2110,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 2056",
     "type": "M0V: (NASA)",
     "discoveryYear": "2020",
-    "hzMin": 103.1,
-    "hzMax": 242.4,
-    "hzMinAU": 0.2651,
-    "hzMaxAU": 0.6236,
+    "hzMin": 140.7,
+    "hzMax": 265.6,
+    "hzMinAU": 0.3618,
+    "hzMaxAU": 0.683,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 2056",
@@ -2124,7 +2124,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,070 K",
       "mass": "0.62 M☉",
       "displayRadius": "0.71 R☉",
-      "desc": "ความสว่าง 0.1244 L☉ | วงแหวน HZ: 0.2651 – 0.6236 AU"
+      "desc": "ความสว่าง 0.1244 L☉ | วงแหวน HZ: 0.3618 – 0.683 AU"
     },
     "planets": [
       {
@@ -2141,7 +2141,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "16.2 M⊕",
         "radius": "4.17 R⊕",
         "temp": "311 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ GJ 2056 โคจรที่ระยะ 0.283 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ GJ 2056 ครบ 1 รอบในเวลา 70.0 วันโลก"
       }
@@ -2152,10 +2152,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 3293",
     "type": "M2.5 (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 89.0,
-    "hzMax": 195.8,
-    "hzMinAU": 0.1115,
-    "hzMaxAU": 0.2622,
+    "hzMin": 122.7,
+    "hzMax": 238.7,
+    "hzMinAU": 0.1537,
+    "hzMaxAU": 0.2991,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 3293",
@@ -2166,7 +2166,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,466 K",
       "mass": "0.42 M☉",
       "displayRadius": "0.4 R☉",
-      "desc": "ความสว่าง 0.022 L☉ | วงแหวน HZ: 0.1115 – 0.2622 AU"
+      "desc": "ความสว่าง 0.022 L☉ | วงแหวน HZ: 0.1537 – 0.2991 AU"
     },
     "planets": [
       {
@@ -2201,7 +2201,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "23.54 M⊕",
         "radius": "5.19 R⊕",
         "temp": "281 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ GJ 3293 โคจรที่ระยะ 0.143 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ GJ 3293 ครบ 1 รอบในเวลา 30.6 วันโลก"
       },
@@ -2248,10 +2248,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 3378",
     "type": "M4 V (NASA)",
     "discoveryYear": "2026",
-    "hzMin": 78.8,
-    "hzMax": 185.3,
-    "hzMinAU": 0.0693,
-    "hzMaxAU": 0.163,
+    "hzMin": 108.8,
+    "hzMax": 213,
+    "hzMinAU": 0.0957,
+    "hzMaxAU": 0.1873,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 3378",
@@ -2262,7 +2262,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,340 K",
       "mass": "0.26 M☉",
       "displayRadius": "0.28 R☉",
-      "desc": "ความสว่าง 0.0085 L☉ | วงแหวน HZ: 0.0693 – 0.163 AU"
+      "desc": "ความสว่าง 0.0085 L☉ | วงแหวน HZ: 0.0957 – 0.1873 AU"
     },
     "planets": [
       {
@@ -2290,10 +2290,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 3929",
     "type": "M3.5 V (NASA)",
     "discoveryYear": "2022",
-    "hzMin": 137.4,
-    "hzMax": 203.2,
-    "hzMinAU": 0.0785,
-    "hzMaxAU": 0.1846,
+    "hzMin": 189.6,
+    "hzMax": 370.4,
+    "hzMinAU": 0.1083,
+    "hzMaxAU": 0.2116,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 3929",
@@ -2304,7 +2304,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,384 K",
       "mass": "0.31 M☉",
       "displayRadius": "0.32 R☉",
-      "desc": "ความสว่าง 0.0109 L☉ | วงแหวน HZ: 0.0785 – 0.1846 AU"
+      "desc": "ความสว่าง 0.0109 L☉ | วงแหวน HZ: 0.1083 – 0.2116 AU"
     },
     "planets": [
       {
@@ -2339,7 +2339,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "5.71 M⊕",
         "radius": "2.26 R⊕",
         "temp": "317 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ GJ 3929 โคจรที่ระยะ 0.081 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ GJ 3929 ครบ 1 รอบในเวลา 15.0 วันโลก"
       }
@@ -2350,10 +2350,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "GJ 3998",
     "type": "M1 (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 174.5,
-    "hzMax": 238.4,
-    "hzMinAU": 0.1574,
-    "hzMaxAU": 0.3702,
+    "hzMin": 239.9,
+    "hzMax": 460.8,
+    "hzMinAU": 0.2164,
+    "hzMaxAU": 0.4156,
     "realAuScale": 135.0,
     "star": {
       "name": "GJ 3998",
@@ -2364,7 +2364,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,726 K",
       "mass": "0.52 M☉",
       "displayRadius": "0.5 R☉",
-      "desc": "ความสว่าง 0.0439 L☉ | วงแหวน HZ: 0.1574 – 0.3702 AU"
+      "desc": "ความสว่าง 0.0439 L☉ | วงแหวน HZ: 0.2164 – 0.4156 AU"
     },
     "planets": [
       {
@@ -2417,7 +2417,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "6.07 M⊕",
         "radius": "2.34 R⊕",
         "temp": "292 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ GJ 3998 โคจรที่ระยะ 0.189 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ GJ 3998 ครบ 1 รอบในเวลา 41.8 วันโลก"
       }
@@ -2428,10 +2428,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Gl 725 B",
     "type": "M4 (NASA)",
     "discoveryYear": "2026",
-    "hzMin": 56.9,
-    "hzMax": 133.9,
-    "hzMinAU": 0.0719,
-    "hzMaxAU": 0.1692,
+    "hzMin": 78.7,
+    "hzMax": 153.8,
+    "hzMinAU": 0.0995,
+    "hzMaxAU": 0.1944,
     "realAuScale": 135.0,
     "star": {
       "name": "Gl 725 B",
@@ -2442,7 +2442,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,379 K",
       "mass": "0.25 M☉",
       "displayRadius": "0.28 R☉",
-      "desc": "ความสว่าง 0.0092 L☉ | วงแหวน HZ: 0.0719 – 0.1692 AU"
+      "desc": "ความสว่าง 0.0092 L☉ | วงแหวน HZ: 0.0995 – 0.1944 AU"
     },
     "planets": [
       {
@@ -2470,10 +2470,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Gliese 12",
     "type": "M4 V (NASA)",
     "discoveryYear": "2024",
-    "hzMin": 105.3,
-    "hzMax": 247.6,
-    "hzMinAU": 0.0641,
-    "hzMaxAU": 0.1508,
+    "hzMin": 145.7,
+    "hzMax": 285.3,
+    "hzMinAU": 0.0887,
+    "hzMaxAU": 0.1737,
     "realAuScale": 135.0,
     "star": {
       "name": "Gliese 12",
@@ -2484,7 +2484,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,328 K",
       "mass": "0.26 M☉",
       "displayRadius": "0.27 R☉",
-      "desc": "ความสว่าง 0.0073 L☉ | วงแหวน HZ: 0.0641 – 0.1508 AU"
+      "desc": "ความสว่าง 0.0073 L☉ | วงแหวน HZ: 0.0887 – 0.1737 AU"
     },
     "planets": [
       {
@@ -2501,7 +2501,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "0.95 M⊕",
         "radius": "0.93 R⊕",
         "temp": "315 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Gliese 12 โคจรที่ระยะ 0.067 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Gliese 12 ครบ 1 รอบในเวลา 12.8 วันโลก"
       }
@@ -2512,10 +2512,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HAT-P-13",
     "type": "G4 (NASA)",
     "discoveryYear": "2009",
-    "hzMin": 140.7,
-    "hzMax": 160.8,
-    "hzMinAU": 1.1195,
-    "hzMaxAU": 2.6328,
+    "hzMin": 179.3,
+    "hzMax": 317.2,
+    "hzMinAU": 1.4263,
+    "hzMaxAU": 2.524,
     "realAuScale": 135.0,
     "star": {
       "name": "HAT-P-13",
@@ -2526,7 +2526,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,653 K",
       "mass": "1.32 M☉",
       "displayRadius": "1.76 R☉",
-      "desc": "ความสว่าง 2.2182 L☉ | วงแหวน HZ: 1.1195 – 2.6328 AU"
+      "desc": "ความสว่าง 2.2182 L☉ | วงแหวน HZ: 1.4263 – 2.524 AU"
     },
     "planets": [
       {
@@ -2561,7 +2561,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "4538.42 M⊕",
         "radius": "12.3 R⊕",
         "temp": "340 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HAT-P-13 โคจรที่ระยะ 1.258 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HAT-P-13 ครบ 1 รอบในเวลา 446.3 วันโลก"
       }
@@ -2572,10 +2572,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 564",
     "type": "G2/G3 V (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 70.4,
-    "hzMax": 165.6,
-    "hzMinAU": 0.7682,
-    "hzMaxAU": 1.8067,
+    "hzMin": 88.4,
+    "hzMax": 155.3,
+    "hzMinAU": 0.9643,
+    "hzMaxAU": 1.6951,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 564",
@@ -2586,7 +2586,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,902 K",
       "mass": "0.96 M☉",
       "displayRadius": "1.01 R☉",
-      "desc": "ความสว่าง 1.0446 L☉ | วงแหวน HZ: 0.7682 – 1.8067 AU"
+      "desc": "ความสว่าง 1.0446 L☉ | วงแหวน HZ: 0.9643 – 1.6951 AU"
     },
     "planets": [
       {
@@ -2614,10 +2614,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 1605",
     "type": "K1 IV (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 87.3,
-    "hzMax": 164.4,
-    "hzMinAU": 1.9099,
-    "hzMaxAU": 4.4918,
+    "hzMin": 115.7,
+    "hzMax": 210.1,
+    "hzMinAU": 2.531,
+    "hzMaxAU": 4.5961,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 1605",
@@ -2628,7 +2628,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,915 K",
       "mass": "1.33 M☉",
       "displayRadius": "3.49 R☉",
-      "desc": "ความสว่าง 6.4565 L☉ | วงแหวน HZ: 1.9099 – 4.4918 AU"
+      "desc": "ความสว่าง 6.4565 L☉ | วงแหวน HZ: 2.531 – 4.5961 AU"
     },
     "planets": [
       {
@@ -2674,10 +2674,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 2039",
     "type": "G2/G3 IV/V (NASA)",
     "discoveryYear": "2002",
-    "hzMin": 47.0,
-    "hzMax": 110.5,
-    "hzMinAU": 0.9396,
-    "hzMaxAU": 2.2099,
+    "hzMin": 58.8,
+    "hzMax": 103.3,
+    "hzMinAU": 1.1763,
+    "hzMaxAU": 2.0658,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 2039",
@@ -2688,7 +2688,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,945 K",
       "mass": "1.23 M☉",
       "displayRadius": "1.19 R☉",
-      "desc": "ความสว่าง 1.5628 L☉ | วงแหวน HZ: 0.9396 – 2.2099 AU"
+      "desc": "ความสว่าง 1.5628 L☉ | วงแหวน HZ: 1.1763 – 2.0658 AU"
     },
     "planets": [
       {
@@ -2705,7 +2705,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "1999.15 M⊕",
         "radius": "12.7 R⊕",
         "temp": "211 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 2039 โคจรที่ระยะ 2.2 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 2039 ครบ 1 รอบในเวลา 1120.0 วันโลก"
       }
@@ -2716,10 +2716,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 4113",
     "type": "G5 V (NASA)",
     "discoveryYear": "2007",
-    "hzMin": 71.3,
-    "hzMax": 167.7,
-    "hzMinAU": 0.8299,
-    "hzMaxAU": 1.9518,
+    "hzMin": 90.7,
+    "hzMax": 160.3,
+    "hzMinAU": 1.0552,
+    "hzMaxAU": 1.8653,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 4113",
@@ -2730,7 +2730,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,688 K",
       "mass": "1.01 M☉",
       "displayRadius": "1.08 R☉",
-      "desc": "ความสว่าง 1.219 L☉ | วงแหวน HZ: 0.8299 – 1.9518 AU"
+      "desc": "ความสว่าง 1.219 L☉ | วงแหวน HZ: 1.0552 – 1.8653 AU"
     },
     "planets": [
       {
@@ -2758,10 +2758,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 4203",
     "type": "G5 (NASA)",
     "discoveryYear": "2001",
-    "hzMin": 58.9,
-    "hzMax": 96.8,
-    "hzMinAU": 1.053,
-    "hzMaxAU": 2.4766,
+    "hzMin": 75.3,
+    "hzMax": 133.5,
+    "hzMinAU": 1.3462,
+    "hzMaxAU": 2.3861,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 4203",
@@ -2772,7 +2772,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,596 K",
       "mass": "1.25 M☉",
       "displayRadius": "1.42 R☉",
-      "desc": "ความสว่าง 1.9627 L☉ | วงแหวน HZ: 1.053 – 2.4766 AU"
+      "desc": "ความสว่าง 1.9627 L☉ | วงแหวน HZ: 1.3462 – 2.3861 AU"
     },
     "planets": [
       {
@@ -2789,7 +2789,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "708.76 M⊕",
         "radius": "13.3 R⊕",
         "temp": "297 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 4203 โคจรที่ระยะ 1.17 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 4203 ครบ 1 รอบในเวลา 431.9 วันโลก"
       },
@@ -2818,10 +2818,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 4732",
     "type": "K0 IV (NASA)",
     "discoveryYear": "2012",
-    "hzMin": 113.6,
-    "hzMax": 160.8,
-    "hzMinAU": 2.7236,
-    "hzMaxAU": 6.4055,
+    "hzMin": 150.7,
+    "hzMax": 273.8,
+    "hzMinAU": 3.6121,
+    "hzMaxAU": 6.5639,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 4732",
@@ -2832,7 +2832,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,898 K",
       "mass": "1.39 M☉",
       "displayRadius": "5.03 R☉",
-      "desc": "ความสว่าง 13.1299 L☉ | วงแหวน HZ: 2.7236 – 6.4055 AU"
+      "desc": "ความสว่าง 13.1299 L☉ | วงแหวน HZ: 3.6121 – 6.5639 AU"
     },
     "planets": [
       {
@@ -2878,10 +2878,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 5388",
     "type": "F6 V (NASA)",
     "discoveryYear": "2010",
-    "hzMin": 100.9,
-    "hzMax": 237.4,
-    "hzMinAU": 1.6121,
-    "hzMaxAU": 3.7914,
+    "hzMin": 123.6,
+    "hzMax": 215.5,
+    "hzMinAU": 1.9754,
+    "hzMaxAU": 3.4438,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 5388",
@@ -2892,7 +2892,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,297 K",
       "mass": "1.21 M☉",
       "displayRadius": "1.91 R☉",
-      "desc": "ความสว่าง 4.6 L☉ | วงแหวน HZ: 1.6121 – 3.7914 AU"
+      "desc": "ความสว่าง 4.6 L☉ | วงแหวน HZ: 1.9754 – 3.4438 AU"
     },
     "planets": [
       {
@@ -2909,7 +2909,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "1017.05 M⊕",
         "radius": "13.1 R⊕",
         "temp": "317 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 5388 โคจรที่ระยะ 1.757 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 5388 ครบ 1 รอบในเวลา 772.5 วันโลก"
       }
@@ -2920,10 +2920,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 7199",
     "type": "K1 IV (NASA)",
     "discoveryYear": "2011",
-    "hzMin": 50.9,
-    "hzMax": 119.6,
-    "hzMinAU": 0.6289,
-    "hzMaxAU": 1.479,
+    "hzMin": 65.9,
+    "hzMax": 117.7,
+    "hzMinAU": 0.8143,
+    "hzMaxAU": 1.4537,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 7199",
@@ -2934,7 +2934,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,371 K",
       "mass": "0.77 M☉",
       "displayRadius": "0.97 R☉",
-      "desc": "ความสว่าง 0.7 L☉ | วงแหวน HZ: 0.6289 – 1.479 AU"
+      "desc": "ความสว่าง 0.7 L☉ | วงแหวน HZ: 0.8143 – 1.4537 AU"
     },
     "planets": [
       {
@@ -2962,10 +2962,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 8326",
     "type": "K2 V (NASA)",
     "discoveryYear": "2019",
-    "hzMin": 88.1,
-    "hzMax": 207.1,
-    "hzMinAU": 0.4267,
-    "hzMaxAU": 1.0035,
+    "hzMin": 116.7,
+    "hzMax": 212,
+    "hzMinAU": 0.5654,
+    "hzMaxAU": 1.0268,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 8326",
@@ -2976,7 +2976,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,914 K",
       "mass": "0.8 M☉",
       "displayRadius": "0.78 R☉",
-      "desc": "ความสว่าง 0.3222 L☉ | วงแหวน HZ: 0.4267 – 1.0035 AU"
+      "desc": "ความสว่าง 0.3222 L☉ | วงแหวน HZ: 0.5654 – 1.0268 AU"
     },
     "planets": [
       {
@@ -2993,7 +2993,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "66.6 M⊕",
         "radius": "9.58 R⊕",
         "temp": "287 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 8326 โคจรที่ระยะ 0.533 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 8326 ครบ 1 รอบในเวลา 159.0 วันโลก"
       }
@@ -3004,10 +3004,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 8535",
     "type": "G0 V (NASA)",
     "discoveryYear": "2010",
-    "hzMin": 49.5,
-    "hzMax": 116.4,
-    "hzMinAU": 1.1024,
-    "hzMaxAU": 2.5927,
+    "hzMin": 61.3,
+    "hzMax": 107.1,
+    "hzMinAU": 1.3641,
+    "hzMaxAU": 2.3854,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 8535",
@@ -3018,7 +3018,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,136 K",
       "mass": "1.13 M☉",
       "displayRadius": "1.19 R☉",
-      "desc": "ความสว่าง 2.1511 L☉ | วงแหวน HZ: 1.1024 – 2.5927 AU"
+      "desc": "ความสว่าง 2.1511 L☉ | วงแหวน HZ: 1.3641 – 2.3854 AU"
     },
     "planets": [
       {
@@ -3035,7 +3035,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "216.12 M⊕",
         "radius": "14.0 R⊕",
         "temp": "206 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 8535 โคจรที่ระยะ 2.45 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 8535 ครบ 1 รอบในเวลา 1313.0 วันโลก"
       }
@@ -3046,10 +3046,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 8673",
     "type": "F5 (NASA)",
     "discoveryYear": "2009",
-    "hzMin": 51.2,
-    "hzMax": 120.5,
-    "hzMinAU": 1.3835,
-    "hzMaxAU": 3.2538,
+    "hzMin": 62.4,
+    "hzMax": 108.6,
+    "hzMinAU": 1.686,
+    "hzMaxAU": 2.9345,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 8673",
@@ -3060,7 +3060,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,389 K",
       "mass": "1.28 M☉",
       "displayRadius": "1.5 R☉",
-      "desc": "ความสว่าง 3.3878 L☉ | วงแหวน HZ: 1.3835 – 3.2538 AU"
+      "desc": "ความสว่าง 3.3878 L☉ | วงแหวน HZ: 1.686 – 2.9345 AU"
     },
     "planets": [
       {
@@ -3077,7 +3077,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "4210.59 M⊕",
         "radius": "12.3 R⊕",
         "temp": "219 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 8673 โคจรที่ระยะ 2.97 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 8673 ครบ 1 รอบในเวลา 1644.7 วันโลก"
       }
@@ -3088,10 +3088,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 9174",
     "type": "G8 IV (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 58.3,
-    "hzMax": 137.2,
-    "hzMinAU": 1.1669,
-    "hzMaxAU": 2.7443,
+    "hzMin": 74.6,
+    "hzMax": 132.3,
+    "hzMinAU": 1.4933,
+    "hzMaxAU": 2.6485,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 9174",
@@ -3102,7 +3102,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,577 K",
       "mass": "1.03 M☉",
       "displayRadius": "1.67 R☉",
-      "desc": "ความสว่าง 2.41 L☉ | วงแหวน HZ: 1.1669 – 2.7443 AU"
+      "desc": "ความสว่าง 2.41 L☉ | วงแหวน HZ: 1.4933 – 2.6485 AU"
     },
     "planets": [
       {
@@ -3130,10 +3130,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 10180",
     "type": "G1 V (NASA)",
     "discoveryYear": "2010",
-    "hzMin": 244.7,
-    "hzMax": 303.1,
-    "hzMinAU": 0.9175,
-    "hzMaxAU": 2.1578,
+    "hzMin": 307,
+    "hzMax": 539.5,
+    "hzMinAU": 1.151,
+    "hzMaxAU": 2.0229,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 10180",
@@ -3144,7 +3144,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,911 K",
       "mass": "1.06 M☉",
       "displayRadius": "1.11 R☉",
-      "desc": "ความสว่าง 1.49 L☉ | วงแหวน HZ: 0.9175 – 2.1578 AU"
+      "desc": "ความสว่าง 1.49 L☉ | วงแหวน HZ: 1.151 – 2.0229 AU"
     },
     "planets": [
       {
@@ -3262,10 +3262,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 10442",
     "type": "K0 IV (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 58.8,
-    "hzMax": 138.2,
-    "hzMinAU": 1.074,
-    "hzMaxAU": 2.526,
+    "hzMin": 77.9,
+    "hzMax": 141.5,
+    "hzMinAU": 1.4235,
+    "hzMaxAU": 2.5852,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 10442",
@@ -3276,7 +3276,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,912 K",
       "mass": "1.01 M☉",
       "displayRadius": "1.97 R☉",
-      "desc": "ความสว่าง 2.0417 L☉ | วงแหวน HZ: 1.074 – 2.526 AU"
+      "desc": "ความสว่าง 2.0417 L☉ | วงแหวน HZ: 1.4235 – 2.5852 AU"
     },
     "planets": [
       {
@@ -3304,10 +3304,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 10647",
     "type": "F9 V (NASA)",
     "discoveryYear": "2006",
-    "hzMin": 48.7,
-    "hzMax": 114.6,
-    "hzMinAU": 0.8923,
-    "hzMaxAU": 2.0986,
+    "hzMin": 60,
+    "hzMax": 104.7,
+    "hzMinAU": 1.0986,
+    "hzMaxAU": 1.9181,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 10647",
@@ -3318,7 +3318,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,218 K",
       "mass": "1.11 M☉",
       "displayRadius": "1.1 R☉",
-      "desc": "ความสว่าง 1.4093 L☉ | วงแหวน HZ: 0.8923 – 2.0986 AU"
+      "desc": "ความสว่าง 1.4093 L☉ | วงแหวน HZ: 1.0986 – 1.9181 AU"
     },
     "planets": [
       {
@@ -3335,7 +3335,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "298.75 M⊕",
         "radius": "13.8 R⊕",
         "temp": "222 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 10647 โคจรที่ระยะ 2.015 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 10647 ครบ 1 รอบในเวลา 989.2 วันโลก"
       }
@@ -3346,10 +3346,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 10697",
     "type": "G3 V (NASA)",
     "discoveryYear": "1999",
-    "hzMin": 69.8,
-    "hzMax": 164.1,
-    "hzMinAU": 1.3012,
-    "hzMaxAU": 3.0602,
+    "hzMin": 89,
+    "hzMax": 157.5,
+    "hzMinAU": 1.659,
+    "hzMaxAU": 2.9368,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 10697",
@@ -3360,7 +3360,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,641 K",
       "mass": "0.99 M☉",
       "displayRadius": "1.86 R☉",
-      "desc": "ความสว่าง 2.9967 L☉ | วงแหวน HZ: 1.3012 – 3.0602 AU"
+      "desc": "ความสว่าง 2.9967 L☉ | วงแหวน HZ: 1.659 – 2.9368 AU"
     },
     "planets": [
       {
@@ -3388,10 +3388,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 13167",
     "type": "G3 V (NASA)",
     "discoveryYear": "2018",
-    "hzMin": 60.9,
-    "hzMax": 143.3,
-    "hzMinAU": 2.2706,
-    "hzMaxAU": 5.3401,
+    "hzMin": 77.5,
+    "hzMax": 137.1,
+    "hzMinAU": 2.8899,
+    "hzMaxAU": 5.1113,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 13167",
@@ -3402,7 +3402,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,671 K",
       "mass": "1.35 M☉",
       "displayRadius": "2.39 R☉",
-      "desc": "ความสว่าง 9.1254 L☉ | วงแหวน HZ: 2.2706 – 5.3401 AU"
+      "desc": "ความสว่าง 9.1254 L☉ | วงแหวน HZ: 2.8899 – 5.1113 AU"
     },
     "planets": [
       {
@@ -3430,10 +3430,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 13908",
     "type": "F8 V (NASA)",
     "discoveryYear": "2013",
-    "hzMin": 134.0,
-    "hzMax": 160.2,
-    "hzMinAU": 1.5032,
-    "hzMaxAU": 3.5353,
+    "hzMin": 164.6,
+    "hzMax": 287.2,
+    "hzMinAU": 1.8466,
+    "hzMaxAU": 3.2217,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 13908",
@@ -3444,7 +3444,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,255 K",
       "mass": "1.29 M☉",
       "displayRadius": "1.67 R☉",
-      "desc": "ความสว่าง 3.9994 L☉ | วงแหวน HZ: 1.5032 – 3.5353 AU"
+      "desc": "ความสว่าง 3.9994 L☉ | วงแหวน HZ: 1.8466 – 3.2217 AU"
     },
     "planets": [
       {
@@ -3490,10 +3490,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 16175",
     "type": "G2 (NASA)",
     "discoveryYear": "2009",
-    "hzMin": 70.0,
-    "hzMax": 164.6,
-    "hzMinAU": 1.3488,
-    "hzMaxAU": 3.1722,
+    "hzMin": 87.4,
+    "hzMax": 153.4,
+    "hzMinAU": 1.6848,
+    "hzMaxAU": 2.9563,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 16175",
@@ -3504,7 +3504,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,981 K",
       "mass": "1.63 M☉",
       "displayRadius": "1.72 R☉",
-      "desc": "ความสว่าง 3.22 L☉ | วงแหวน HZ: 1.3488 – 3.1722 AU"
+      "desc": "ความสว่าง 3.22 L☉ | วงแหวน HZ: 1.6848 – 2.9563 AU"
     },
     "planets": [
       {
@@ -3532,10 +3532,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 16760",
     "type": "G5 V (NASA)",
     "discoveryYear": "2009",
-    "hzMin": 60.7,
-    "hzMax": 142.7,
-    "hzMinAU": 0.6378,
-    "hzMaxAU": 1.5,
+    "hzMin": 77.9,
+    "hzMax": 138.5,
+    "hzMinAU": 0.819,
+    "hzMaxAU": 1.4552,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 16760",
@@ -3546,7 +3546,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,518 K",
       "mass": "0.93 M☉",
       "displayRadius": "0.83 R☉",
-      "desc": "ความสว่าง 0.72 L☉ | วงแหวน HZ: 0.6378 – 1.5 AU"
+      "desc": "ความสว่าง 0.72 L☉ | วงแหวน HZ: 0.819 – 1.4552 AU"
     },
     "planets": [
       {
@@ -3574,10 +3574,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 17674",
     "type": "G0 V (NASA)",
     "discoveryYear": "2017",
-    "hzMin": 73.7,
-    "hzMax": 173.3,
-    "hzMinAU": 0.9514,
-    "hzMaxAU": 2.2376,
+    "hzMin": 92.5,
+    "hzMax": 162.6,
+    "hzMinAU": 1.1941,
+    "hzMaxAU": 2.099,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 17674",
@@ -3588,7 +3588,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,904 K",
       "mass": "0.98 M☉",
       "displayRadius": "1.18 R☉",
-      "desc": "ความสว่าง 1.6022 L☉ | วงแหวน HZ: 0.9514 – 2.2376 AU"
+      "desc": "ความสว่าง 1.6022 L☉ | วงแหวน HZ: 1.1941 – 2.099 AU"
     },
     "planets": [
       {
@@ -3616,10 +3616,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 18015",
     "type": "G6 IV (NASA)",
     "discoveryYear": "2018",
-    "hzMin": 65.6,
-    "hzMax": 154.2,
-    "hzMinAU": 2.3063,
-    "hzMaxAU": 5.4241,
+    "hzMin": 83.8,
+    "hzMax": 148.6,
+    "hzMinAU": 2.9471,
+    "hzMaxAU": 5.2227,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 18015",
@@ -3630,7 +3630,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,603 K",
       "mass": "1.49 M☉",
       "displayRadius": "3.13 R☉",
-      "desc": "ความสว่าง 9.4146 L☉ | วงแหวน HZ: 2.3063 – 5.4241 AU"
+      "desc": "ความสว่าง 9.4146 L☉ | วงแหวน HZ: 2.9471 – 5.2227 AU"
     },
     "planets": [
       {
@@ -3658,10 +3658,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 20782",
     "type": "G1.5 V (NASA)",
     "discoveryYear": "2006",
-    "hzMin": 68.5,
-    "hzMax": 161.1,
-    "hzMinAU": 0.8499,
-    "hzMaxAU": 1.9989,
+    "hzMin": 86.6,
+    "hzMax": 152.7,
+    "hzMinAU": 1.0746,
+    "hzMaxAU": 1.8948,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 20782",
@@ -3672,7 +3672,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,782 K",
       "mass": "1.04 M☉",
       "displayRadius": "1.13 R☉",
-      "desc": "ความสว่าง 1.2786 L☉ | วงแหวน HZ: 0.8499 – 1.9989 AU"
+      "desc": "ความสว่าง 1.2786 L☉ | วงแหวน HZ: 1.0746 – 1.8948 AU"
     },
     "planets": [
       {
@@ -3700,10 +3700,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 20794",
     "type": "G6 V (NASA)",
     "discoveryYear": "2011",
-    "hzMin": 176.7,
-    "hzMax": 243.4,
-    "hzMinAU": 0.623,
-    "hzMaxAU": 1.4651,
+    "hzMin": 228.8,
+    "hzMax": 408.5,
+    "hzMinAU": 0.8068,
+    "hzMaxAU": 1.4404,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 20794",
@@ -3714,7 +3714,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,368 K",
       "mass": "0.79 M☉",
       "displayRadius": "0.93 R☉",
-      "desc": "ความสว่าง 0.6869 L☉ | วงแหวน HZ: 0.623 – 1.4651 AU"
+      "desc": "ความสว่าง 0.6869 L☉ | วงแหวน HZ: 0.8068 – 1.4404 AU"
     },
     "planets": [
       {
@@ -3796,10 +3796,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 20868",
     "type": "K3/4 IV (NASA)",
     "discoveryYear": "2008",
-    "hzMin": 47.3,
-    "hzMax": 111.3,
-    "hzMinAU": 0.4088,
-    "hzMaxAU": 0.9614,
+    "hzMin": 63,
+    "hzMax": 114.9,
+    "hzMinAU": 0.5445,
+    "hzMaxAU": 0.9934,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 20868",
@@ -3810,7 +3810,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,802 K",
       "mass": "0.39 M☉",
       "displayRadius": "0.76 R☉",
-      "desc": "ความสว่าง 0.2958 L☉ | วงแหวน HZ: 0.4088 – 0.9614 AU"
+      "desc": "ความสว่าง 0.2958 L☉ | วงแหวน HZ: 0.5445 – 0.9934 AU"
     },
     "planets": [
       {
@@ -3838,10 +3838,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 23079",
     "type": "F9.5 V (NASA)",
     "discoveryYear": "2001",
-    "hzMin": 125.0,
-    "hzMax": 148.6,
-    "hzMinAU": 0.8733,
-    "hzMaxAU": 2.054,
+    "hzMin": 156,
+    "hzMax": 273.7,
+    "hzMinAU": 1.0901,
+    "hzMaxAU": 1.9121,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 23079",
@@ -3852,7 +3852,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,994 K",
       "mass": "1.16 M☉",
       "displayRadius": "1.08 R☉",
-      "desc": "ความสว่าง 1.35 L☉ | วงแหวน HZ: 0.8733 – 2.054 AU"
+      "desc": "ความสว่าง 1.35 L☉ | วงแหวน HZ: 1.0901 – 1.9121 AU"
     },
     "planets": [
       {
@@ -3898,10 +3898,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 23127",
     "type": "G2 V (NASA)",
     "discoveryYear": "2006",
-    "hzMin": 58.7,
-    "hzMax": 138.0,
-    "hzMinAU": 1.2644,
-    "hzMaxAU": 2.9737,
+    "hzMin": 73.9,
+    "hzMax": 130.2,
+    "hzMinAU": 1.5928,
+    "hzMaxAU": 2.8041,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 23127",
@@ -3912,7 +3912,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,843 K",
       "mass": "1.21 M☉",
       "displayRadius": "1.49 R☉",
-      "desc": "ความสว่าง 2.8298 L☉ | วงแหวน HZ: 1.2644 – 2.9737 AU"
+      "desc": "ความสว่าง 2.8298 L☉ | วงแหวน HZ: 1.5928 – 2.8041 AU"
     },
     "planets": [
       {
@@ -3940,10 +3940,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 23596",
     "type": "F8 (NASA)",
     "discoveryYear": "2003",
-    "hzMin": 52.0,
-    "hzMax": 122.3,
-    "hzMinAU": 1.2739,
-    "hzMaxAU": 2.9959,
+    "hzMin": 64.7,
+    "hzMax": 113.4,
+    "hzMinAU": 1.5855,
+    "hzMaxAU": 2.7783,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 23596",
@@ -3954,7 +3954,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,040 K",
       "mass": "1.1 M☉",
       "displayRadius": "1.53 R☉",
-      "desc": "ความสว่าง 2.8722 L☉ | วงแหวน HZ: 1.2739 – 2.9959 AU"
+      "desc": "ความสว่าง 2.8722 L☉ | วงแหวน HZ: 1.5855 – 2.7783 AU"
     },
     "planets": [
       {
@@ -3982,10 +3982,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 24040",
     "type": "G0 V (NASA)",
     "discoveryYear": "2006",
-    "hzMin": 49.8,
-    "hzMax": 100.6,
-    "hzMinAU": 1.0324,
-    "hzMaxAU": 2.4281,
+    "hzMin": 63,
+    "hzMax": 111.1,
+    "hzMinAU": 1.3058,
+    "hzMaxAU": 2.3028,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 24040",
@@ -3996,7 +3996,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,776 K",
       "mass": "1.1 M☉",
       "displayRadius": "1.39 R☉",
-      "desc": "ความสว่าง 1.8866 L☉ | วงแหวน HZ: 1.0324 – 2.4281 AU"
+      "desc": "ความสว่าง 1.8866 L☉ | วงแหวน HZ: 1.3058 – 2.3028 AU"
     },
     "planets": [
       {
@@ -4013,7 +4013,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "63.88 M⊕",
         "radius": "9.35 R⊕",
         "temp": "288 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 24040 โคจรที่ระยะ 1.3 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 24040 ครบ 1 รอบในเวลา 515.4 วันโลก"
       },
@@ -4042,10 +4042,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 27969",
     "type": "G0 V (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 97.9,
-    "hzMax": 230.2,
-    "hzMinAU": 1.3807,
-    "hzMaxAU": 3.2473,
+    "hzMin": 122.4,
+    "hzMax": 214.9,
+    "hzMinAU": 1.7263,
+    "hzMaxAU": 3.0301,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 27969",
@@ -4056,7 +4056,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,966 K",
       "mass": "1.16 M☉",
       "displayRadius": "1.27 R☉",
-      "desc": "ความสว่าง 3.3744 L☉ | วงแหวน HZ: 1.3807 – 3.2473 AU"
+      "desc": "ความสว่าง 3.3744 L☉ | วงแหวน HZ: 1.7263 – 3.0301 AU"
     },
     "planets": [
       {
@@ -4073,7 +4073,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "1525.58 M⊕",
         "radius": "12.9 R⊕",
         "temp": "261 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 27969 โคจรที่ระยะ 1.552 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 27969 ครบ 1 รอบในเวลา 654.5 วันโลก"
       }
@@ -4084,10 +4084,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 28185",
     "type": "G5 (NASA)",
     "discoveryYear": "2001",
-    "hzMin": 50.1,
-    "hzMax": 82.1,
-    "hzMinAU": 0.7403,
-    "hzMaxAU": 1.741,
+    "hzMin": 64,
+    "hzMax": 113.5,
+    "hzMinAU": 0.946,
+    "hzMaxAU": 1.6766,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 28185",
@@ -4098,7 +4098,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,602 K",
       "mass": "0.97 M☉",
       "displayRadius": "1.05 R☉",
-      "desc": "ความสว่าง 0.97 L☉ | วงแหวน HZ: 0.7403 – 1.741 AU"
+      "desc": "ความสว่าง 0.97 L☉ | วงแหวน HZ: 0.946 – 1.6766 AU"
     },
     "planets": [
       {
@@ -4144,10 +4144,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 28254",
     "type": "G5 V (NASA)",
     "discoveryYear": "2010",
-    "hzMin": 49.9,
-    "hzMax": 117.4,
-    "hzMinAU": 1.1118,
-    "hzMaxAU": 2.6147,
+    "hzMin": 63.5,
+    "hzMax": 112.4,
+    "hzMinAU": 1.4156,
+    "hzMaxAU": 2.5042,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 28254",
@@ -4158,7 +4158,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,664 K",
       "mass": "1.1 M☉",
       "displayRadius": "1.48 R☉",
-      "desc": "ความสว่าง 2.1878 L☉ | วงแหวน HZ: 1.1118 – 2.6147 AU"
+      "desc": "ความสว่าง 2.1878 L☉ | วงแหวน HZ: 1.4156 – 2.5042 AU"
     },
     "planets": [
       {
@@ -4186,10 +4186,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 30562",
     "type": "G2 IV (NASA)",
     "discoveryYear": "2009",
-    "hzMin": 59.3,
-    "hzMax": 139.5,
-    "hzMinAU": 1.2619,
-    "hzMaxAU": 2.9677,
+    "hzMin": 74.5,
+    "hzMax": 131.1,
+    "hzMinAU": 1.5858,
+    "hzMaxAU": 2.7891,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 30562",
@@ -4200,7 +4200,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,882 K",
       "mass": "1.12 M☉",
       "displayRadius": "1.61 R☉",
-      "desc": "ความสว่าง 2.8184 L☉ | วงแหวน HZ: 1.2619 – 2.9677 AU"
+      "desc": "ความสว่าง 2.8184 L☉ | วงแหวน HZ: 1.5858 – 2.7891 AU"
     },
     "planets": [
       {
@@ -4228,10 +4228,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 34445",
     "type": "G0 V (NASA)",
     "discoveryYear": "2009",
-    "hzMin": 176.9,
-    "hzMax": 252.3,
-    "hzMinAU": 1.0656,
-    "hzMaxAU": 2.5063,
+    "hzMin": 222.9,
+    "hzMax": 392.6,
+    "hzMinAU": 1.3429,
+    "hzMaxAU": 2.3647,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 34445",
@@ -4242,7 +4242,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,836 K",
       "mass": "1.07 M☉",
       "displayRadius": "1.38 R☉",
-      "desc": "ความสว่าง 2.01 L☉ | วงแหวน HZ: 1.0656 – 2.5063 AU"
+      "desc": "ความสว่าง 2.01 L☉ | วงแหวน HZ: 1.3429 – 2.3647 AU"
     },
     "planets": [
       {
@@ -4360,10 +4360,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 38529",
     "type": "G4 IV (NASA)",
     "discoveryYear": "2000",
-    "hzMin": 132.2,
-    "hzMax": 152.5,
-    "hzMinAU": 1.9639,
-    "hzMaxAU": 4.6188,
+    "hzMin": 168,
+    "hzMax": 296.9,
+    "hzMinAU": 2.4956,
+    "hzMaxAU": 4.4108,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 38529",
@@ -4374,7 +4374,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,697 K",
       "mass": "0.98 M☉",
       "displayRadius": "2.86 R☉",
-      "desc": "ความสว่าง 6.8265 L☉ | วงแหวน HZ: 1.9639 – 4.6188 AU"
+      "desc": "ความสว่าง 6.8265 L☉ | วงแหวน HZ: 2.4956 – 4.4108 AU"
     },
     "planets": [
       {
@@ -4420,10 +4420,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 38801",
     "type": "K0 (NASA)",
     "discoveryYear": "2009",
-    "hzMin": 108.8,
-    "hzMax": 255.8,
-    "hzMinAU": 1.6051,
-    "hzMaxAU": 3.7749,
+    "hzMin": 141.1,
+    "hzMax": 252.2,
+    "hzMinAU": 2.0821,
+    "hzMaxAU": 3.7211,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 38801",
@@ -4434,7 +4434,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,338 K",
       "mass": "1.21 M☉",
       "displayRadius": "2.03 R☉",
-      "desc": "ความสว่าง 4.5599 L☉ | วงแหวน HZ: 1.6051 – 3.7749 AU"
+      "desc": "ความสว่าง 4.5599 L☉ | วงแหวน HZ: 2.0821 – 3.7211 AU"
     },
     "planets": [
       {
@@ -4451,7 +4451,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "3082.32 M⊕",
         "radius": "12.5 R⊕",
         "temp": "288 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 38801 โคจรที่ระยะ 1.623 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 38801 ครบ 1 รอบในเวลา 685.2 วันโลก"
       }
@@ -4462,10 +4462,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 40307",
     "type": "K2.5 V (NASA)",
     "discoveryYear": "2009",
-    "hzMin": 240.2,
-    "hzMax": 314.9,
-    "hzMinAU": 0.3602,
-    "hzMaxAU": 0.8471,
+    "hzMin": 317.7,
+    "hzMax": 575.9,
+    "hzMinAU": 0.4764,
+    "hzMaxAU": 0.8636,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 40307",
@@ -4476,7 +4476,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,956 K",
       "mass": "0.77 M☉",
       "displayRadius": "0.72 R☉",
-      "desc": "ความสว่าง 0.2296 L☉ | วงแหวน HZ: 0.3602 – 0.8471 AU"
+      "desc": "ความสว่าง 0.2296 L☉ | วงแหวน HZ: 0.4764 – 0.8636 AU"
     },
     "planets": [
       {
@@ -4576,10 +4576,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 43197",
     "type": "G8 V (NASA)",
     "discoveryYear": "2010",
-    "hzMin": 51.4,
-    "hzMax": 81.2,
-    "hzMinAU": 0.642,
-    "hzMaxAU": 1.5098,
+    "hzMin": 66,
+    "hzMax": 117.4,
+    "hzMinAU": 0.8249,
+    "hzMaxAU": 1.4661,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 43197",
@@ -4590,7 +4590,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,508 K",
       "mass": "0.96 M☉",
       "displayRadius": "1.0 R☉",
-      "desc": "ความสว่าง 0.7295 L☉ | วงแหวน HZ: 0.642 – 1.5098 AU"
+      "desc": "ความสว่าง 0.7295 L☉ | วงแหวน HZ: 0.8249 – 1.4661 AU"
     },
     "planets": [
       {
@@ -4636,10 +4636,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 44219",
     "type": "G3 V (NASA)",
     "discoveryYear": "2010",
-    "hzMin": 88.5,
-    "hzMax": 208.2,
-    "hzMinAU": 1.0139,
-    "hzMaxAU": 2.3847,
+    "hzMin": 112.1,
+    "hzMax": 197.8,
+    "hzMinAU": 1.2843,
+    "hzMaxAU": 2.2664,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 44219",
@@ -4650,7 +4650,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,752 K",
       "mass": "1.2 M☉",
       "displayRadius": "1.32 R☉",
-      "desc": "ความสว่าง 1.8197 L☉ | วงแหวน HZ: 1.0139 – 2.3847 AU"
+      "desc": "ความสว่าง 1.8197 L☉ | วงแหวน HZ: 1.2843 – 2.2664 AU"
     },
     "planets": [
       {
@@ -4667,7 +4667,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "184.34 M⊕",
         "radius": "14.1 R⊕",
         "temp": "284 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 44219 โคจรที่ระยะ 1.26 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 44219 ครบ 1 รอบในเวลา 472.0 วันโลก"
       }
@@ -4678,10 +4678,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 45350",
     "type": "G5 V (NASA)",
     "discoveryYear": "2004",
-    "hzMin": 50.6,
-    "hzMax": 119.1,
-    "hzMinAU": 0.8838,
-    "hzMaxAU": 2.0785,
+    "hzMin": 64.8,
+    "hzMax": 115,
+    "hzMinAU": 1.1318,
+    "hzMaxAU": 2.0079,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 45350",
@@ -4692,7 +4692,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,566 K",
       "mass": "0.98 M☉",
       "displayRadius": "1.26 R☉",
-      "desc": "ความสว่าง 1.3825 L☉ | วงแหวน HZ: 0.8838 – 2.0785 AU"
+      "desc": "ความสว่าง 1.3825 L☉ | วงแหวน HZ: 1.1318 – 2.0079 AU"
     },
     "planets": [
       {
@@ -4720,10 +4720,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 45364",
     "type": "K0 V (NASA)",
     "discoveryYear": "2008",
-    "hzMin": 27.6,
-    "hzMax": 265.8,
-    "hzMinAU": 0.5999,
-    "hzMaxAU": 1.4109,
+    "hzMin": 35.6,
+    "hzMax": 63.3,
+    "hzMinAU": 0.7727,
+    "hzMaxAU": 1.3751,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 45364",
@@ -4734,7 +4734,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,466 K",
       "mass": "0.82 M☉",
       "displayRadius": "0.89 R☉",
-      "desc": "ความสว่าง 0.637 L☉ | วงแหวน HZ: 0.5999 – 1.4109 AU"
+      "desc": "ความสว่าง 0.637 L☉ | วงแหวน HZ: 0.7727 – 1.3751 AU"
     },
     "planets": [
       {
@@ -4751,7 +4751,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "60.16 M⊕",
         "radius": "9.03 R⊕",
         "temp": "302 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 45364 โคจรที่ระยะ 0.679 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 45364 ครบ 1 รอบในเวลา 225.8 วันโลก"
       },
@@ -4780,10 +4780,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 48265",
     "type": "G5 IV/V (NASA)",
     "discoveryYear": "2008",
-    "hzMin": 55.4,
-    "hzMax": 94.1,
-    "hzMinAU": 1.4729,
-    "hzMaxAU": 3.4641,
+    "hzMin": 70.2,
+    "hzMax": 124,
+    "hzMinAU": 1.8677,
+    "hzMaxAU": 3.2977,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 48265",
@@ -4794,7 +4794,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,733 K",
       "mass": "1.31 M☉",
       "displayRadius": "1.9 R☉",
-      "desc": "ความสว่าง 3.84 L☉ | วงแหวน HZ: 1.4729 – 3.4641 AU"
+      "desc": "ความสว่าง 3.84 L☉ | วงแหวน HZ: 1.8677 – 3.2977 AU"
     },
     "planets": [
       {
@@ -4811,7 +4811,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "2351.93 M⊕",
         "radius": "12.6 R⊕",
         "temp": "283 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 48265 โคจรที่ระยะ 1.814 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 48265 ครบ 1 รอบในเวลา 778.5 วันโลก"
       },
@@ -4840,10 +4840,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 48948",
     "type": "K3 V (NASA)",
     "discoveryYear": "2024",
-    "hzMin": 156.2,
-    "hzMax": 214.2,
-    "hzMinAU": 0.3031,
-    "hzMaxAU": 0.7129,
+    "hzMin": 209.8,
+    "hzMax": 386.3,
+    "hzMinAU": 0.4071,
+    "hzMaxAU": 0.7496,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 48948",
@@ -4854,7 +4854,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,593 K",
       "mass": "0.69 M☉",
       "displayRadius": "0.68 R☉",
-      "desc": "ความสว่าง 0.1626 L☉ | วงแหวน HZ: 0.3031 – 0.7129 AU"
+      "desc": "ความสว่าง 0.1626 L☉ | วงแหวน HZ: 0.4071 – 0.7496 AU"
     },
     "planets": [
       {
@@ -4918,10 +4918,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 63765",
     "type": "G9 V (NASA)",
     "discoveryYear": "2011",
-    "hzMin": 65.5,
-    "hzMax": 154.0,
-    "hzMinAU": 0.5595,
-    "hzMaxAU": 1.3158,
+    "hzMin": 84.4,
+    "hzMax": 150.4,
+    "hzMinAU": 0.7213,
+    "hzMaxAU": 1.2843,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 63765",
@@ -4932,7 +4932,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,449 K",
       "mass": "0.65 M☉",
       "displayRadius": "0.83 R☉",
-      "desc": "ความสว่าง 0.554 L☉ | วงแหวน HZ: 0.5595 – 1.3158 AU"
+      "desc": "ความสว่าง 0.554 L☉ | วงแหวน HZ: 0.7213 – 1.2843 AU"
     },
     "planets": [
       {
@@ -4960,10 +4960,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 65216",
     "type": "G5 V (NASA)",
     "discoveryYear": "2003",
-    "hzMin": 27.6,
-    "hzMax": 68.2,
-    "hzMinAU": 0.6326,
-    "hzMaxAU": 1.4877,
+    "hzMin": 35.2,
+    "hzMax": 62.3,
+    "hzMinAU": 0.8064,
+    "hzMaxAU": 1.4273,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 65216",
@@ -4974,7 +4974,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,645 K",
       "mass": "0.9 M☉",
       "displayRadius": "0.88 R☉",
-      "desc": "ความสว่าง 0.7083 L☉ | วงแหวน HZ: 0.6326 – 1.4877 AU"
+      "desc": "ความสว่าง 0.7083 L☉ | วงแหวน HZ: 0.8064 – 1.4273 AU"
     },
     "planets": [
       {
@@ -5020,10 +5020,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 69830",
     "type": "K0V (NASA)",
     "discoveryYear": "2006",
-    "hzMin": 184.2,
-    "hzMax": 240.0,
-    "hzMinAU": 0.5835,
-    "hzMaxAU": 1.3722,
+    "hzMin": 238.3,
+    "hzMax": 425.3,
+    "hzMinAU": 0.7549,
+    "hzMaxAU": 1.3471,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 69830",
@@ -5034,7 +5034,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,385 K",
       "mass": "0.86 M☉",
       "displayRadius": "0.89 R☉",
-      "desc": "ความสว่าง 0.6026 L☉ | วงแหวน HZ: 0.5835 – 1.3722 AU"
+      "desc": "ความสว่าง 0.6026 L☉ | วงแหวน HZ: 0.7549 – 1.3471 AU"
     },
     "planets": [
       {
@@ -5087,7 +5087,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "18.1 M⊕",
         "radius": "4.45 R⊕",
         "temp": "308 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 69830 โคจรที่ระยะ 0.63 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 69830 ครบ 1 รอบในเวลา 197.0 วันโลก"
       }
@@ -5098,10 +5098,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 70573",
     "type": "G1-1.5 V (NASA)",
     "discoveryYear": "2007",
-    "hzMin": 46.9,
-    "hzMax": 110.4,
-    "hzMinAU": 0.7509,
-    "hzMaxAU": 1.7661,
+    "hzMin": 59.5,
+    "hzMax": 105,
+    "hzMinAU": 0.952,
+    "hzMaxAU": 1.6807,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 70573",
@@ -5112,7 +5112,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,737 K",
       "mass": "1.0 M☉",
       "displayRadius": "0.98 R☉",
-      "desc": "ความสว่าง 0.9981 L☉ | วงแหวน HZ: 0.7509 – 1.7661 AU"
+      "desc": "ความสว่าง 0.9981 L☉ | วงแหวน HZ: 0.952 – 1.6807 AU"
     },
     "planets": [
       {
@@ -5129,7 +5129,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "1900.0 M⊕",
         "radius": "12.8 R⊕",
         "temp": "206 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 70573 โคจรที่ระยะ 1.76 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 70573 ครบ 1 รอบในเวลา 851.8 วันโลก"
       }
@@ -5140,10 +5140,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 73534",
     "type": "G5 (NASA)",
     "discoveryYear": "2008",
-    "hzMin": 50.4,
-    "hzMax": 118.6,
-    "hzMinAU": 1.3709,
-    "hzMaxAU": 3.2242,
+    "hzMin": 66.8,
+    "hzMax": 121.3,
+    "hzMinAU": 1.8166,
+    "hzMaxAU": 3.2985,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 73534",
@@ -5154,7 +5154,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,917 K",
       "mass": "1.16 M☉",
       "displayRadius": "2.58 R☉",
-      "desc": "ความสว่าง 3.3266 L☉ | วงแหวน HZ: 1.3709 – 3.2242 AU"
+      "desc": "ความสว่าง 3.3266 L☉ | วงแหวน HZ: 1.8166 – 3.2985 AU"
     },
     "planets": [
       {
@@ -5182,10 +5182,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 80653",
     "type": "G0 V (NASA)",
     "discoveryYear": "2020",
-    "hzMin": 129.3,
-    "hzMax": 145.4,
-    "hzMinAU": 0.959,
-    "hzMaxAU": 2.2555,
+    "hzMin": 161.7,
+    "hzMax": 283.9,
+    "hzMinAU": 1.1996,
+    "hzMaxAU": 2.1059,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 80653",
@@ -5196,7 +5196,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,959 K",
       "mass": "1.15 M☉",
       "displayRadius": "1.2 R☉",
-      "desc": "ความสว่าง 1.628 L☉ | วงแหวน HZ: 0.959 – 2.2555 AU"
+      "desc": "ความสว่าง 1.628 L☉ | วงแหวน HZ: 1.1996 – 2.1059 AU"
     },
     "planets": [
       {
@@ -5242,10 +5242,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 82943",
     "type": "G2/3V (NASA)",
     "discoveryYear": "2003",
-    "hzMin": 102.9,
-    "hzMax": 248.3,
-    "hzMinAU": 0.9398,
-    "hzMaxAU": 2.2103,
+    "hzMin": 128.9,
+    "hzMax": 226.4,
+    "hzMinAU": 1.1772,
+    "hzMaxAU": 2.0679,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 82943",
@@ -5256,7 +5256,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,935 K",
       "mass": "1.08 M☉",
       "displayRadius": "1.18 R☉",
-      "desc": "ความสว่าง 1.5633 L☉ | วงแหวน HZ: 0.9398 – 2.2103 AU"
+      "desc": "ความสว่าง 1.5633 L☉ | วงแหวน HZ: 1.1772 – 2.0679 AU"
     },
     "planets": [
       {
@@ -5302,10 +5302,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 86264",
     "type": "F7 V (NASA)",
     "discoveryYear": "2009",
-    "hzMin": 64.0,
-    "hzMax": 150.5,
-    "hzMinAU": 1.607,
-    "hzMaxAU": 3.7794,
+    "hzMin": 78.8,
+    "hzMax": 137.7,
+    "hzMinAU": 1.9795,
+    "hzMaxAU": 3.4565,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 86264",
@@ -5316,7 +5316,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,210 K",
       "mass": "1.26 M☉",
       "displayRadius": "1.88 R☉",
-      "desc": "ความสว่าง 4.5709 L☉ | วงแหวน HZ: 1.607 – 3.7794 AU"
+      "desc": "ความสว่าง 4.5709 L☉ | วงแหวน HZ: 1.9795 – 3.4565 AU"
     },
     "planets": [
       {
@@ -5344,10 +5344,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 87816",
     "type": "K0 III (NASA)",
     "discoveryYear": "2025",
-    "hzMin": 114.0,
-    "hzMax": 150.8,
-    "hzMinAU": 5.0534,
-    "hzMaxAU": 11.8849,
+    "hzMin": 150.6,
+    "hzMax": 272.6,
+    "hzMinAU": 6.6736,
+    "hzMaxAU": 12.0826,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 87816",
@@ -5358,7 +5358,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,989 K",
       "mass": "2.41 M☉",
       "displayRadius": "9.0 R☉",
-      "desc": "ความสว่าง 45.2002 L☉ | วงแหวน HZ: 5.0534 – 11.8849 AU"
+      "desc": "ความสว่าง 45.2002 L☉ | วงแหวน HZ: 6.6736 – 12.0826 AU"
     },
     "planets": [
       {
@@ -5404,10 +5404,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 92788",
     "type": "G6 V (NASA)",
     "discoveryYear": "2000",
-    "hzMin": 55.2,
-    "hzMax": 83.6,
-    "hzMinAU": 0.7692,
-    "hzMaxAU": 1.8089,
+    "hzMin": 69.9,
+    "hzMax": 123.5,
+    "hzMinAU": 0.9747,
+    "hzMaxAU": 1.7204,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 92788",
@@ -5418,7 +5418,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,744 K",
       "mass": "1.15 M☉",
       "displayRadius": "1.14 R☉",
-      "desc": "ความสว่าง 1.0471 L☉ | วงแหวน HZ: 0.7692 – 1.8089 AU"
+      "desc": "ความสว่าง 1.0471 L☉ | วงแหวน HZ: 0.9747 – 1.7204 AU"
     },
     "planets": [
       {
@@ -5435,7 +5435,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "1195.04 M⊕",
         "radius": "13.0 R⊕",
         "temp": "300 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 92788 โคจรที่ระยะ 0.97 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 92788 ครบ 1 รอบในเวลา 325.8 วันโลก"
       },
@@ -5464,10 +5464,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 93083",
     "type": "K2 IV-V (NASA)",
     "discoveryYear": "2005",
-    "hzMin": 138.3,
-    "hzMax": 180.3,
-    "hzMinAU": 0.4795,
-    "hzMaxAU": 1.1278,
+    "hzMin": 182.3,
+    "hzMax": 329.4,
+    "hzMinAU": 0.6319,
+    "hzMaxAU": 1.142,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 93083",
@@ -5478,7 +5478,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,034 K",
       "mass": "0.84 M☉",
       "displayRadius": "0.84 R☉",
-      "desc": "ความสว่าง 0.407 L☉ | วงแหวน HZ: 0.4795 – 1.1278 AU"
+      "desc": "ความสว่าง 0.407 L☉ | วงแหวน HZ: 0.6319 – 1.142 AU"
     },
     "planets": [
       {
@@ -5513,7 +5513,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "143.34 M⊕",
         "radius": "14.3 R⊕",
         "temp": "312 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 93083 โคจรที่ระยะ 0.508 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 93083 ครบ 1 รอบในเวลา 144.7 วันโลก"
       }
@@ -5524,10 +5524,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 94834",
     "type": "K0 (NASA)",
     "discoveryYear": "2018",
-    "hzMin": 94.7,
-    "hzMax": 222.6,
-    "hzMinAU": 2.3579,
-    "hzMaxAU": 5.5454,
+    "hzMin": 126.1,
+    "hzMax": 230.2,
+    "hzMinAU": 3.1408,
+    "hzMaxAU": 5.7315,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 94834",
@@ -5538,7 +5538,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,798 K",
       "mass": "1.11 M☉",
       "displayRadius": "4.2 R☉",
-      "desc": "ความสว่าง 9.8403 L☉ | วงแหวน HZ: 2.3579 – 5.5454 AU"
+      "desc": "ความสว่าง 9.8403 L☉ | วงแหวน HZ: 3.1408 – 5.7315 AU"
     },
     "planets": [
       {
@@ -5555,7 +5555,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "400.47 M⊕",
         "radius": "13.7 R⊕",
         "temp": "286 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 94834 โคจรที่ระยะ 2.74 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 94834 ครบ 1 รอบในเวลา 1576.0 วันโลก"
       }
@@ -5566,10 +5566,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 95089",
     "type": "G8/K0 IV (NASA)",
     "discoveryYear": "2009",
-    "hzMin": 127.5,
-    "hzMax": 202.9,
-    "hzMinAU": 2.7617,
-    "hzMaxAU": 6.4952,
+    "hzMin": 168.9,
+    "hzMax": 306.7,
+    "hzMinAU": 3.6593,
+    "hzMaxAU": 6.6442,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 95089",
@@ -5580,7 +5580,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,918 K",
       "mass": "1.54 M☉",
       "displayRadius": "5.08 R☉",
-      "desc": "ความสว่าง 13.4999 L☉ | วงแหวน HZ: 2.7617 – 6.4952 AU"
+      "desc": "ความสว่าง 13.4999 L☉ | วงแหวน HZ: 3.6593 – 6.6442 AU"
     },
     "planets": [
       {
@@ -5615,7 +5615,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "1096.51 M⊕",
         "radius": "13.1 R⊕",
         "temp": "293 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 95089 โคจรที่ระยะ 3.33 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 95089 ครบ 1 รอบในเวลา 1785.0 วันโลก"
       }
@@ -5626,10 +5626,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 99109",
     "type": "G8/K0 IV (NASA)",
     "discoveryYear": "2005",
-    "hzMin": 61.1,
-    "hzMax": 143.7,
-    "hzMinAU": 0.6168,
-    "hzMaxAU": 1.4506,
+    "hzMin": 79.5,
+    "hzMax": 142.3,
+    "hzMinAU": 0.8025,
+    "hzMaxAU": 1.437,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 99109",
@@ -5640,7 +5640,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,282 K",
       "mass": "0.76 M☉",
       "displayRadius": "0.98 R☉",
-      "desc": "ความสว่าง 0.6733 L☉ | วงแหวน HZ: 0.6168 – 1.4506 AU"
+      "desc": "ความสว่าง 0.6733 L☉ | วงแหวน HZ: 0.8025 – 1.437 AU"
     },
     "planets": [
       {
@@ -5668,10 +5668,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 100777",
     "type": "G8 V (NASA)",
     "discoveryYear": "2007",
-    "hzMin": 79.9,
-    "hzMax": 188.0,
-    "hzMinAU": 0.7702,
-    "hzMaxAU": 1.8114,
+    "hzMin": 102.5,
+    "hzMax": 182.1,
+    "hzMinAU": 0.9882,
+    "hzMaxAU": 1.755,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 100777",
@@ -5682,7 +5682,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,533 K",
       "mass": "1.08 M☉",
       "displayRadius": "1.04 R☉",
-      "desc": "ความสว่าง 1.05 L☉ | วงแหวน HZ: 0.7702 – 1.8114 AU"
+      "desc": "ความสว่าง 1.05 L☉ | วงแหวน HZ: 0.9882 – 1.755 AU"
     },
     "planets": [
       {
@@ -5710,10 +5710,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 103891",
     "type": "F9 (NASA)",
     "discoveryYear": "2022",
-    "hzMin": 62.5,
-    "hzMax": 147.0,
-    "hzMinAU": 1.8579,
-    "hzMaxAU": 4.3696,
+    "hzMin": 77.6,
+    "hzMax": 136,
+    "hzMinAU": 2.308,
+    "hzMaxAU": 4.0415,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 103891",
@@ -5724,7 +5724,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,072 K",
       "mass": "1.28 M☉",
       "displayRadius": "2.22 R☉",
-      "desc": "ความสว่าง 6.11 L☉ | วงแหวน HZ: 1.8579 – 4.3696 AU"
+      "desc": "ความสว่าง 6.11 L☉ | วงแหวน HZ: 2.308 – 4.0415 AU"
     },
     "planets": [
       {
@@ -5752,10 +5752,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 103949",
     "type": "K3 V (NASA)",
     "discoveryYear": "2019",
-    "hzMin": 97.8,
-    "hzMax": 229.9,
-    "hzMinAU": 0.3902,
-    "hzMaxAU": 0.9177,
+    "hzMin": 130.3,
+    "hzMax": 237.9,
+    "hzMinAU": 0.5199,
+    "hzMaxAU": 0.949,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 103949",
@@ -5766,7 +5766,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,792 K",
       "mass": "0.77 M☉",
       "displayRadius": "0.75 R☉",
-      "desc": "ความสว่าง 0.2695 L☉ | วงแหวน HZ: 0.3902 – 0.9177 AU"
+      "desc": "ความสว่าง 0.2695 L☉ | วงแหวน HZ: 0.5199 – 0.949 AU"
     },
     "planets": [
       {
@@ -5783,7 +5783,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "11.2 M⊕",
         "radius": "3.35 R⊕",
         "temp": "303 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 103949 โคจรที่ระยะ 0.439 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 103949 ครบ 1 รอบในเวลา 120.9 วันโลก"
       }
@@ -5794,10 +5794,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 106270",
     "type": "G5 IV (NASA)",
     "discoveryYear": "2011",
-    "hzMin": 59.1,
-    "hzMax": 139.0,
-    "hzMinAU": 1.7945,
-    "hzMaxAU": 4.2205,
+    "hzMin": 75.9,
+    "hzMax": 135,
+    "hzMinAU": 2.3056,
+    "hzMaxAU": 4.0977,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 106270",
@@ -5808,7 +5808,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,509 K",
       "mass": "1.39 M☉",
       "displayRadius": "2.66 R☉",
-      "desc": "ความสว่าง 5.6999 L☉ | วงแหวน HZ: 1.7945 – 4.2205 AU"
+      "desc": "ความสว่าง 5.6999 L☉ | วงแหวน HZ: 2.3056 – 4.0977 AU"
     },
     "planets": [
       {
@@ -5836,10 +5836,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 108874",
     "type": "G5 (NASA)",
     "discoveryYear": "2002",
-    "hzMin": 35.2,
-    "hzMax": 107.2,
-    "hzMinAU": 0.751,
-    "hzMaxAU": 1.7663,
+    "hzMin": 45,
+    "hzMax": 79.7,
+    "hzMinAU": 0.9598,
+    "hzMaxAU": 1.7012,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 108874",
@@ -5850,7 +5850,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,600 K",
       "mass": "1.1 M☉",
       "displayRadius": "1.05 R☉",
-      "desc": "ความสว่าง 0.9983 L☉ | วงแหวน HZ: 0.751 – 1.7663 AU"
+      "desc": "ความสว่าง 0.9983 L☉ | วงแหวน HZ: 0.9598 – 1.7012 AU"
     },
     "planets": [
       {
@@ -5896,10 +5896,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 109286",
     "type": "G4 V (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 59.6,
-    "hzMax": 140.2,
-    "hzMinAU": 0.6824,
-    "hzMaxAU": 1.6049,
+    "hzMin": 75.8,
+    "hzMax": 133.9,
+    "hzMinAU": 0.8674,
+    "hzMaxAU": 1.5331,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 109286",
@@ -5910,7 +5910,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,694 K",
       "mass": "0.98 M☉",
       "displayRadius": "1.09 R☉",
-      "desc": "ความสว่าง 0.8243 L☉ | วงแหวน HZ: 0.6824 – 1.6049 AU"
+      "desc": "ความสว่าง 0.8243 L☉ | วงแหวน HZ: 0.8674 – 1.5331 AU"
     },
     "planets": [
       {
@@ -5938,10 +5938,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 111998",
     "type": "F6 V (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 78.1,
-    "hzMax": 183.6,
-    "hzMinAU": 1.3557,
-    "hzMaxAU": 3.1885,
+    "hzMin": 94.2,
+    "hzMax": 163.6,
+    "hzMinAU": 1.636,
+    "hzMaxAU": 2.8403,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 111998",
@@ -5952,7 +5952,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,557 K",
       "mass": "1.4 M☉",
       "displayRadius": "1.45 R☉",
-      "desc": "ความสว่าง 3.2532 L☉ | วงแหวน HZ: 1.3557 – 3.1885 AU"
+      "desc": "ความสว่าง 3.2532 L☉ | วงแหวน HZ: 1.636 – 2.8403 AU"
     },
     "planets": [
       {
@@ -5980,10 +5980,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 114729",
     "type": "G0 V (NASA)",
     "discoveryYear": "2002",
-    "hzMin": 64.9,
-    "hzMax": 152.7,
-    "hzMinAU": 1.2204,
-    "hzMaxAU": 2.8701,
+    "hzMin": 81.7,
+    "hzMax": 143.9,
+    "hzMinAU": 1.5372,
+    "hzMaxAU": 2.7061,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 114729",
@@ -5994,7 +5994,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,844 K",
       "mass": "0.94 M☉",
       "displayRadius": "1.47 R☉",
-      "desc": "ความสว่าง 2.636 L☉ | วงแหวน HZ: 1.2204 – 2.8701 AU"
+      "desc": "ความสว่าง 2.636 L☉ | วงแหวน HZ: 1.5372 – 2.7061 AU"
     },
     "planets": [
       {
@@ -6022,10 +6022,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 125390",
     "type": "G7 III (NASA)",
     "discoveryYear": "2019",
-    "hzMin": 86.2,
-    "hzMax": 202.8,
-    "hzMinAU": 2.7402,
-    "hzMaxAU": 6.4446,
+    "hzMin": 114.4,
+    "hzMax": 208,
+    "hzMinAU": 3.6367,
+    "hzMaxAU": 6.613,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 125390",
@@ -6036,7 +6036,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,882 K",
       "mass": "1.82 M☉",
       "displayRadius": "6.47 R☉",
-      "desc": "ความสว่าง 13.2905 L☉ | วงแหวน HZ: 2.7402 – 6.4446 AU"
+      "desc": "ความสว่าง 13.2905 L☉ | วงแหวน HZ: 3.6367 – 6.613 AU"
     },
     "planets": [
       {
@@ -6053,7 +6053,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "8646.2 M⊕",
         "radius": "11.9 R⊕",
         "temp": "320 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 125390 โคจรที่ระยะ 3.496 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 125390 ครบ 1 รอบในเวลา 1757.4 วันโลก"
       }
@@ -6064,10 +6064,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 125612",
     "type": "G3 V (NASA)",
     "discoveryYear": "2007",
-    "hzMin": 159.7,
-    "hzMax": 192.3,
-    "hzMinAU": 0.8054,
-    "hzMaxAU": 1.8942,
+    "hzMin": 200.5,
+    "hzMax": 352.5,
+    "hzMinAU": 1.0111,
+    "hzMaxAU": 1.7775,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 125612",
@@ -6078,7 +6078,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,900 K",
       "mass": "1.05 M☉",
       "displayRadius": "1.07 R☉",
-      "desc": "ความสว่าง 1.1482 L☉ | วงแหวน HZ: 0.8054 – 1.8942 AU"
+      "desc": "ความสว่าง 1.1482 L☉ | วงแหวน HZ: 1.0111 – 1.7775 AU"
     },
     "planets": [
       {
@@ -6142,10 +6142,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 128356",
     "type": "K3 V (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 57.0,
-    "hzMax": 134.1,
-    "hzMinAU": 0.451,
-    "hzMaxAU": 1.0607,
+    "hzMin": 75.7,
+    "hzMax": 137.6,
+    "hzMinAU": 0.5987,
+    "hzMaxAU": 1.089,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 128356",
@@ -6156,7 +6156,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,875 K",
       "mass": "0.65 M☉",
       "displayRadius": "0.85 R☉",
-      "desc": "ความสว่าง 0.36 L☉ | วงแหวน HZ: 0.451 – 1.0607 AU"
+      "desc": "ความสว่าง 0.36 L☉ | วงแหวน HZ: 0.5987 – 1.089 AU"
     },
     "planets": [
       {
@@ -6184,10 +6184,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 132406",
     "type": "G0 V (NASA)",
     "discoveryYear": "2007",
-    "hzMin": 56.3,
-    "hzMax": 132.5,
-    "hzMinAU": 1.0139,
-    "hzMaxAU": 2.3845,
+    "hzMin": 71.2,
+    "hzMax": 125.7,
+    "hzMinAU": 1.2831,
+    "hzMaxAU": 2.2635,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 132406",
@@ -6198,7 +6198,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,766 K",
       "mass": "0.97 M☉",
       "displayRadius": "1.34 R☉",
-      "desc": "ความสว่าง 1.8195 L☉ | วงแหวน HZ: 1.0139 – 2.3845 AU"
+      "desc": "ความสว่าง 1.8195 L☉ | วงแหวน HZ: 1.2831 – 2.2635 AU"
     },
     "planets": [
       {
@@ -6226,10 +6226,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 132563",
     "type": "F8 (NASA)",
     "discoveryYear": "2011",
-    "hzMin": 48.5,
-    "hzMax": 114.2,
-    "hzMinAU": 1.1563,
-    "hzMaxAU": 2.7193,
+    "hzMin": 59.5,
+    "hzMax": 103.7,
+    "hzMinAU": 1.4175,
+    "hzMaxAU": 2.4715,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 132563",
@@ -6240,7 +6240,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,289 K",
       "mass": "1.23 M☉",
       "displayRadius": "1.3 R☉",
-      "desc": "ความสว่าง 2.3664 L☉ | วงแหวน HZ: 1.1563 – 2.7193 AU"
+      "desc": "ความสว่าง 2.3664 L☉ | วงแหวน HZ: 1.4175 – 2.4715 AU"
     },
     "planets": [
       {
@@ -6257,7 +6257,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "473.55 M⊕",
         "radius": "13.6 R⊕",
         "temp": "213 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 132563 โคจรที่ระยะ 2.62 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 132563 ครบ 1 รอบในเวลา 1544.0 วันโลก"
       }
@@ -6268,10 +6268,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 133131 A",
     "type": "G2 V (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 25.4,
-    "hzMax": 75.3,
-    "hzMinAU": 0.7374,
-    "hzMaxAU": 1.7343,
+    "hzMin": 32.1,
+    "hzMax": 56.5,
+    "hzMinAU": 0.9314,
+    "hzMaxAU": 1.6416,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 133131 A",
@@ -6282,7 +6282,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,799 K",
       "mass": "0.95 M☉",
       "displayRadius": "0.96 R☉",
-      "desc": "ความสว่าง 0.9625 L☉ | วงแหวน HZ: 0.7374 – 1.7343 AU"
+      "desc": "ความสว่าง 0.9625 L☉ | วงแหวน HZ: 0.9314 – 1.6416 AU"
     },
     "planets": [
       {
@@ -6328,10 +6328,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 135872",
     "type": "N/A (NASA)",
     "discoveryYear": "2022",
-    "hzMin": 58.3,
-    "hzMax": 137.1,
-    "hzMinAU": 2.2106,
-    "hzMaxAU": 5.1991,
+    "hzMin": 77,
+    "hzMax": 139.4,
+    "hzMinAU": 2.919,
+    "hzMaxAU": 5.2842,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 135872",
@@ -6342,7 +6342,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,992 K",
       "mass": "1.65 M☉",
       "displayRadius": "3.93 R☉",
-      "desc": "ความสว่าง 8.6497 L☉ | วงแหวน HZ: 2.2106 – 5.1991 AU"
+      "desc": "ความสว่าง 8.6497 L☉ | วงแหวน HZ: 2.919 – 5.2842 AU"
     },
     "planets": [
       {
@@ -6370,10 +6370,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 136118",
     "type": "F7 V (NASA)",
     "discoveryYear": "2022",
-    "hzMin": 68.4,
-    "hzMax": 160.8,
-    "hzMinAU": 1.4466,
-    "hzMaxAU": 3.4022,
+    "hzMin": 84.8,
+    "hzMax": 148.5,
+    "hzMinAU": 1.7943,
+    "hzMaxAU": 3.1402,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 136118",
@@ -6384,7 +6384,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,097 K",
       "mass": "1.18 M☉",
       "displayRadius": "1.68 R☉",
-      "desc": "ความสว่าง 3.7041 L☉ | วงแหวน HZ: 1.4466 – 3.4022 AU"
+      "desc": "ความสว่าง 3.7041 L☉ | วงแหวน HZ: 1.7943 – 3.1402 AU"
     },
     "planets": [
       {
@@ -6412,10 +6412,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 137388",
     "type": "K2 IV (NASA)",
     "discoveryYear": "2011",
-    "hzMin": 63.0,
-    "hzMax": 148.2,
-    "hzMinAU": 0.5098,
-    "hzMaxAU": 1.199,
+    "hzMin": 82.4,
+    "hzMax": 148.1,
+    "hzMinAU": 0.6669,
+    "hzMaxAU": 1.1985,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 137388",
@@ -6426,7 +6426,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,181 K",
       "mass": "0.68 M☉",
       "displayRadius": "0.88 R☉",
-      "desc": "ความสว่าง 0.46 L☉ | วงแหวน HZ: 0.5098 – 1.199 AU"
+      "desc": "ความสว่าง 0.46 L☉ | วงแหวน HZ: 0.6669 – 1.1985 AU"
     },
     "planets": [
       {
@@ -6454,10 +6454,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 137496",
     "type": "G (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 141.6,
-    "hzMax": 161.8,
-    "hzMinAU": 1.146,
-    "hzMaxAU": 2.6952,
+    "hzMin": 178.8,
+    "hzMax": 315.2,
+    "hzMinAU": 1.4474,
+    "hzMaxAU": 2.5511,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 137496",
@@ -6468,7 +6468,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,799 K",
       "mass": "1.04 M☉",
       "displayRadius": "1.59 R☉",
-      "desc": "ความสว่าง 2.3245 L☉ | วงแหวน HZ: 1.146 – 2.6952 AU"
+      "desc": "ความสว่าง 2.3245 L☉ | วงแหวน HZ: 1.4474 – 2.5511 AU"
     },
     "planets": [
       {
@@ -6503,7 +6503,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "2434.57 M⊕",
         "radius": "12.6 R⊕",
         "temp": "370 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 137496 โคจรที่ระยะ 1.216 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 137496 ครบ 1 รอบในเวลา 479.9 วันโลก"
       }
@@ -6514,10 +6514,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 141399",
     "type": "K0 (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 127.4,
-    "hzMax": 193.5,
-    "hzMinAU": 0.9478,
-    "hzMaxAU": 2.2291,
+    "hzMin": 162.8,
+    "hzMax": 288.6,
+    "hzMinAU": 1.2113,
+    "hzMaxAU": 2.1469,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 141399",
@@ -6528,7 +6528,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,600 K",
       "mass": "1.07 M☉",
       "displayRadius": "1.39 R☉",
-      "desc": "ความสว่าง 1.59 L☉ | วงแหวน HZ: 0.9478 – 2.2291 AU"
+      "desc": "ความสว่าง 1.59 L☉ | วงแหวน HZ: 1.2113 – 2.1469 AU"
     },
     "planets": [
       {
@@ -6610,10 +6610,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 141937",
     "type": "G1 V (NASA)",
     "discoveryYear": "2002",
-    "hzMin": 55.1,
-    "hzMax": 129.5,
-    "hzMinAU": 0.7709,
-    "hzMaxAU": 1.8131,
+    "hzMin": 69.3,
+    "hzMax": 121.9,
+    "hzMinAU": 0.9696,
+    "hzMaxAU": 1.7057,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 141937",
@@ -6624,7 +6624,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,870 K",
       "mass": "1.09 M☉",
       "displayRadius": "1.03 R☉",
-      "desc": "ความสว่าง 1.052 L☉ | วงแหวน HZ: 0.7709 – 1.8131 AU"
+      "desc": "ความสว่าง 1.052 L☉ | วงแหวน HZ: 0.9696 – 1.7057 AU"
     },
     "planets": [
       {
@@ -6652,10 +6652,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 142245",
     "type": "K0 (NASA)",
     "discoveryYear": "2011",
-    "hzMin": 109.3,
-    "hzMax": 257.0,
-    "hzMinAU": 2.7617,
-    "hzMaxAU": 6.4952,
+    "hzMin": 144.8,
+    "hzMax": 262.9,
+    "hzMinAU": 3.6586,
+    "hzMaxAU": 6.6419,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 142245",
@@ -6666,7 +6666,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,922 K",
       "mass": "1.52 M☉",
       "displayRadius": "4.63 R☉",
-      "desc": "ความสว่าง 13.4999 L☉ | วงแหวน HZ: 2.7617 – 6.4952 AU"
+      "desc": "ความสว่าง 13.4999 L☉ | วงแหวน HZ: 3.6586 – 6.6419 AU"
     },
     "planets": [
       {
@@ -6683,7 +6683,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "975.74 M⊕",
         "radius": "13.1 R⊕",
         "temp": "306 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 142245 โคจรที่ระยะ 2.78 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 142245 ครบ 1 รอบในเวลา 1299.0 วันโลก"
       }
@@ -6694,10 +6694,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 142415",
     "type": "G1 V (NASA)",
     "discoveryYear": "2003",
-    "hzMin": 83.6,
-    "hzMax": 196.6,
-    "hzMinAU": 0.8054,
-    "hzMaxAU": 1.8942,
+    "hzMin": 104.7,
+    "hzMax": 183.9,
+    "hzMinAU": 1.0086,
+    "hzMaxAU": 1.7714,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 142415",
@@ -6708,7 +6708,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,940 K",
       "mass": "1.07 M☉",
       "displayRadius": "1.04 R☉",
-      "desc": "ความสว่าง 1.1482 L☉ | วงแหวน HZ: 0.8054 – 1.8942 AU"
+      "desc": "ความสว่าง 1.1482 L☉ | วงแหวน HZ: 1.0086 – 1.7714 AU"
     },
     "planets": [
       {
@@ -6736,10 +6736,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 145934",
     "type": "K0 (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 80.4,
-    "hzMax": 189.1,
-    "hzMinAU": 3.5751,
-    "hzMaxAU": 8.4081,
+    "hzMin": 107,
+    "hzMax": 195,
+    "hzMinAU": 4.757,
+    "hzMaxAU": 8.6711,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 145934",
@@ -6750,7 +6750,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,824 K",
       "mass": "2.06 M☉",
       "displayRadius": "6.93 R☉",
-      "desc": "ความสว่าง 22.623 L☉ | วงแหวน HZ: 3.5751 – 8.4081 AU"
+      "desc": "ความสว่าง 22.623 L☉ | วงแหวน HZ: 4.757 – 8.6711 AU"
     },
     "planets": [
       {
@@ -6778,10 +6778,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 147379",
     "type": "M0.0 V (NASA)",
     "discoveryYear": "2017",
-    "hzMin": 73.2,
-    "hzMax": 172.3,
-    "hzMinAU": 0.2126,
-    "hzMaxAU": 0.5,
+    "hzMin": 99.8,
+    "hzMax": 188.3,
+    "hzMinAU": 0.29,
+    "hzMaxAU": 0.5469,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 147379",
@@ -6792,7 +6792,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,090 K",
       "mass": "0.58 M☉",
       "displayRadius": "0.63 R☉",
-      "desc": "ความสว่าง 0.08 L☉ | วงแหวน HZ: 0.2126 – 0.5 AU"
+      "desc": "ความสว่าง 0.08 L☉ | วงแหวน HZ: 0.29 – 0.5469 AU"
     },
     "planets": [
       {
@@ -6820,10 +6820,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 147513",
     "type": "G3/5V (NASA)",
     "discoveryYear": "2003",
-    "hzMin": 61.9,
-    "hzMax": 145.6,
-    "hzMinAU": 0.743,
-    "hzMaxAU": 1.7475,
+    "hzMin": 77.8,
+    "hzMax": 136.8,
+    "hzMinAU": 0.9337,
+    "hzMaxAU": 1.6422,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 147513",
@@ -6834,7 +6834,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,883 K",
       "mass": "1.11 M☉",
       "displayRadius": "0.98 R☉",
-      "desc": "ความสว่าง 0.9772 L☉ | วงแหวน HZ: 0.743 – 1.7475 AU"
+      "desc": "ความสว่าง 0.9772 L☉ | วงแหวน HZ: 0.9337 – 1.6422 AU"
     },
     "planets": [
       {
@@ -6862,10 +6862,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 153950",
     "type": "F8 V (NASA)",
     "discoveryYear": "2008",
-    "hzMin": 96.2,
-    "hzMax": 226.4,
-    "hzMinAU": 1.1199,
-    "hzMaxAU": 2.6339,
+    "hzMin": 119.1,
+    "hzMax": 208.4,
+    "hzMinAU": 1.3868,
+    "hzMaxAU": 2.4257,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 153950",
@@ -6876,7 +6876,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,124 K",
       "mass": "1.25 M☉",
       "displayRadius": "1.28 R☉",
-      "desc": "ความสว่าง 2.22 L☉ | วงแหวน HZ: 1.1199 – 2.6339 AU"
+      "desc": "ความสว่าง 2.22 L☉ | วงแหวน HZ: 1.3868 – 2.4257 AU"
     },
     "planets": [
       {
@@ -6893,7 +6893,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "937.6 M⊕",
         "radius": "13.2 R⊕",
         "temp": "295 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 153950 โคจรที่ระยะ 1.28 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 153950 ครบ 1 รอบในเวลา 499.4 วันโลก"
       }
@@ -6904,10 +6904,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 154391",
     "type": "K1 III (NASA)",
     "discoveryYear": "2023",
-    "hzMin": 68.4,
-    "hzMax": 160.9,
-    "hzMinAU": 4.6408,
-    "hzMaxAU": 10.9144,
+    "hzMin": 90.7,
+    "hzMax": 164.7,
+    "hzMinAU": 6.1516,
+    "hzMaxAU": 11.1735,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 154391",
@@ -6918,7 +6918,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,909 K",
       "mass": "2.07 M☉",
       "displayRadius": "8.56 R☉",
-      "desc": "ความสว่าง 38.1197 L☉ | วงแหวน HZ: 4.6408 – 10.9144 AU"
+      "desc": "ความสว่าง 38.1197 L☉ | วงแหวน HZ: 6.1516 – 11.1735 AU"
     },
     "planets": [
       {
@@ -6946,10 +6946,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 156411",
     "type": "F8 IV/V (NASA)",
     "discoveryYear": "2009",
-    "hzMin": 102.0,
-    "hzMax": 240.0,
-    "hzMinAU": 1.7439,
-    "hzMaxAU": 4.1013,
+    "hzMin": 128,
+    "hzMax": 225.1,
+    "hzMinAU": 2.1891,
+    "hzMaxAU": 3.8485,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 156411",
@@ -6960,7 +6960,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,900 K",
       "mass": "1.25 M☉",
       "displayRadius": "2.16 R☉",
-      "desc": "ความสว่าง 5.3827 L☉ | วงแหวน HZ: 1.7439 – 4.1013 AU"
+      "desc": "ความสว่าง 5.3827 L☉ | วงแหวน HZ: 2.1891 – 3.8485 AU"
     },
     "planets": [
       {
@@ -6977,7 +6977,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "235.18 M⊕",
         "radius": "14.0 R⊕",
         "temp": "305 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 156411 โคจรที่ระยะ 1.88 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 156411 ครบ 1 รอบในเวลา 842.2 วันโลก"
       }
@@ -6988,10 +6988,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 159868",
     "type": "G5 V (NASA)",
     "discoveryYear": "2006",
-    "hzMin": 96.5,
-    "hzMax": 179.9,
-    "hzMinAU": 1.4252,
-    "hzMaxAU": 3.3519,
+    "hzMin": 123.8,
+    "hzMax": 219.9,
+    "hzMinAU": 1.8285,
+    "hzMaxAU": 3.2472,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 159868",
@@ -7002,7 +7002,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,534 K",
       "mass": "1.19 M☉",
       "displayRadius": "2.13 R☉",
-      "desc": "ความสว่าง 3.5953 L☉ | วงแหวน HZ: 1.4252 – 3.3519 AU"
+      "desc": "ความสว่าง 3.5953 L☉ | วงแหวน HZ: 1.8285 – 3.2472 AU"
     },
     "planets": [
       {
@@ -7048,10 +7048,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 160691",
     "type": "G3 IV-V (NASA)",
     "discoveryYear": "2000",
-    "hzMin": 204.4,
-    "hzMax": 258.1,
-    "hzMinAU": 1.0357,
-    "hzMaxAU": 2.4359,
+    "hzMin": 258.6,
+    "hzMax": 456.1,
+    "hzMinAU": 1.3102,
+    "hzMaxAU": 2.3109,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 160691",
@@ -7062,7 +7062,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,773 K",
       "mass": "1.13 M☉",
       "displayRadius": "1.33 R☉",
-      "desc": "ความสว่าง 1.8988 L☉ | วงแหวน HZ: 1.0357 – 2.4359 AU"
+      "desc": "ความสว่าง 1.8988 L☉ | วงแหวน HZ: 1.3102 – 2.3109 AU"
     },
     "planets": [
       {
@@ -7144,10 +7144,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 163607",
     "type": "G5 (NASA)",
     "discoveryYear": "2012",
-    "hzMin": 115.2,
-    "hzMax": 151.0,
-    "hzMinAU": 1.219,
-    "hzMaxAU": 2.867,
+    "hzMin": 147.9,
+    "hzMax": 262.8,
+    "hzMinAU": 1.5651,
+    "hzMaxAU": 2.7804,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 163607",
@@ -7158,7 +7158,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,522 K",
       "mass": "1.12 M☉",
       "displayRadius": "1.76 R☉",
-      "desc": "ความสว่าง 2.6303 L☉ | วงแหวน HZ: 1.219 – 2.867 AU"
+      "desc": "ความสว่าง 2.6303 L☉ | วงแหวน HZ: 1.5651 – 2.7804 AU"
     },
     "planets": [
       {
@@ -7204,10 +7204,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 164509",
     "type": "G5 (NASA)",
     "discoveryYear": "2012",
-    "hzMin": 109.1,
-    "hzMax": 256.6,
-    "hzMinAU": 0.863,
-    "hzMaxAU": 2.0297,
+    "hzMin": 137.3,
+    "hzMax": 241.6,
+    "hzMinAU": 1.0861,
+    "hzMaxAU": 1.9113,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 164509",
@@ -7218,7 +7218,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,859 K",
       "mass": "1.12 M☉",
       "displayRadius": "1.11 R☉",
-      "desc": "ความสว่าง 1.3183 L☉ | วงแหวน HZ: 0.863 – 2.0297 AU"
+      "desc": "ความสว่าง 1.3183 L☉ | วงแหวน HZ: 1.0861 – 1.9113 AU"
     },
     "planets": [
       {
@@ -7235,7 +7235,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "140.8 M⊕",
         "radius": "14.3 R⊕",
         "temp": "319 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 164509 โคจรที่ระยะ 0.87 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 164509 ครบ 1 รอบในเวลา 280.2 วันโลก"
       }
@@ -7246,10 +7246,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 165155",
     "type": "G8 V (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 61.2,
-    "hzMax": 144.0,
-    "hzMinAU": 0.6289,
-    "hzMaxAU": 1.479,
+    "hzMin": 79,
+    "hzMax": 140.8,
+    "hzMinAU": 0.8118,
+    "hzMaxAU": 1.4466,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 165155",
@@ -7260,7 +7260,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,426 K",
       "mass": "1.02 M☉",
       "displayRadius": "0.95 R☉",
-      "desc": "ความสว่าง 0.7 L☉ | วงแหวน HZ: 0.6289 – 1.479 AU"
+      "desc": "ความสว่าง 0.7 L☉ | วงแหวน HZ: 0.8118 – 1.4466 AU"
     },
     "planets": [
       {
@@ -7288,10 +7288,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 169830",
     "type": "F8 V (NASA)",
     "discoveryYear": "2000",
-    "hzMin": 107.1,
-    "hzMax": 155.6,
-    "hzMinAU": 1.6107,
-    "hzMaxAU": 3.7881,
+    "hzMin": 131.2,
+    "hzMax": 228.7,
+    "hzMinAU": 1.9733,
+    "hzMaxAU": 3.44,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 169830",
@@ -7302,7 +7302,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,300 K",
       "mass": "1.17 M☉",
       "displayRadius": "1.94 R☉",
-      "desc": "ความสว่าง 4.592 L☉ | วงแหวน HZ: 1.6107 – 3.7881 AU"
+      "desc": "ความสว่าง 4.592 L☉ | วงแหวน HZ: 1.9733 – 3.44 AU"
     },
     "planets": [
       {
@@ -7348,10 +7348,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 175167",
     "type": "G5 IV/V (NASA)",
     "discoveryYear": "2009",
-    "hzMin": 58.2,
-    "hzMax": 137.0,
-    "hzMinAU": 1.2705,
-    "hzMaxAU": 2.9881,
+    "hzMin": 74.2,
+    "hzMax": 131.4,
+    "hzMinAU": 1.6205,
+    "hzMaxAU": 2.869,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 175167",
@@ -7362,7 +7362,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,635 K",
       "mass": "1.09 M☉",
       "displayRadius": "1.75 R☉",
-      "desc": "ความสว่าง 2.8571 L☉ | วงแหวน HZ: 1.2705 – 2.9881 AU"
+      "desc": "ความสว่าง 2.8571 L☉ | วงแหวน HZ: 1.6205 – 2.869 AU"
     },
     "planets": [
       {
@@ -7390,10 +7390,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 181720",
     "type": "G1 V (NASA)",
     "discoveryYear": "2009",
-    "hzMin": 62.3,
-    "hzMax": 146.4,
-    "hzMinAU": 1.0472,
-    "hzMaxAU": 2.4628,
+    "hzMin": 79,
+    "hzMax": 139.4,
+    "hzMinAU": 1.3276,
+    "hzMaxAU": 2.3439,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 181720",
@@ -7404,7 +7404,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,736 K",
       "mass": "1.03 M☉",
       "displayRadius": "1.5 R☉",
-      "desc": "ความสว่าง 1.9409 L☉ | วงแหวน HZ: 1.0472 – 2.4628 AU"
+      "desc": "ความสว่าง 1.9409 L☉ | วงแหวน HZ: 1.3276 – 2.3439 AU"
     },
     "planets": [
       {
@@ -7432,10 +7432,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 183263",
     "type": "G2 IV (NASA)",
     "discoveryYear": "2004",
-    "hzMin": 41.0,
-    "hzMax": 91.3,
-    "hzMinAU": 1.0026,
-    "hzMaxAU": 2.358,
+    "hzMin": 51.3,
+    "hzMax": 90.1,
+    "hzMinAU": 1.255,
+    "hzMaxAU": 2.2037,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 183263",
@@ -7446,7 +7446,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,948 K",
       "mass": "1.06 M☉",
       "displayRadius": "1.23 R☉",
-      "desc": "ความสว่าง 1.7793 L☉ | วงแหวน HZ: 1.0026 – 2.358 AU"
+      "desc": "ความสว่าง 1.7793 L☉ | วงแหวน HZ: 1.255 – 2.2037 AU"
     },
     "planets": [
       {
@@ -7492,10 +7492,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 187085",
     "type": "G0 V (NASA)",
     "discoveryYear": "2006",
-    "hzMin": 57.5,
-    "hzMax": 135.1,
-    "hzMinAU": 1.097,
-    "hzMaxAU": 2.58,
+    "hzMin": 71.2,
+    "hzMax": 124.6,
+    "hzMinAU": 1.359,
+    "hzMaxAU": 2.3774,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 187085",
@@ -7506,7 +7506,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,117 K",
       "mass": "1.19 M☉",
       "displayRadius": "1.27 R☉",
-      "desc": "ความสว่าง 2.13 L☉ | วงแหวน HZ: 1.097 – 2.58 AU"
+      "desc": "ความสว่าง 2.13 L☉ | วงแหวน HZ: 1.359 – 2.3774 AU"
     },
     "planets": [
       {
@@ -7534,10 +7534,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 188015",
     "type": "G5 IV (NASA)",
     "discoveryYear": "2004",
-    "hzMin": 73.6,
-    "hzMax": 173.0,
-    "hzMinAU": 0.8044,
-    "hzMaxAU": 1.8918,
+    "hzMin": 93.3,
+    "hzMax": 164.6,
+    "hzMinAU": 1.0192,
+    "hzMaxAU": 1.7989,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 188015",
@@ -7548,7 +7548,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,746 K",
       "mass": "1.09 M☉",
       "displayRadius": "1.13 R☉",
-      "desc": "ความสว่าง 1.1453 L☉ | วงแหวน HZ: 0.8044 – 1.8918 AU"
+      "desc": "ความสว่าง 1.1453 L☉ | วงแหวน HZ: 1.0192 – 1.7989 AU"
     },
     "planets": [
       {
@@ -7576,10 +7576,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 190228",
     "type": "G5 IV (NASA)",
     "discoveryYear": "2022",
-    "hzMin": 76.7,
-    "hzMax": 180.3,
-    "hzMinAU": 1.6769,
-    "hzMaxAU": 3.9439,
+    "hzMin": 99.4,
+    "hzMax": 177.5,
+    "hzMinAU": 2.1727,
+    "hzMaxAU": 3.8802,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 190228",
@@ -7590,7 +7590,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,360 K",
       "mass": "1.42 M☉",
       "displayRadius": "2.59 R☉",
-      "desc": "ความสว่าง 4.9774 L☉ | วงแหวน HZ: 1.6769 – 3.9439 AU"
+      "desc": "ความสว่าง 4.9774 L☉ | วงแหวน HZ: 2.1727 – 3.8802 AU"
     },
     "planets": [
       {
@@ -7618,10 +7618,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 190647",
     "type": "G5 V (NASA)",
     "discoveryYear": "2007",
-    "hzMin": 52.1,
-    "hzMax": 122.6,
-    "hzMinAU": 1.0577,
-    "hzMaxAU": 2.4875,
+    "hzMin": 66.4,
+    "hzMax": 117.4,
+    "hzMinAU": 1.3473,
+    "hzMaxAU": 2.384,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 190647",
@@ -7632,7 +7632,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,656 K",
       "mass": "1.07 M☉",
       "displayRadius": "1.38 R☉",
-      "desc": "ความสว่าง 1.98 L☉ | วงแหวน HZ: 1.0577 – 2.4875 AU"
+      "desc": "ความสว่าง 1.98 L☉ | วงแหวน HZ: 1.3473 – 2.384 AU"
     },
     "planets": [
       {
@@ -7660,10 +7660,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 191939",
     "type": "G9 V (NASA)",
     "discoveryYear": "2020",
-    "hzMin": 201.2,
-    "hzMax": 263.6,
-    "hzMinAU": 0.606,
-    "hzMaxAU": 1.4252,
+    "hzMin": 260.9,
+    "hzMax": 466,
+    "hzMinAU": 0.7857,
+    "hzMaxAU": 1.4037,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 191939",
@@ -7674,7 +7674,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,348 K",
       "mass": "0.81 M☉",
       "displayRadius": "0.94 R☉",
-      "desc": "ความสว่าง 0.65 L☉ | วงแหวน HZ: 0.606 – 1.4252 AU"
+      "desc": "ความสว่าง 0.65 L☉ | วงแหวน HZ: 0.7857 – 1.4037 AU"
     },
     "planets": [
       {
@@ -7792,10 +7792,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 196885 A",
     "type": "F8 V (NASA)",
     "discoveryYear": "2007",
-    "hzMin": 54.0,
-    "hzMax": 127.1,
-    "hzMinAU": 1.1642,
-    "hzMaxAU": 2.7379,
+    "hzMin": 66.3,
+    "hzMax": 115.7,
+    "hzMinAU": 1.4302,
+    "hzMaxAU": 2.4953,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 196885 A",
@@ -7806,7 +7806,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,254 K",
       "mass": "1.28 M☉",
       "displayRadius": "1.31 R☉",
-      "desc": "ความสว่าง 2.3988 L☉ | วงแหวน HZ: 1.1642 – 2.7379 AU"
+      "desc": "ความสว่าง 2.3988 L☉ | วงแหวน HZ: 1.4302 – 2.4953 AU"
     },
     "planets": [
       {
@@ -7834,10 +7834,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 197037",
     "type": "F7 V (NASA)",
     "discoveryYear": "2012",
-    "hzMin": 52.6,
-    "hzMax": 123.6,
-    "hzMinAU": 0.9892,
-    "hzMaxAU": 2.3265,
+    "hzMin": 65,
+    "hzMax": 113.7,
+    "hzMinAU": 1.223,
+    "hzMaxAU": 2.1381,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 197037",
@@ -7848,7 +7848,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,150 K",
       "mass": "1.11 M☉",
       "displayRadius": "1.1 R☉",
-      "desc": "ความสว่าง 1.7321 L☉ | วงแหวน HZ: 0.9892 – 2.3265 AU"
+      "desc": "ความสว่าง 1.7321 L☉ | วงแหวน HZ: 1.223 – 2.1381 AU"
     },
     "planets": [
       {
@@ -7876,10 +7876,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 202206",
     "type": "G2 V (NASA)",
     "discoveryYear": "2004",
-    "hzMin": 60.3,
-    "hzMax": 122.7,
-    "hzMinAU": 0.7847,
-    "hzMaxAU": 1.8456,
+    "hzMin": 76.3,
+    "hzMax": 134.6,
+    "hzMinAU": 0.9932,
+    "hzMaxAU": 1.7522,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 202206",
@@ -7890,7 +7890,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,764 K",
       "mass": "1.06 M☉",
       "displayRadius": "1.04 R☉",
-      "desc": "ความสว่าง 1.09 L☉ | วงแหวน HZ: 0.7847 – 1.8456 AU"
+      "desc": "ความสว่าง 1.09 L☉ | วงแหวน HZ: 0.9932 – 1.7522 AU"
     },
     "planets": [
       {
@@ -7907,7 +7907,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "6849.2 M⊕",
         "radius": "12.1 R⊕",
         "temp": "315 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 202206 โคจรที่ระยะ 0.81 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 202206 ครบ 1 รอบในเวลา 256.3 วันโลก"
       },
@@ -7936,10 +7936,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 210193",
     "type": "G3 V (NASA)",
     "discoveryYear": "2019",
-    "hzMin": 59.3,
-    "hzMax": 139.4,
-    "hzMinAU": 0.8015,
-    "hzMaxAU": 1.885,
+    "hzMin": 74.9,
+    "hzMax": 132.1,
+    "hzMinAU": 1.0129,
+    "hzMaxAU": 1.7857,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 210193",
@@ -7950,7 +7950,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,790 K",
       "mass": "1.04 M☉",
       "displayRadius": "1.06 R☉",
-      "desc": "ความสว่าง 1.1371 L☉ | วงแหวน HZ: 0.8015 – 1.885 AU"
+      "desc": "ความสว่าง 1.1371 L☉ | วงแหวน HZ: 1.0129 – 1.7857 AU"
     },
     "planets": [
       {
@@ -7978,10 +7978,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 210277",
     "type": "G0 V (NASA)",
     "discoveryYear": "1998",
-    "hzMin": 70.5,
-    "hzMax": 165.9,
-    "hzMinAU": 0.7245,
-    "hzMaxAU": 1.7038,
+    "hzMin": 90.4,
+    "hzMax": 160.6,
+    "hzMinAU": 0.9293,
+    "hzMaxAU": 1.6501,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 210277",
@@ -7992,7 +7992,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,538 K",
       "mass": "1.01 M☉",
       "displayRadius": "1.07 R☉",
-      "desc": "ความสว่าง 0.929 L☉ | วงแหวน HZ: 0.7245 – 1.7038 AU"
+      "desc": "ความสว่าง 0.929 L☉ | วงแหวน HZ: 0.9293 – 1.6501 AU"
     },
     "planets": [
       {
@@ -8020,10 +8020,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 213240",
     "type": "G0/1 V (NASA)",
     "discoveryYear": "2001",
-    "hzMin": 71.7,
-    "hzMax": 168.7,
-    "hzMinAU": 1.2322,
-    "hzMaxAU": 2.898,
+    "hzMin": 89.6,
+    "hzMax": 157.2,
+    "hzMinAU": 1.5394,
+    "hzMaxAU": 2.7012,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 213240",
@@ -8034,7 +8034,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,979 K",
       "mass": "1.57 M☉",
       "displayRadius": "1.51 R☉",
-      "desc": "ความสว่าง 2.6875 L☉ | วงแหวน HZ: 1.2322 – 2.898 AU"
+      "desc": "ความสว่าง 2.6875 L☉ | วงแหวน HZ: 1.5394 – 2.7012 AU"
     },
     "planets": [
       {
@@ -8062,10 +8062,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 214823",
     "type": "G0 (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 56.0,
-    "hzMax": 131.7,
-    "hzMinAU": 1.5677,
-    "hzMaxAU": 3.687,
+    "hzMin": 69,
+    "hzMax": 120.4,
+    "hzMinAU": 1.9305,
+    "hzMaxAU": 3.3706,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 214823",
@@ -8076,7 +8076,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,215 K",
       "mass": "1.11 M☉",
       "displayRadius": "2.04 R☉",
-      "desc": "ความสว่าง 4.35 L☉ | วงแหวน HZ: 1.5677 – 3.687 AU"
+      "desc": "ความสว่าง 4.35 L☉ | วงแหวน HZ: 1.9305 – 3.3706 AU"
     },
     "planets": [
       {
@@ -8104,10 +8104,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 216435",
     "type": "G0 V (NASA)",
     "discoveryYear": "2002",
-    "hzMin": 61.3,
-    "hzMax": 144.2,
-    "hzMinAU": 1.4271,
-    "hzMaxAU": 3.3564,
+    "hzMin": 76.5,
+    "hzMax": 134.2,
+    "hzMinAU": 1.7807,
+    "hzMaxAU": 3.1232,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 216435",
@@ -8118,7 +8118,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,999 K",
       "mass": "1.3 M☉",
       "displayRadius": "1.8 R☉",
-      "desc": "ความสว่าง 3.6049 L☉ | วงแหวน HZ: 1.4271 – 3.3564 AU"
+      "desc": "ความสว่าง 3.6049 L☉ | วงแหวน HZ: 1.7807 – 3.1232 AU"
     },
     "planets": [
       {
@@ -8146,10 +8146,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 216437",
     "type": "G1 V (NASA)",
     "discoveryYear": "2002",
-    "hzMin": 48.1,
-    "hzMax": 113.2,
-    "hzMinAU": 1.1246,
-    "hzMaxAU": 2.645,
+    "hzMin": 60.3,
+    "hzMax": 106.1,
+    "hzMinAU": 1.411,
+    "hzMaxAU": 2.48,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 216437",
@@ -8160,7 +8160,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,909 K",
       "mass": "1.22 M☉",
       "displayRadius": "1.39 R☉",
-      "desc": "ความสว่าง 2.2387 L☉ | วงแหวน HZ: 1.1246 – 2.645 AU"
+      "desc": "ความสว่าง 2.2387 L☉ | วงแหวน HZ: 1.411 – 2.48 AU"
     },
     "planets": [
       {
@@ -8177,7 +8177,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "1334.88 M⊕",
         "radius": "13.0 R⊕",
         "temp": "210 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 216437 โคจรที่ระยะ 2.57 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 216437 ครบ 1 รอบในเวลา 1359.0 วันโลก"
       }
@@ -8188,10 +8188,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 216520",
     "type": "K2 (NASA)",
     "discoveryYear": "2020",
-    "hzMin": 125.9,
-    "hzMax": 202.5,
-    "hzMinAU": 0.4467,
-    "hzMaxAU": 1.0506,
+    "hzMin": 165.4,
+    "hzMax": 298,
+    "hzMinAU": 0.5867,
+    "hzMaxAU": 1.0574,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 216520",
@@ -8202,7 +8202,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,103 K",
       "mass": "0.82 M☉",
       "displayRadius": "0.76 R☉",
-      "desc": "ความสว่าง 0.3532 L☉ | วงแหวน HZ: 0.4467 – 1.0506 AU"
+      "desc": "ความสว่าง 0.3532 L☉ | วงแหวน HZ: 0.5867 – 1.0574 AU"
     },
     "planets": [
       {
@@ -8237,7 +8237,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "9.44 M⊕",
         "radius": "3.03 R⊕",
         "temp": "295 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HD 216520 โคจรที่ระยะ 0.528 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HD 216520 ครบ 1 รอบในเวลา 154.4 วันโลก"
       }
@@ -8248,10 +8248,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 218566",
     "type": "K3V (NASA)",
     "discoveryYear": "2010",
-    "hzMin": 71.2,
-    "hzMax": 167.4,
-    "hzMinAU": 0.4466,
-    "hzMaxAU": 1.0503,
+    "hzMin": 95.1,
+    "hzMax": 174.1,
+    "hzMinAU": 0.5966,
+    "hzMaxAU": 1.0919,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 218566",
@@ -8262,7 +8262,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,730 K",
       "mass": "0.76 M☉",
       "displayRadius": "0.85 R☉",
-      "desc": "ความสว่าง 0.353 L☉ | วงแหวน HZ: 0.4466 – 1.0503 AU"
+      "desc": "ความสว่าง 0.353 L☉ | วงแหวน HZ: 0.5966 – 1.0919 AU"
     },
     "planets": [
       {
@@ -8290,10 +8290,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 219415",
     "type": "K0 III (NASA)",
     "discoveryYear": "2012",
-    "hzMin": 52.8,
-    "hzMax": 124.1,
-    "hzMinAU": 1.5347,
-    "hzMaxAU": 3.6093,
+    "hzMin": 70.3,
+    "hzMax": 128.1,
+    "hzMinAU": 2.0424,
+    "hzMaxAU": 3.7235,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 219415",
@@ -8304,7 +8304,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,820 K",
       "mass": "1.0 M☉",
       "displayRadius": "2.9 R☉",
-      "desc": "ความสว่าง 4.1687 L☉ | วงแหวน HZ: 1.5347 – 3.6093 AU"
+      "desc": "ความสว่าง 4.1687 L☉ | วงแหวน HZ: 2.0424 – 3.7235 AU"
     },
     "planets": [
       {
@@ -8332,10 +8332,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 221287",
     "type": "F7 V (NASA)",
     "discoveryYear": "2007",
-    "hzMin": 85.2,
-    "hzMax": 200.4,
-    "hzMinAU": 0.9684,
-    "hzMaxAU": 2.2776,
+    "hzMin": 104.4,
+    "hzMax": 181.9,
+    "hzMinAU": 1.1862,
+    "hzMaxAU": 2.0676,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 221287",
@@ -8346,7 +8346,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,304 K",
       "mass": "1.25 M☉",
       "displayRadius": "1.14 R☉",
-      "desc": "ความสว่าง 1.66 L☉ | วงแหวน HZ: 0.9684 – 2.2776 AU"
+      "desc": "ความสว่าง 1.66 L☉ | วงแหวน HZ: 1.1862 – 2.0676 AU"
     },
     "planets": [
       {
@@ -8374,10 +8374,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 221585",
     "type": "G8 IV (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 58.3,
-    "hzMax": 137.0,
-    "hzMinAU": 1.2213,
-    "hzMaxAU": 2.8723,
+    "hzMin": 74.4,
+    "hzMax": 131.8,
+    "hzMinAU": 1.5591,
+    "hzMaxAU": 2.7615,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 221585",
@@ -8388,7 +8388,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,620 K",
       "mass": "1.19 M☉",
       "displayRadius": "1.85 R☉",
-      "desc": "ความสว่าง 2.64 L☉ | วงแหวน HZ: 1.2213 – 2.8723 AU"
+      "desc": "ความสว่าง 2.64 L☉ | วงแหวน HZ: 1.5591 – 2.7615 AU"
     },
     "planets": [
       {
@@ -8416,10 +8416,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 222582",
     "type": "G5 V (NASA)",
     "discoveryYear": "1999",
-    "hzMin": 70.4,
-    "hzMax": 165.6,
-    "hzMinAU": 0.8578,
-    "hzMaxAU": 2.0173,
+    "hzMin": 89,
+    "hzMax": 156.8,
+    "hzMinAU": 1.084,
+    "hzMaxAU": 1.911,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 222582",
@@ -8430,7 +8430,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,790 K",
       "mass": "1.12 M☉",
       "displayRadius": "1.13 R☉",
-      "desc": "ความสว่าง 1.3023 L☉ | วงแหวน HZ: 0.8578 – 2.0173 AU"
+      "desc": "ความสว่าง 1.3023 L☉ | วงแหวน HZ: 1.084 – 1.911 AU"
     },
     "planets": [
       {
@@ -8458,10 +8458,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 224538",
     "type": "F8/G0 IV/V (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 59.8,
-    "hzMax": 140.6,
-    "hzMinAU": 1.291,
-    "hzMaxAU": 3.0362,
+    "hzMin": 74.2,
+    "hzMax": 129.8,
+    "hzMinAU": 1.6013,
+    "hzMaxAU": 2.8024,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 224538",
@@ -8472,7 +8472,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,097 K",
       "mass": "1.23 M☉",
       "displayRadius": "1.54 R☉",
-      "desc": "ความสว่าง 2.95 L☉ | วงแหวน HZ: 1.291 – 3.0362 AU"
+      "desc": "ความสว่าง 2.95 L☉ | วงแหวน HZ: 1.6013 – 2.8024 AU"
     },
     "planets": [
       {
@@ -8500,10 +8500,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HD 331093",
     "type": "K0 (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 57.8,
-    "hzMax": 136.0,
-    "hzMinAU": 0.7573,
-    "hzMaxAU": 1.781,
+    "hzMin": 74.1,
+    "hzMax": 131.6,
+    "hzMinAU": 0.971,
+    "hzMaxAU": 1.7238,
     "realAuScale": 135.0,
     "star": {
       "name": "HD 331093",
@@ -8514,7 +8514,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,544 K",
       "mass": "1.03 M☉",
       "displayRadius": "1.11 R☉",
-      "desc": "ความสว่าง 1.015 L☉ | วงแหวน HZ: 0.7573 – 1.781 AU"
+      "desc": "ความสว่าง 1.015 L☉ | วงแหวน HZ: 0.971 – 1.7238 AU"
     },
     "planets": [
       {
@@ -8542,10 +8542,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HIP 8541",
     "type": "K2 III/IV (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 138.7,
-    "hzMax": 187.1,
-    "hzMinAU": 3.3964,
-    "hzMaxAU": 7.9878,
+    "hzMin": 185.7,
+    "hzMax": 340.8,
+    "hzMinAU": 4.5478,
+    "hzMaxAU": 8.3446,
     "realAuScale": 135.0,
     "star": {
       "name": "HIP 8541",
@@ -8556,7 +8556,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,672 K",
       "mass": "2.01 M☉",
       "displayRadius": "6.84 R☉",
-      "desc": "ความสว่าง 20.4174 L☉ | วงแหวน HZ: 3.3964 – 7.9878 AU"
+      "desc": "ความสว่าง 20.4174 L☉ | วงแหวน HZ: 4.5478 – 8.3446 AU"
     },
     "planets": [
       {
@@ -8591,7 +8591,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "2451.73 M⊕",
         "radius": "12.6 R⊕",
         "temp": "305 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HIP 8541 โคจรที่ระยะ 3.729 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HIP 8541 ครบ 1 รอบในเวลา 1852.1 วันโลก"
       }
@@ -8602,10 +8602,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HIP 12961",
     "type": "M0 (NASA)",
     "discoveryYear": "2010",
-    "hzMin": 104.2,
-    "hzMax": 245.1,
-    "hzMinAU": 0.2369,
-    "hzMaxAU": 0.5571,
+    "hzMin": 142.7,
+    "hzMax": 271.7,
+    "hzMinAU": 0.3244,
+    "hzMaxAU": 0.6176,
     "realAuScale": 135.0,
     "star": {
       "name": "HIP 12961",
@@ -8616,7 +8616,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,901 K",
       "mass": "0.69 M☉",
       "displayRadius": "0.65 R☉",
-      "desc": "ความสว่าง 0.0993 L☉ | วงแหวน HZ: 0.2369 – 0.5571 AU"
+      "desc": "ความสว่าง 0.0993 L☉ | วงแหวน HZ: 0.3244 – 0.6176 AU"
     },
     "planets": [
       {
@@ -8633,7 +8633,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "114.42 M⊕",
         "radius": "13.2 R⊕",
         "temp": "303 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HIP 12961 โคจรที่ระยะ 0.25 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HIP 12961 ครบ 1 รอบในเวลา 57.4 วันโลก"
       }
@@ -8644,10 +8644,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HIP 34222",
     "type": "K7 V (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 51.2,
-    "hzMax": 120.4,
-    "hzMinAU": 0.2289,
-    "hzMaxAU": 0.5384,
+    "hzMin": 69.9,
+    "hzMax": 132.1,
+    "hzMinAU": 0.3126,
+    "hzMaxAU": 0.5908,
     "realAuScale": 135.0,
     "star": {
       "name": "HIP 34222",
@@ -8658,7 +8658,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,050 K",
       "mass": "0.62 M☉",
       "displayRadius": "0.62 R☉",
-      "desc": "ความสว่าง 0.0928 L☉ | วงแหวน HZ: 0.2289 – 0.5384 AU"
+      "desc": "ความสว่าง 0.0928 L☉ | วงแหวน HZ: 0.3126 – 0.5908 AU"
     },
     "planets": [
       {
@@ -8686,10 +8686,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HIP 38594",
     "type": "M0 (NASA)",
     "discoveryYear": "2020",
-    "hzMin": 47.7,
-    "hzMax": 75.6,
-    "hzMinAU": 0.2212,
-    "hzMaxAU": 0.5202,
+    "hzMin": 65.1,
+    "hzMax": 122.7,
+    "hzMinAU": 0.3017,
+    "hzMaxAU": 0.5692,
     "realAuScale": 135.0,
     "star": {
       "name": "HIP 38594",
@@ -8700,7 +8700,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,086 K",
       "mass": "0.61 M☉",
       "displayRadius": "0.63 R☉",
-      "desc": "ความสว่าง 0.0866 L☉ | วงแหวน HZ: 0.2212 – 0.5202 AU"
+      "desc": "ความสว่าง 0.0866 L☉ | วงแหวน HZ: 0.3017 – 0.5692 AU"
     },
     "planets": [
       {
@@ -8717,7 +8717,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "8.1 M⊕",
         "radius": "2.77 R⊕",
         "temp": "308 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HIP 38594 โคจรที่ระยะ 0.256 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HIP 38594 ครบ 1 รอบในเวลา 60.7 วันโลก"
       },
@@ -8746,10 +8746,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HIP 41378",
     "type": "F6 (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 339.7,
-    "hzMax": 450.3,
-    "hzMinAU": 1.1864,
-    "hzMaxAU": 2.7903,
+    "hzMin": 416.4,
+    "hzMax": 726.1,
+    "hzMinAU": 1.4544,
+    "hzMaxAU": 2.5358,
     "realAuScale": 135.0,
     "star": {
       "name": "HIP 41378",
@@ -8760,7 +8760,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,290 K",
       "mass": "1.22 M☉",
       "displayRadius": "1.3 R☉",
-      "desc": "ความสว่าง 2.4915 L☉ | วงแหวน HZ: 1.1864 – 2.7903 AU"
+      "desc": "ความสว่าง 2.4915 L☉ | วงแหวน HZ: 1.4544 – 2.5358 AU"
     },
     "planets": [
       {
@@ -8867,7 +8867,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "25.0 M⊕",
         "radius": "9.47 R⊕",
         "temp": "294 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HIP 41378 โคจรที่ระยะ 1.394 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HIP 41378 ครบ 1 รอบในเวลา 542.1 วันโลก"
       }
@@ -8878,10 +8878,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HIP 56640",
     "type": "K1 III (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 60.9,
-    "hzMax": 143.2,
-    "hzMinAU": 2.5178,
-    "hzMaxAU": 5.9214,
+    "hzMin": 81.2,
+    "hzMax": 148.4,
+    "hzMinAU": 3.358,
+    "hzMaxAU": 6.1354,
     "realAuScale": 135.0,
     "star": {
       "name": "HIP 56640",
@@ -8892,7 +8892,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,769 K",
       "mass": "1.75 M☉",
       "displayRadius": "4.93 R☉",
-      "desc": "ความสว่าง 11.2202 L☉ | วงแหวน HZ: 2.5178 – 5.9214 AU"
+      "desc": "ความสว่าง 11.2202 L☉ | วงแหวน HZ: 3.358 – 6.1354 AU"
     },
     "planets": [
       {
@@ -8920,10 +8920,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HIP 67851",
     "type": "K0 III (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 128.8,
-    "hzMax": 157.2,
-    "hzMinAU": 2.8799,
-    "hzMaxAU": 6.7731,
+    "hzMin": 171.3,
+    "hzMax": 312,
+    "hzMinAU": 3.8293,
+    "hzMaxAU": 6.9754,
     "realAuScale": 135.0,
     "star": {
       "name": "HIP 67851",
@@ -8934,7 +8934,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,840 K",
       "mass": "1.28 M☉",
       "displayRadius": "5.45 R☉",
-      "desc": "ความสว่าง 14.6801 L☉ | วงแหวน HZ: 2.8799 – 6.7731 AU"
+      "desc": "ความสว่าง 14.6801 L☉ | วงแหวน HZ: 3.8293 – 6.9754 AU"
     },
     "planets": [
       {
@@ -8980,10 +8980,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HIP 71135",
     "type": "M1 (NASA)",
     "discoveryYear": "2019",
-    "hzMin": 86.8,
-    "hzMax": 204.1,
-    "hzMinAU": 0.2642,
-    "hzMaxAU": 0.6215,
+    "hzMin": 118.2,
+    "hzMax": 222.4,
+    "hzMinAU": 0.3599,
+    "hzMaxAU": 0.677,
     "realAuScale": 135.0,
     "star": {
       "name": "HIP 71135",
@@ -8994,7 +8994,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,146 K",
       "mass": "0.66 M☉",
       "displayRadius": "0.68 R☉",
-      "desc": "ความสว่าง 0.1236 L☉ | วงแหวน HZ: 0.2642 – 0.6215 AU"
+      "desc": "ความสว่าง 0.1236 L☉ | วงแหวน HZ: 0.3599 – 0.677 AU"
     },
     "planets": [
       {
@@ -9011,7 +9011,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "18.8 M⊕",
         "radius": "4.55 R⊕",
         "temp": "285 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HIP 71135 โคจรที่ระยะ 0.335 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HIP 71135 ครบ 1 รอบในเวลา 87.2 วันโลก"
       }
@@ -9022,10 +9022,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HIP 107772",
     "type": "M0 V (NASA)",
     "discoveryYear": "2020",
-    "hzMin": 89.2,
-    "hzMax": 209.7,
-    "hzMinAU": 0.197,
-    "hzMaxAU": 0.4632,
+    "hzMin": 121.9,
+    "hzMax": 230.9,
+    "hzMinAU": 0.2692,
+    "hzMaxAU": 0.5099,
     "realAuScale": 135.0,
     "star": {
       "name": "HIP 107772",
@@ -9036,7 +9036,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,006 K",
       "mass": "0.63 M☉",
       "displayRadius": "0.51 R☉",
-      "desc": "ความสว่าง 0.0687 L☉ | วงแหวน HZ: 0.197 – 0.4632 AU"
+      "desc": "ความสว่าง 0.0687 L☉ | วงแหวน HZ: 0.2692 – 0.5099 AU"
     },
     "planets": [
       {
@@ -9053,7 +9053,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "12.9 M⊕",
         "radius": "3.64 R⊕",
         "temp": "281 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HIP 107772 โคจรที่ระยะ 0.243 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HIP 107772 ครบ 1 รอบในเวลา 55.2 วันโลก"
       }
@@ -9064,10 +9064,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HIP 109384",
     "type": "G5 (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 50.5,
-    "hzMax": 118.8,
-    "hzMinAU": 0.5207,
-    "hzMaxAU": 1.2247,
+    "hzMin": 66.1,
+    "hzMax": 118.7,
+    "hzMinAU": 0.6812,
+    "hzMaxAU": 1.2244,
     "realAuScale": 135.0,
     "star": {
       "name": "HIP 109384",
@@ -9078,7 +9078,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,180 K",
       "mass": "0.78 M☉",
       "displayRadius": "0.83 R☉",
-      "desc": "ความสว่าง 0.48 L☉ | วงแหวน HZ: 0.5207 – 1.2247 AU"
+      "desc": "ความสว่าง 0.48 L☉ | วงแหวน HZ: 0.6812 – 1.2244 AU"
     },
     "planets": [
       {
@@ -9106,10 +9106,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HIP 109600",
     "type": "G5 (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 107.0,
-    "hzMax": 251.6,
-    "hzMinAU": 0.6865,
-    "hzMaxAU": 1.6146,
+    "hzMin": 137.3,
+    "hzMax": 243.9,
+    "hzMinAU": 0.881,
+    "hzMaxAU": 1.5647,
     "realAuScale": 135.0,
     "star": {
       "name": "HIP 109600",
@@ -9120,7 +9120,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,530 K",
       "mass": "0.87 M☉",
       "displayRadius": "0.97 R☉",
-      "desc": "ความสว่าง 0.8342 L☉ | วงแหวน HZ: 0.6865 – 1.6146 AU"
+      "desc": "ความสว่าง 0.8342 L☉ | วงแหวน HZ: 0.881 – 1.5647 AU"
     },
     "planets": [
       {
@@ -9137,7 +9137,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "851.78 M⊕",
         "radius": "13.2 R⊕",
         "temp": "313 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HIP 109600 โคจรที่ระยะ 0.706 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HIP 109600 ครบ 1 รอบในเวลา 232.1 วันโลก"
       }
@@ -9148,10 +9148,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HIP 114933",
     "type": "K0 III (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 108.2,
-    "hzMax": 254.4,
-    "hzMinAU": 2.7922,
-    "hzMaxAU": 6.567,
+    "hzMin": 144,
+    "hzMax": 262.5,
+    "hzMinAU": 3.7155,
+    "hzMaxAU": 6.7729,
     "realAuScale": 135.0,
     "star": {
       "name": "HIP 114933",
@@ -9162,7 +9162,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,823 K",
       "mass": "1.39 M☉",
       "displayRadius": "5.27 R☉",
-      "desc": "ความสว่าง 13.8 L☉ | วงแหวน HZ: 2.7922 – 6.567 AU"
+      "desc": "ความสว่าง 13.8 L☉ | วงแหวน HZ: 3.7155 – 6.7729 AU"
     },
     "planets": [
       {
@@ -9179,7 +9179,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "616.59 M⊕",
         "radius": "13.4 R⊕",
         "temp": "317 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HIP 114933 โคจรที่ระยะ 2.84 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HIP 114933 ครบ 1 รอบในเวลา 1481.6 วันโลก"
       }
@@ -9190,10 +9190,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "HN Lib",
     "type": "M4.0 V (NASA)",
     "discoveryYear": "2023",
-    "hzMin": 58.7,
-    "hzMax": 138.0,
-    "hzMinAU": 0.0756,
-    "hzMaxAU": 0.1777,
+    "hzMin": 81,
+    "hzMax": 158.5,
+    "hzMinAU": 0.1043,
+    "hzMaxAU": 0.2041,
     "realAuScale": 135.0,
     "star": {
       "name": "HN Lib",
@@ -9204,7 +9204,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,347 K",
       "mass": "0.29 M☉",
       "displayRadius": "0.3 R☉",
-      "desc": "ความสว่าง 0.0101 L☉ | วงแหวน HZ: 0.0756 – 0.1777 AU"
+      "desc": "ความสว่าง 0.0101 L☉ | วงแหวน HZ: 0.1043 – 0.2041 AU"
     },
     "planets": [
       {
@@ -9232,10 +9232,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "K2-3",
     "type": "M V (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 174.5,
-    "hzMax": 292.5,
-    "hzMinAU": 0.1821,
-    "hzMaxAU": 0.4283,
+    "hzMin": 239.3,
+    "hzMax": 456.8,
+    "hzMinAU": 0.2497,
+    "hzMaxAU": 0.4767,
     "realAuScale": 135.0,
     "star": {
       "name": "K2-3",
@@ -9246,7 +9246,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,844 K",
       "mass": "0.55 M☉",
       "displayRadius": "0.55 R☉",
-      "desc": "ความสว่าง 0.0587 L☉ | วงแหวน HZ: 0.1821 – 0.4283 AU"
+      "desc": "ความสว่าง 0.0587 L☉ | วงแหวน HZ: 0.2497 – 0.4767 AU"
     },
     "planets": [
       {
@@ -9299,7 +9299,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "2.2 M⊕",
         "radius": "1.46 R⊕",
         "temp": "305 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ K2-3 โคจรที่ระยะ 0.201 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ K2-3 ครบ 1 รอบในเวลา 44.6 วันโลก"
       }
@@ -9310,10 +9310,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "K2-9",
     "type": "M2.5 V (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 99.5,
-    "hzMax": 234.1,
-    "hzMinAU": 0.0823,
-    "hzMaxAU": 0.1936,
+    "hzMin": 137.3,
+    "hzMax": 268.3,
+    "hzMinAU": 0.1136,
+    "hzMaxAU": 0.2219,
     "realAuScale": 135.0,
     "star": {
       "name": "K2-9",
@@ -9324,7 +9324,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,390 K",
       "mass": "0.3 M☉",
       "displayRadius": "0.31 R☉",
-      "desc": "ความสว่าง 0.012 L☉ | วงแหวน HZ: 0.0823 – 0.1936 AU"
+      "desc": "ความสว่าง 0.012 L☉ | วงแหวน HZ: 0.1136 – 0.2219 AU"
     },
     "planets": [
       {
@@ -9341,7 +9341,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "5.69 M⊕",
         "radius": "2.25 R⊕",
         "temp": "314 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ K2-9 โคจรที่ระยะ 0.091 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ K2-9 ครบ 1 รอบในเวลา 18.4 วันโลก"
       }
@@ -9352,10 +9352,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "K2-18",
     "type": "M2.5 V (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 121.9,
-    "hzMax": 208.9,
-    "hzMinAU": 0.1196,
-    "hzMaxAU": 0.2812,
+    "hzMin": 168.1,
+    "hzMax": 327.1,
+    "hzMinAU": 0.1649,
+    "hzMaxAU": 0.3209,
     "realAuScale": 135.0,
     "star": {
       "name": "K2-18",
@@ -9366,7 +9366,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,457 K",
       "mass": "0.36 M☉",
       "displayRadius": "0.41 R☉",
-      "desc": "ความสว่าง 0.0253 L☉ | วงแหวน HZ: 0.1196 – 0.2812 AU"
+      "desc": "ความสว่าง 0.0253 L☉ | วงแหวน HZ: 0.1649 – 0.3209 AU"
     },
     "planets": [
       {
@@ -9401,7 +9401,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "8.92 M⊕",
         "radius": "2.37 R⊕",
         "temp": "284 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ K2-18 โคจรที่ระยะ 0.143 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ K2-18 ครบ 1 รอบในเวลา 32.9 วันโลก"
       }
@@ -9412,10 +9412,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "K2-72",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 206.1,
-    "hzMax": 369.3,
-    "hzMinAU": 0.0907,
-    "hzMaxAU": 0.2133,
+    "hzMin": 284.9,
+    "hzMax": 557.2,
+    "hzMinAU": 0.1254,
+    "hzMaxAU": 0.2452,
     "realAuScale": 135.0,
     "star": {
       "name": "K2-72",
@@ -9426,7 +9426,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,360 K",
       "mass": "0.27 M☉",
       "displayRadius": "0.33 R☉",
-      "desc": "ความสว่าง 0.0146 L☉ | วงแหวน HZ: 0.0907 – 0.2133 AU"
+      "desc": "ความสว่าง 0.0146 L☉ | วงแหวน HZ: 0.1254 – 0.2452 AU"
     },
     "planets": [
       {
@@ -9497,7 +9497,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "2.21 M⊕",
         "radius": "1.29 R⊕",
         "temp": "286 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ K2-72 โคจรที่ระยะ 0.106 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ K2-72 ครบ 1 รอบในเวลา 24.2 วันโลก"
       }
@@ -9508,10 +9508,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "K2-125",
     "type": "N/A (NASA)",
     "discoveryYear": "2017",
-    "hzMin": 103.3,
-    "hzMax": 242.9,
-    "hzMinAU": 0.1136,
-    "hzMaxAU": 0.2672,
+    "hzMin": 141.9,
+    "hzMax": 273.6,
+    "hzMinAU": 0.1561,
+    "hzMaxAU": 0.3009,
     "realAuScale": 135.0,
     "star": {
       "name": "K2-125",
@@ -9522,7 +9522,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,654 K",
       "mass": "0.49 M☉",
       "displayRadius": "0.4 R☉",
-      "desc": "ความสว่าง 0.0228 L☉ | วงแหวน HZ: 0.1136 – 0.2672 AU"
+      "desc": "ความสว่าง 0.0228 L☉ | วงแหวน HZ: 0.1561 – 0.3009 AU"
     },
     "planets": [
       {
@@ -9539,7 +9539,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "5.39 M⊕",
         "radius": "2.18 R⊕",
         "temp": "321 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ K2-125 โคจรที่ระยะ 0.121 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ K2-125 ครบ 1 รอบในเวลา 21.8 วันโลก"
       }
@@ -9550,10 +9550,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "K2-155",
     "type": "K7 (NASA)",
     "discoveryYear": "2018",
-    "hzMin": 181.8,
-    "hzMax": 276.6,
-    "hzMinAU": 0.1826,
-    "hzMaxAU": 0.4294,
+    "hzMin": 246.8,
+    "hzMax": 461.8,
+    "hzMinAU": 0.2479,
+    "hzMaxAU": 0.4638,
     "realAuScale": 135.0,
     "star": {
       "name": "K2-155",
@@ -9564,7 +9564,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,258 K",
       "mass": "0.65 M☉",
       "displayRadius": "0.58 R☉",
-      "desc": "ความสว่าง 0.059 L☉ | วงแหวน HZ: 0.1826 – 0.4294 AU"
+      "desc": "ความสว่าง 0.059 L☉ | วงแหวน HZ: 0.2479 – 0.4638 AU"
     },
     "planets": [
       {
@@ -9617,7 +9617,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "4.27 M⊕",
         "radius": "1.9 R⊕",
         "temp": "381 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ K2-155 โคจรที่ระยะ 0.194 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ K2-155 ครบ 1 รอบในเวลา 40.7 วันโลก"
       }
@@ -9628,10 +9628,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "K2-288 B",
     "type": "M3 V (NASA)",
     "discoveryYear": "2018",
-    "hzMin": 54.6,
-    "hzMax": 128.5,
-    "hzMinAU": 0.0815,
-    "hzMaxAU": 0.1916,
+    "hzMin": 75.2,
+    "hzMax": 147.3,
+    "hzMinAU": 0.1123,
+    "hzMaxAU": 0.2198,
     "realAuScale": 135.0,
     "star": {
       "name": "K2-288 B",
@@ -9642,7 +9642,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,341 K",
       "mass": "0.33 M☉",
       "displayRadius": "0.32 R☉",
-      "desc": "ความสว่าง 0.0117 L☉ | วงแหวน HZ: 0.0815 – 0.1916 AU"
+      "desc": "ความสว่าง 0.0117 L☉ | วงแหวน HZ: 0.1123 – 0.2198 AU"
     },
     "planets": [
       {
@@ -9670,10 +9670,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "K2-332",
     "type": "N/A (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 89.2,
-    "hzMax": 209.9,
-    "hzMinAU": 0.0697,
-    "hzMaxAU": 0.164,
+    "hzMin": 123.2,
+    "hzMax": 241.5,
+    "hzMinAU": 0.0963,
+    "hzMaxAU": 0.1887,
     "realAuScale": 135.0,
     "star": {
       "name": "K2-332",
@@ -9684,7 +9684,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,315 K",
       "mass": "0.27 M☉",
       "displayRadius": "0.28 R☉",
-      "desc": "ความสว่าง 0.0086 L☉ | วงแหวน HZ: 0.0697 – 0.164 AU"
+      "desc": "ความสว่าง 0.0086 L☉ | วงแหวน HZ: 0.0963 – 0.1887 AU"
     },
     "planets": [
       {
@@ -9701,7 +9701,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "5.48 M⊕",
         "radius": "2.2 R⊕",
         "temp": "266 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ K2-332 โคจรที่ระยะ 0.086 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ K2-332 ครบ 1 รอบในเวลา 17.7 วันโลก"
       }
@@ -9712,10 +9712,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "kap CrB",
     "type": "K0 III-IV (NASA)",
     "discoveryYear": "2007",
-    "hzMin": 109.0,
-    "hzMax": 256.3,
-    "hzMinAU": 2.477,
-    "hzMaxAU": 5.8256,
+    "hzMin": 144.9,
+    "hzMax": 264,
+    "hzMinAU": 3.2936,
+    "hzMaxAU": 5.9995,
     "realAuScale": 135.0,
     "star": {
       "name": "kap CrB",
@@ -9726,7 +9726,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,840 K",
       "mass": "1.33 M☉",
       "displayRadius": "4.68 R☉",
-      "desc": "ความสว่าง 10.86 L☉ | วงแหวน HZ: 2.477 – 5.8256 AU"
+      "desc": "ความสว่าง 10.86 L☉ | วงแหวน HZ: 3.2936 – 5.9995 AU"
     },
     "planets": [
       {
@@ -9743,7 +9743,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "591.16 M⊕",
         "radius": "13.4 R⊕",
         "temp": "319 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ kap CrB โคจรที่ระยะ 2.5 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ kap CrB ครบ 1 รอบในเวลา 1253.7 วันโลก"
       }
@@ -9754,10 +9754,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "KELT-6",
     "type": "F8 (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 129.6,
-    "hzMax": 149.5,
-    "hzMinAU": 1.3259,
-    "hzMaxAU": 3.1184,
+    "hzMin": 160.7,
+    "hzMax": 281.2,
+    "hzMinAU": 1.6441,
+    "hzMaxAU": 2.877,
     "realAuScale": 135.0,
     "star": {
       "name": "KELT-6",
@@ -9768,7 +9768,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,102 K",
       "mass": "1.42 M☉",
       "displayRadius": "1.73 R☉",
-      "desc": "ความสว่าง 3.1117 L☉ | วงแหวน HZ: 1.3259 – 3.1184 AU"
+      "desc": "ความสว่าง 3.1117 L☉ | วงแหวน HZ: 1.6441 – 2.877 AU"
     },
     "planets": [
       {
@@ -9814,10 +9814,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-22",
     "type": "G5 V (NASA)",
     "discoveryYear": "2011",
-    "hzMin": 81.8,
-    "hzMax": 192.4,
-    "hzMinAU": 0.6038,
-    "hzMaxAU": 1.4201,
+    "hzMin": 104.6,
+    "hzMax": 185.4,
+    "hzMinAU": 0.7719,
+    "hzMaxAU": 1.3682,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-22",
@@ -9828,7 +9828,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,596 K",
       "mass": "0.86 M☉",
       "displayRadius": "0.87 R☉",
-      "desc": "ความสว่าง 0.6453 L☉ | วงแหวน HZ: 0.6038 – 1.4201 AU"
+      "desc": "ความสว่าง 0.6453 L☉ | วงแหวน HZ: 0.7719 – 1.3682 AU"
     },
     "planets": [
       {
@@ -9856,10 +9856,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-34",
     "type": "N/A (NASA)",
     "discoveryYear": "2011",
-    "hzMin": 92.6,
-    "hzMax": 217.8,
-    "hzMinAU": 0.9173,
-    "hzMaxAU": 2.1574,
+    "hzMin": 116.2,
+    "hzMax": 204.1,
+    "hzMinAU": 1.1506,
+    "hzMaxAU": 2.0222,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-34",
@@ -9870,7 +9870,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,913 K",
       "mass": "1.05 M☉",
       "displayRadius": "1.16 R☉",
-      "desc": "ความสว่าง 1.4894 L☉ | วงแหวน HZ: 0.9173 – 2.1574 AU"
+      "desc": "ความสว่าง 1.4894 L☉ | วงแหวน HZ: 1.1506 – 2.0222 AU"
     },
     "planets": [
       {
@@ -9887,7 +9887,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "69.92 M⊕",
         "radius": "8.56 R⊕",
         "temp": "294 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-34 โคจรที่ระยะ 1.09 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-34 ครบ 1 รอบในเวลา 288.8 วันโลก"
       }
@@ -9898,10 +9898,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-47",
     "type": "N/A (NASA)",
     "discoveryYear": "2012",
-    "hzMin": 157.1,
-    "hzMax": 258.8,
-    "hzMinAU": 0.6887,
-    "hzMaxAU": 1.6197,
+    "hzMin": 200.3,
+    "hzMax": 354.7,
+    "hzMinAU": 0.8783,
+    "hzMaxAU": 1.5551,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-47",
@@ -9912,7 +9912,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,636 K",
       "mass": "0.96 M☉",
       "displayRadius": "0.94 R☉",
-      "desc": "ความสว่าง 0.8395 L☉ | วงแหวน HZ: 0.6887 – 1.6197 AU"
+      "desc": "ความสว่าง 0.8395 L☉ | วงแหวน HZ: 0.8783 – 1.5551 AU"
     },
     "planets": [
       {
@@ -9947,7 +9947,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "19.02 M⊕",
         "radius": "7.04 R⊕",
         "temp": "314 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-47 โคจรที่ระยะ 0.699 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-47 ครบ 1 รอบในเวลา 187.4 วันโลก"
       },
@@ -9976,10 +9976,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-51",
     "type": "N/A (NASA)",
     "discoveryYear": "2012",
-    "hzMin": 204.1,
-    "hzMax": 334.0,
-    "hzMinAU": 0.6385,
-    "hzMaxAU": 1.5017,
+    "hzMin": 254.4,
+    "hzMax": 446,
+    "hzMinAU": 0.7958,
+    "hzMaxAU": 1.3951,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-51",
@@ -9990,7 +9990,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,018 K",
       "mass": "1.04 M☉",
       "displayRadius": "0.94 R☉",
-      "desc": "ความสว่าง 0.7216 L☉ | วงแหวน HZ: 0.6385 – 1.5017 AU"
+      "desc": "ความสว่าง 0.7216 L☉ | วงแหวน HZ: 0.7958 – 1.3951 AU"
     },
     "planets": [
       {
@@ -10061,7 +10061,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "5.4 M⊕",
         "radius": "2.18 R⊕",
         "temp": "263 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-51 โคจรที่ระยะ 0.795 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-51 ครบ 1 รอบในเวลา 264.3 วันโลก"
       }
@@ -10072,10 +10072,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-56",
     "type": "N/A (NASA)",
     "discoveryYear": "2012",
-    "hzMin": 191.4,
-    "hzMax": 228.9,
-    "hzMinAU": 2.1296,
-    "hzMaxAU": 5.0084,
+    "hzMin": 254.5,
+    "hzMax": 463.6,
+    "hzMinAU": 2.8316,
+    "hzMaxAU": 5.1579,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-56",
@@ -10086,7 +10086,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,840 K",
       "mass": "1.32 M☉",
       "displayRadius": "4.23 R☉",
-      "desc": "ความสว่าง 8.0269 L☉ | วงแหวน HZ: 2.1296 – 5.0084 AU"
+      "desc": "ความสว่าง 8.0269 L☉ | วงแหวน HZ: 2.8316 – 5.1579 AU"
     },
     "planets": [
       {
@@ -10139,7 +10139,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "1784.0 M⊕",
         "radius": "12.8 R⊕",
         "temp": "325 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-56 โคจรที่ระยะ 2.16 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-56 ครบ 1 รอบในเวลา 1002.0 วันโลก"
       }
@@ -10150,10 +10150,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-61",
     "type": "K7 V (NASA)",
     "discoveryYear": "2013",
-    "hzMin": 108.8,
-    "hzMax": 255.9,
-    "hzMinAU": 0.2459,
-    "hzMaxAU": 0.5782,
+    "hzMin": 148.6,
+    "hzMax": 281.4,
+    "hzMinAU": 0.3359,
+    "hzMaxAU": 0.6359,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-61",
@@ -10164,7 +10164,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,017 K",
       "mass": "0.64 M☉",
       "displayRadius": "0.62 R☉",
-      "desc": "ความสว่าง 0.107 L☉ | วงแหวน HZ: 0.2459 – 0.5782 AU"
+      "desc": "ความสว่าง 0.107 L☉ | วงแหวน HZ: 0.3359 – 0.6359 AU"
     },
     "planets": [
       {
@@ -10181,7 +10181,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "5.27 M⊕",
         "radius": "2.15 R⊕",
         "temp": "273 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-61 โคจรที่ระยะ 0.249 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-61 ครบ 1 รอบในเวลา 59.9 วันโลก"
       }
@@ -10192,10 +10192,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-62",
     "type": "K2 V (NASA)",
     "discoveryYear": "2013",
-    "hzMin": 217.6,
-    "hzMax": 295.6,
-    "hzMinAU": 0.3444,
-    "hzMaxAU": 0.8099,
+    "hzMin": 288.2,
+    "hzMax": 523.1,
+    "hzMinAU": 0.4561,
+    "hzMaxAU": 0.828,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-62",
@@ -10206,7 +10206,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,925 K",
       "mass": "0.69 M☉",
       "displayRadius": "0.64 R☉",
-      "desc": "ความสว่าง 0.2099 L☉ | วงแหวน HZ: 0.3444 – 0.8099 AU"
+      "desc": "ความสว่าง 0.2099 L☉ | วงแหวน HZ: 0.4561 – 0.828 AU"
     },
     "planets": [
       {
@@ -10277,7 +10277,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "36.0 M⊕",
         "radius": "1.61 R⊕",
         "temp": "270 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-62 โคจรที่ระยะ 0.427 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-62 ครบ 1 รอบในเวลา 122.4 วันโลก"
       },
@@ -10306,10 +10306,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-68",
     "type": "N/A (NASA)",
     "discoveryYear": "2013",
-    "hzMin": 181.5,
-    "hzMax": 220.9,
-    "hzMinAU": 0.9807,
-    "hzMaxAU": 2.3065,
+    "hzMin": 228.6,
+    "hzMax": 402.4,
+    "hzMinAU": 1.2351,
+    "hzMaxAU": 2.1742,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-68",
@@ -10320,7 +10320,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,847 K",
       "mass": "1.06 M☉",
       "displayRadius": "1.26 R☉",
-      "desc": "ความสว่าง 1.7024 L☉ | วงแหวน HZ: 0.9807 – 2.3065 AU"
+      "desc": "ความสว่าง 1.7024 L☉ | วงแหวน HZ: 1.2351 – 2.1742 AU"
     },
     "planets": [
       {
@@ -10402,10 +10402,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-97",
     "type": "N/A (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 122.5,
-    "hzMax": 142.5,
-    "hzMinAU": 0.7303,
-    "hzMaxAU": 1.7175,
+    "hzMin": 154.9,
+    "hzMax": 273.2,
+    "hzMinAU": 0.9235,
+    "hzMaxAU": 1.6285,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-97",
@@ -10416,7 +10416,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,779 K",
       "mass": "0.94 M☉",
       "displayRadius": "0.98 R☉",
-      "desc": "ความสว่าง 0.944 L☉ | วงแหวน HZ: 0.7303 – 1.7175 AU"
+      "desc": "ความสว่าง 0.944 L☉ | วงแหวน HZ: 0.9235 – 1.6285 AU"
     },
     "planets": [
       {
@@ -10451,7 +10451,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "344.0 M⊕",
         "radius": "11.2 R⊕",
         "temp": "196 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-97 โคจรที่ระยะ 1.637 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-97 ครบ 1 รอบในเวลา 789.0 วันโลก"
       }
@@ -10462,10 +10462,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-138",
     "type": "M1 V (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 233.4,
-    "hzMax": 416.2,
-    "hzMinAU": 0.1779,
-    "hzMaxAU": 0.4183,
+    "hzMin": 320,
+    "hzMax": 611,
+    "hzMinAU": 0.2439,
+    "hzMaxAU": 0.4657,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-138",
@@ -10476,7 +10476,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,841 K",
       "mass": "0.54 M☉",
       "displayRadius": "0.54 R☉",
-      "desc": "ความสว่าง 0.056 L☉ | วงแหวน HZ: 0.1779 – 0.4183 AU"
+      "desc": "ความสว่าง 0.056 L☉ | วงแหวน HZ: 0.2439 – 0.4657 AU"
     },
     "planets": [
       {
@@ -10547,7 +10547,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "0.43 M⊕",
         "radius": "0.8 R⊕",
         "temp": "292 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-138 โคจรที่ระยะ 0.18 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-138 ครบ 1 รอบในเวลา 38.2 วันโลก"
       }
@@ -10558,10 +10558,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-139",
     "type": "N/A (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 196.1,
-    "hzMax": 249.2,
-    "hzMinAU": 0.7656,
-    "hzMaxAU": 1.8006,
+    "hzMin": 250.3,
+    "hzMax": 443.4,
+    "hzMinAU": 0.9772,
+    "hzMaxAU": 1.7309,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-139",
@@ -10572,7 +10572,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,622 K",
       "mass": "1.08 M☉",
       "displayRadius": "1.04 R☉",
-      "desc": "ความสว่าง 1.0375 L☉ | วงแหวน HZ: 0.7656 – 1.8006 AU"
+      "desc": "ความสว่าง 1.0375 L☉ | วงแหวน HZ: 0.9772 – 1.7309 AU"
     },
     "planets": [
       {
@@ -10672,10 +10672,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-150",
     "type": "N/A (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 237.2,
-    "hzMax": 297.1,
-    "hzMinAU": 0.6242,
-    "hzMaxAU": 1.468,
+    "hzMin": 303.9,
+    "hzMax": 539.2,
+    "hzMinAU": 0.7996,
+    "hzMaxAU": 1.4189,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-150",
@@ -10686,7 +10686,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,560 K",
       "mass": "0.96 M☉",
       "displayRadius": "0.94 R☉",
-      "desc": "ความสว่าง 0.6896 L☉ | วงแหวน HZ: 0.6242 – 1.468 AU"
+      "desc": "ความสว่าง 0.6896 L☉ | วงแหวน HZ: 0.7996 – 1.4189 AU"
     },
     "planets": [
       {
@@ -10786,10 +10786,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-155",
     "type": "M0 V (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 124.8,
-    "hzMax": 176.7,
-    "hzMinAU": 0.1866,
-    "hzMaxAU": 0.439,
+    "hzMin": 168.2,
+    "hzMax": 311,
+    "hzMinAU": 0.2515,
+    "hzMaxAU": 0.465,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-155",
@@ -10800,7 +10800,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,508 K",
       "mass": "0.64 M☉",
       "displayRadius": "0.62 R☉",
-      "desc": "ความสว่าง 0.0617 L☉ | วงแหวน HZ: 0.1866 – 0.439 AU"
+      "desc": "ความสว่าง 0.0617 L☉ | วงแหวน HZ: 0.2515 – 0.465 AU"
     },
     "planets": [
       {
@@ -10835,7 +10835,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "5.65 M⊕",
         "radius": "2.24 R⊕",
         "temp": "286 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-155 โคจรที่ระยะ 0.242 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-155 ครบ 1 รอบในเวลา 52.7 วันโลก"
       }
@@ -10846,10 +10846,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-174",
     "type": "N/A (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 149.1,
-    "hzMax": 210.3,
-    "hzMinAU": 0.3898,
-    "hzMaxAU": 0.9167,
+    "hzMin": 197.9,
+    "hzMax": 359.9,
+    "hzMinAU": 0.5173,
+    "hzMaxAU": 0.9408,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-174",
@@ -10860,7 +10860,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,880 K",
       "mass": "0.6 M☉",
       "displayRadius": "0.62 R☉",
-      "desc": "ความสว่าง 0.2689 L☉ | วงแหวน HZ: 0.3898 – 0.9167 AU"
+      "desc": "ความสว่าง 0.2689 L☉ | วงแหวน HZ: 0.5173 – 0.9408 AU"
     },
     "planets": [
       {
@@ -10924,10 +10924,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-235",
     "type": "M0 V (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 235.5,
-    "hzMax": 325.8,
-    "hzMinAU": 0.2113,
-    "hzMaxAU": 0.4969,
+    "hzMin": 319.8,
+    "hzMax": 598.3,
+    "hzMinAU": 0.2869,
+    "hzMaxAU": 0.5368,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-235",
@@ -10938,7 +10938,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,255 K",
       "mass": "0.58 M☉",
       "displayRadius": "0.55 R☉",
-      "desc": "ความสว่าง 0.079 L☉ | วงแหวน HZ: 0.2113 – 0.4969 AU"
+      "desc": "ความสว่าง 0.079 L☉ | วงแหวน HZ: 0.2869 – 0.5368 AU"
     },
     "planets": [
       {
@@ -11009,7 +11009,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "5.56 M⊕",
         "radius": "2.22 R⊕",
         "temp": "306 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-235 โคจรที่ระยะ 0.213 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-235 ครบ 1 รอบในเวลา 46.2 วันโลก"
       }
@@ -11020,10 +11020,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-283",
     "type": "N/A (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 119.1,
-    "hzMax": 172.4,
-    "hzMinAU": 0.2424,
-    "hzMaxAU": 0.5701,
+    "hzMin": 161.3,
+    "hzMax": 300.4,
+    "hzMinAU": 0.3283,
+    "hzMaxAU": 0.6113,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-283",
@@ -11034,7 +11034,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,351 K",
       "mass": "0.6 M☉",
       "displayRadius": "0.57 R☉",
-      "desc": "ความสว่าง 0.104 L☉ | วงแหวน HZ: 0.2424 – 0.5701 AU"
+      "desc": "ความสว่าง 0.104 L☉ | วงแหวน HZ: 0.3283 – 0.6113 AU"
     },
     "planets": [
       {
@@ -11080,10 +11080,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-289",
     "type": "N/A (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 219.2,
-    "hzMax": 325.5,
-    "hzMinAU": 0.8063,
-    "hzMaxAU": 1.8964,
+    "hzMin": 273.7,
+    "hzMax": 480.1,
+    "hzMinAU": 1.0067,
+    "hzMaxAU": 1.766,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-289",
@@ -11094,7 +11094,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,990 K",
       "mass": "1.08 M☉",
       "displayRadius": "1.0 R☉",
-      "desc": "ความสว่าง 1.1508 L☉ | วงแหวน HZ: 0.8063 – 1.8964 AU"
+      "desc": "ความสว่าง 1.1508 L☉ | วงแหวน HZ: 1.0067 – 1.766 AU"
     },
     "planets": [
       {
@@ -11165,7 +11165,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "17.4 M⊕",
         "radius": "2.94 R⊕",
         "temp": "286 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-289 โคจรที่ระยะ 0.934 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-289 ครบ 1 รอบในเวลา 330.1 วันโลก"
       }
@@ -11176,10 +11176,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-296",
     "type": "M2 V (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 188.0,
-    "hzMax": 313.4,
-    "hzMinAU": 0.1323,
-    "hzMaxAU": 0.3112,
+    "hzMin": 258.3,
+    "hzMax": 495.8,
+    "hzMinAU": 0.1818,
+    "hzMaxAU": 0.3489,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-296",
@@ -11190,7 +11190,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,740 K",
       "mass": "0.5 M☉",
       "displayRadius": "0.48 R☉",
-      "desc": "ความสว่าง 0.031 L☉ | วงแหวน HZ: 0.1323 – 0.3112 AU"
+      "desc": "ความสว่าง 0.031 L☉ | วงแหวน HZ: 0.1818 – 0.3489 AU"
     },
     "planets": [
       {
@@ -11261,7 +11261,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "2.96 M⊕",
         "radius": "1.53 R⊕",
         "temp": "337 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-296 โคจรที่ระยะ 0.169 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-296 ครบ 1 รอบในเวลา 34.1 วันโลก"
       },
@@ -11290,10 +11290,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-309",
     "type": "M0 V (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 139.3,
-    "hzMax": 179.2,
-    "hzMinAU": 0.3882,
-    "hzMaxAU": 0.9129,
+    "hzMin": 186.2,
+    "hzMax": 341,
+    "hzMinAU": 0.5189,
+    "hzMaxAU": 0.9504,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-309",
@@ -11304,7 +11304,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,713 K",
       "mass": "0.82 M☉",
       "displayRadius": "0.72 R☉",
-      "desc": "ความสว่าง 0.2667 L☉ | วงแหวน HZ: 0.3882 – 0.9129 AU"
+      "desc": "ความสว่าง 0.2667 L☉ | วงแหวน HZ: 0.5189 – 0.9504 AU"
     },
     "planets": [
       {
@@ -11339,7 +11339,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "6.85 M⊕",
         "radius": "2.51 R⊕",
         "temp": "204 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-309 โคจรที่ระยะ 0.401 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-309 ครบ 1 รอบในเวลา 105.4 วันโลก"
       }
@@ -11350,10 +11350,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-315",
     "type": "N/A (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 135.6,
-    "hzMax": 246.0,
-    "hzMinAU": 0.755,
-    "hzMaxAU": 1.7756,
+    "hzMin": 171.3,
+    "hzMax": 301.9,
+    "hzMinAU": 0.9537,
+    "hzMaxAU": 1.6811,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-315",
@@ -11364,7 +11364,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,796 K",
       "mass": "0.83 M☉",
       "displayRadius": "1.04 R☉",
-      "desc": "ความสว่าง 1.0089 L☉ | วงแหวน HZ: 0.755 – 1.7756 AU"
+      "desc": "ความสว่าง 1.0089 L☉ | วงแหวน HZ: 0.9537 – 1.6811 AU"
     },
     "planets": [
       {
@@ -11399,7 +11399,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "16.1 M⊕",
         "radius": "4.15 R⊕",
         "temp": "291 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-315 โคจรที่ระยะ 0.791 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-315 ครบ 1 รอบในเวลา 265.5 วันโลก"
       }
@@ -11410,10 +11410,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-351",
     "type": "N/A (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 178.0,
-    "hzMax": 309.6,
-    "hzMinAU": 0.4817,
-    "hzMaxAU": 1.1329,
+    "hzMin": 226.9,
+    "hzMax": 401.7,
+    "hzMinAU": 0.6141,
+    "hzMaxAU": 1.087,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-351",
@@ -11424,7 +11424,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,643 K",
       "mass": "0.81 M☉",
       "displayRadius": "0.85 R☉",
-      "desc": "ความสว่าง 0.4107 L☉ | วงแหวน HZ: 0.4817 – 1.1329 AU"
+      "desc": "ความสว่าง 0.4107 L☉ | วงแหวน HZ: 0.6141 – 1.087 AU"
     },
     "planets": [
       {
@@ -11477,7 +11477,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "7.85 M⊕",
         "radius": "2.72 R⊕",
         "temp": "318 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-351 โคจรที่ระยะ 0.518 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-351 ครบ 1 รอบในเวลา 142.5 วันโลก"
       }
@@ -11488,10 +11488,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-424",
     "type": "N/A (NASA)",
     "discoveryYear": "2014",
-    "hzMin": 137.4,
-    "hzMax": 161.4,
-    "hzMinAU": 0.6324,
-    "hzMaxAU": 1.4874,
+    "hzMin": 177,
+    "hzMax": 315.1,
+    "hzMinAU": 0.8148,
+    "hzMaxAU": 1.4504,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-424",
@@ -11502,7 +11502,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,460 K",
       "mass": "1.01 M☉",
       "displayRadius": "0.94 R☉",
-      "desc": "ความสว่าง 0.7079 L☉ | วงแหวน HZ: 0.6324 – 1.4874 AU"
+      "desc": "ความสว่าง 0.7079 L☉ | วงแหวน HZ: 0.8148 – 1.4504 AU"
     },
     "planets": [
       {
@@ -11537,7 +11537,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "2215.18 M⊕",
         "radius": "12.7 R⊕",
         "temp": "299 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-424 โคจรที่ระยะ 0.73 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-424 ครบ 1 รอบในเวลา 223.3 วันโลก"
       }
@@ -11548,10 +11548,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-436",
     "type": "N/A (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 139.9,
-    "hzMax": 209.7,
-    "hzMinAU": 0.3354,
-    "hzMaxAU": 0.7887,
+    "hzMin": 187.2,
+    "hzMax": 343.3,
+    "hzMinAU": 0.4489,
+    "hzMaxAU": 0.8231,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-436",
@@ -11562,7 +11562,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,685 K",
       "mass": "0.75 M☉",
       "displayRadius": "0.71 R☉",
-      "desc": "ความสว่าง 0.1991 L☉ | วงแหวน HZ: 0.3354 – 0.7887 AU"
+      "desc": "ความสว่าง 0.1991 L☉ | วงแหวน HZ: 0.4489 – 0.8231 AU"
     },
     "planets": [
       {
@@ -11597,7 +11597,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "7.9 M⊕",
         "radius": "2.73 R⊕",
         "temp": "322 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-436 โคจรที่ระยะ 0.339 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-436 ครบ 1 รอบในเวลา 64.0 วันโลก"
       }
@@ -11608,10 +11608,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-438",
     "type": "N/A (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 104.4,
-    "hzMax": 245.6,
-    "hzMinAU": 0.1576,
-    "hzMaxAU": 0.3706,
+    "hzMin": 143.4,
+    "hzMax": 275.2,
+    "hzMinAU": 0.2165,
+    "hzMaxAU": 0.4154,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-438",
@@ -11622,7 +11622,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,748 K",
       "mass": "0.54 M☉",
       "displayRadius": "0.52 R☉",
-      "desc": "ความสว่าง 0.044 L☉ | วงแหวน HZ: 0.1576 – 0.3706 AU"
+      "desc": "ความสว่าง 0.044 L☉ | วงแหวน HZ: 0.2165 – 0.4154 AU"
     },
     "planets": [
       {
@@ -11639,7 +11639,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "1.46 M⊕",
         "radius": "1.12 R⊕",
         "temp": "288 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-438 โคจรที่ระยะ 0.166 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-438 ครบ 1 รอบในเวลา 35.2 วันโลก"
       }
@@ -11650,10 +11650,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-440",
     "type": "N/A (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 96.1,
-    "hzMax": 225.9,
-    "hzMinAU": 0.2114,
-    "hzMaxAU": 0.4971,
+    "hzMin": 130.9,
+    "hzMax": 246.4,
+    "hzMinAU": 0.288,
+    "hzMaxAU": 0.5421,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-440",
@@ -11664,7 +11664,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,134 K",
       "mass": "0.57 M☉",
       "displayRadius": "0.56 R☉",
-      "desc": "ความสว่าง 0.0791 L☉ | วงแหวน HZ: 0.2114 – 0.4971 AU"
+      "desc": "ความสว่าง 0.0791 L☉ | วงแหวน HZ: 0.288 – 0.5421 AU"
     },
     "planets": [
       {
@@ -11692,10 +11692,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-442",
     "type": "N/A (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 69.1,
-    "hzMax": 162.6,
-    "hzMinAU": 0.257,
-    "hzMaxAU": 0.6045,
+    "hzMin": 93.4,
+    "hzMax": 173.6,
+    "hzMinAU": 0.3475,
+    "hzMaxAU": 0.6455,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-442",
@@ -11706,7 +11706,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,402 K",
       "mass": "0.61 M☉",
       "displayRadius": "0.6 R☉",
-      "desc": "ความสว่าง 0.1169 L☉ | วงแหวน HZ: 0.257 – 0.6045 AU"
+      "desc": "ความสว่าง 0.1169 L☉ | วงแหวน HZ: 0.3475 – 0.6455 AU"
     },
     "planets": [
       {
@@ -11734,10 +11734,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-443",
     "type": "N/A (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 77.8,
-    "hzMax": 182.9,
-    "hzMinAU": 0.35,
-    "hzMaxAU": 0.823,
+    "hzMin": 104,
+    "hzMax": 190.3,
+    "hzMinAU": 0.4677,
+    "hzMaxAU": 0.8562,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-443",
@@ -11748,7 +11748,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,723 K",
       "mass": "0.74 M☉",
       "displayRadius": "0.71 R☉",
-      "desc": "ความสว่าง 0.2168 L☉ | วงแหวน HZ: 0.35 – 0.823 AU"
+      "desc": "ความสว่าง 0.2168 L☉ | วงแหวน HZ: 0.4677 – 0.8562 AU"
     },
     "planets": [
       {
@@ -11776,10 +11776,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-452",
     "type": "G2 (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 87.1,
-    "hzMax": 204.9,
-    "hzMinAU": 0.8284,
-    "hzMaxAU": 1.9483,
+    "hzMin": 110.3,
+    "hzMax": 194.6,
+    "hzMinAU": 1.049,
+    "hzMaxAU": 1.8509,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-452",
@@ -11790,7 +11790,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,757 K",
       "mass": "1.04 M☉",
       "displayRadius": "1.11 R☉",
-      "desc": "ความสว่าง 1.2147 L☉ | วงแหวน HZ: 0.8284 – 1.9483 AU"
+      "desc": "ความสว่าง 1.2147 L☉ | วงแหวน HZ: 1.049 – 1.8509 AU"
     },
     "planets": [
       {
@@ -11807,7 +11807,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "3.29 M⊕",
         "radius": "1.63 R⊕",
         "temp": "265 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-452 โคจรที่ระยะ 1.046 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-452 ครบ 1 รอบในเวลา 384.8 วันโลก"
       }
@@ -11818,10 +11818,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-453",
     "type": "N/A (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 81.2,
-    "hzMax": 190.9,
-    "hzMinAU": 0.5831,
-    "hzMaxAU": 1.3714,
+    "hzMin": 104.2,
+    "hzMax": 185.1,
+    "hzMinAU": 0.7485,
+    "hzMaxAU": 1.3295,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-453",
@@ -11832,7 +11832,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,527 K",
       "mass": "0.94 M☉",
       "displayRadius": "0.83 R☉",
-      "desc": "ความสว่าง 0.6019 L☉ | วงแหวน HZ: 0.5831 – 1.3714 AU"
+      "desc": "ความสว่าง 0.6019 L☉ | วงแหวน HZ: 0.7485 – 1.3295 AU"
     },
     "planets": [
       {
@@ -11860,10 +11860,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-454",
     "type": "N/A (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 135.2,
-    "hzMax": 168.1,
-    "hzMinAU": 0.7986,
-    "hzMaxAU": 1.8781,
+    "hzMin": 171.9,
+    "hzMax": 303.9,
+    "hzMinAU": 1.0154,
+    "hzMaxAU": 1.7951,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-454",
@@ -11874,7 +11874,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,687 K",
       "mass": "1.03 M☉",
       "displayRadius": "1.07 R☉",
-      "desc": "ความสว่าง 1.1287 L☉ | วงแหวน HZ: 0.7986 – 1.8781 AU"
+      "desc": "ความสว่าง 1.1287 L☉ | วงแหวน HZ: 1.0154 – 1.7951 AU"
     },
     "planets": [
       {
@@ -11938,10 +11938,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-553",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 126.8,
-    "hzMax": 152.1,
-    "hzMinAU": 0.5503,
-    "hzMaxAU": 1.2942,
+    "hzMin": 165.8,
+    "hzMax": 297.8,
+    "hzMinAU": 0.7195,
+    "hzMaxAU": 1.2925,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-553",
@@ -11952,7 +11952,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,191 K",
       "mass": "0.89 M☉",
       "displayRadius": "0.9 R☉",
-      "desc": "ความสว่าง 0.536 L☉ | วงแหวน HZ: 0.5503 – 1.2942 AU"
+      "desc": "ความสว่าง 0.536 L☉ | วงแหวน HZ: 0.7195 – 1.2925 AU"
     },
     "planets": [
       {
@@ -11998,10 +11998,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-705",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 72.3,
-    "hzMax": 170.1,
-    "hzMinAU": 0.1526,
-    "hzMaxAU": 0.3589,
+    "hzMin": 99.3,
+    "hzMax": 190.8,
+    "hzMinAU": 0.2096,
+    "hzMaxAU": 0.4027,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-705",
@@ -12012,7 +12012,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,722 K",
       "mass": "0.53 M☉",
       "displayRadius": "0.51 R☉",
-      "desc": "ความสว่าง 0.0412 L☉ | วงแหวน HZ: 0.1526 – 0.3589 AU"
+      "desc": "ความสว่าง 0.0412 L☉ | วงแหวน HZ: 0.2096 – 0.4027 AU"
     },
     "planets": [
       {
@@ -12040,10 +12040,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-712",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 116.9,
-    "hzMax": 164.2,
-    "hzMinAU": 0.4306,
-    "hzMaxAU": 1.0127,
+    "hzMin": 153.1,
+    "hzMax": 275.6,
+    "hzMinAU": 0.5641,
+    "hzMaxAU": 1.0151,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-712",
@@ -12054,7 +12054,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,148 K",
       "mass": "0.84 M☉",
       "displayRadius": "0.78 R☉",
-      "desc": "ความสว่าง 0.3281 L☉ | วงแหวน HZ: 0.4306 – 1.0127 AU"
+      "desc": "ความสว่าง 0.3281 L☉ | วงแหวน HZ: 0.5641 – 1.0151 AU"
     },
     "planets": [
       {
@@ -12100,10 +12100,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-725",
     "type": "G (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 123.2,
-    "hzMax": 184.4,
-    "hzMinAU": 0.5242,
-    "hzMaxAU": 1.2328,
+    "hzMin": 159.3,
+    "hzMax": 284.2,
+    "hzMinAU": 0.6779,
+    "hzMaxAU": 1.2092,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-725",
@@ -12114,7 +12114,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,395 K",
       "mass": "0.95 M☉",
       "displayRadius": "0.88 R☉",
-      "desc": "ความสว่าง 0.4864 L☉ | วงแหวน HZ: 0.5242 – 1.2328 AU"
+      "desc": "ความสว่าง 0.4864 L☉ | วงแหวน HZ: 0.6779 – 1.2092 AU"
     },
     "planets": [
       {
@@ -12149,7 +12149,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "9.7 M⊕",
         "radius": "3.08 R⊕",
         "temp": "268 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-725 โคจรที่ระยะ 0.674 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-725 ครบ 1 รอบในเวลา 207.5 วันโลก"
       }
@@ -12160,10 +12160,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-967",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 109.5,
-    "hzMax": 151.4,
-    "hzMinAU": 0.329,
-    "hzMaxAU": 0.7738,
+    "hzMin": 143.2,
+    "hzMax": 257.5,
+    "hzMinAU": 0.4304,
+    "hzMaxAU": 0.7737,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-967",
@@ -12174,7 +12174,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,178 K",
       "mass": "0.84 M☉",
       "displayRadius": "0.8 R☉",
-      "desc": "ความสว่าง 0.1916 L☉ | วงแหวน HZ: 0.329 – 0.7738 AU"
+      "desc": "ความสว่าง 0.1916 L☉ | วงแหวน HZ: 0.4304 – 0.7737 AU"
     },
     "planets": [
       {
@@ -12220,10 +12220,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-991",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 102.4,
-    "hzMax": 240.7,
-    "hzMinAU": 0.2888,
-    "hzMaxAU": 0.6793,
+    "hzMin": 138.5,
+    "hzMax": 257.5,
+    "hzMinAU": 0.3907,
+    "hzMaxAU": 0.7262,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-991",
@@ -12234,7 +12234,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,392 K",
       "mass": "0.64 M☉",
       "displayRadius": "0.61 R☉",
-      "desc": "ความสว่าง 0.1477 L☉ | วงแหวน HZ: 0.2888 – 0.6793 AU"
+      "desc": "ความสว่าง 0.1477 L☉ | วงแหวน HZ: 0.3907 – 0.7262 AU"
     },
     "planets": [
       {
@@ -12251,7 +12251,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "6.99 M⊕",
         "radius": "2.54 R⊕",
         "temp": "260 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-991 โคจรที่ระยะ 0.31 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-991 ครบ 1 รอบในเวลา 82.5 วันโลก"
       }
@@ -12262,10 +12262,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1038",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 138.6,
-    "hzMax": 176.5,
-    "hzMinAU": 0.4955,
-    "hzMaxAU": 1.1653,
+    "hzMin": 181.5,
+    "hzMax": 326.4,
+    "hzMinAU": 0.6488,
+    "hzMaxAU": 1.167,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1038",
@@ -12276,7 +12276,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,159 K",
       "mass": "0.87 M☉",
       "displayRadius": "0.82 R☉",
-      "desc": "ความสว่าง 0.4345 L☉ | วงแหวน HZ: 0.4955 – 1.1653 AU"
+      "desc": "ความสว่าง 0.4345 L☉ | วงแหวน HZ: 0.6488 – 1.167 AU"
     },
     "planets": [
       {
@@ -12311,7 +12311,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "12.2 M⊕",
         "radius": "3.53 R⊕",
         "temp": "285 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1038 โคจรที่ระยะ 0.524 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1038 ครบ 1 รอบในเวลา 148.5 วันโลก"
       }
@@ -12322,10 +12322,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1086",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 104.3,
-    "hzMax": 157.1,
-    "hzMinAU": 0.2793,
-    "hzMaxAU": 0.6568,
+    "hzMin": 141.2,
+    "hzMax": 263,
+    "hzMinAU": 0.3781,
+    "hzMaxAU": 0.7042,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1086",
@@ -12336,7 +12336,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,350 K",
       "mass": "0.7 M☉",
       "displayRadius": "0.66 R☉",
-      "desc": "ความสว่าง 0.138 L☉ | วงแหวน HZ: 0.2793 – 0.6568 AU"
+      "desc": "ความสว่าง 0.138 L☉ | วงแหวน HZ: 0.3781 – 0.7042 AU"
     },
     "planets": [
       {
@@ -12382,10 +12382,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1097",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 89.6,
-    "hzMax": 210.8,
-    "hzMinAU": 0.4718,
-    "hzMaxAU": 1.1097,
+    "hzMin": 117,
+    "hzMax": 210.1,
+    "hzMinAU": 0.6163,
+    "hzMaxAU": 1.1064,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1097",
@@ -12396,7 +12396,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,211 K",
       "mass": "0.82 M☉",
       "displayRadius": "0.79 R☉",
-      "desc": "ความสว่าง 0.3941 L☉ | วงแหวน HZ: 0.4718 – 1.1097 AU"
+      "desc": "ความสว่าง 0.3941 L☉ | วงแหวน HZ: 0.6163 – 1.1064 AU"
     },
     "planets": [
       {
@@ -12413,7 +12413,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "10.7 M⊕",
         "radius": "3.26 R⊕",
         "temp": "267 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1097 โคจรที่ระยะ 0.579 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1097 ครบ 1 รอบในเวลา 187.7 วันโลก"
       }
@@ -12424,10 +12424,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1143",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 123.2,
-    "hzMax": 149.9,
-    "hzMinAU": 0.367,
-    "hzMaxAU": 0.8631,
+    "hzMin": 162.2,
+    "hzMax": 292.9,
+    "hzMinAU": 0.4832,
+    "hzMaxAU": 0.8726,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1143",
@@ -12438,7 +12438,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,053 K",
       "mass": "0.81 M☉",
       "displayRadius": "0.77 R☉",
-      "desc": "ความสว่าง 0.2384 L☉ | วงแหวน HZ: 0.367 – 0.8631 AU"
+      "desc": "ความสว่าง 0.2384 L☉ | วงแหวน HZ: 0.4832 – 0.8726 AU"
     },
     "planets": [
       {
@@ -12484,10 +12484,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1229",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 47.1,
-    "hzMax": 110.7,
-    "hzMinAU": 0.1287,
-    "hzMaxAU": 0.3026,
+    "hzMin": 64.6,
+    "hzMax": 123.8,
+    "hzMinAU": 0.1766,
+    "hzMaxAU": 0.3382,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1229",
@@ -12498,7 +12498,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,784 K",
       "mass": "0.54 M☉",
       "displayRadius": "0.51 R☉",
-      "desc": "ความสว่าง 0.0293 L☉ | วงแหวน HZ: 0.1287 – 0.3026 AU"
+      "desc": "ความสว่าง 0.0293 L☉ | วงแหวน HZ: 0.1766 – 0.3382 AU"
     },
     "planets": [
       {
@@ -12526,10 +12526,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1318",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 58.6,
-    "hzMax": 137.9,
-    "hzMinAU": 0.3244,
-    "hzMaxAU": 0.7629,
+    "hzMin": 78.7,
+    "hzMax": 144.8,
+    "hzMinAU": 0.4355,
+    "hzMaxAU": 0.8018,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1318",
@@ -12540,7 +12540,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,598 K",
       "mass": "0.73 M☉",
       "displayRadius": "0.7 R☉",
-      "desc": "ความสว่าง 0.1862 L☉ | วงแหวน HZ: 0.3244 – 0.7629 AU"
+      "desc": "ความสว่าง 0.1862 L☉ | วงแหวน HZ: 0.4355 – 0.8018 AU"
     },
     "planets": [
       {
@@ -12568,10 +12568,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1341",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 83.9,
-    "hzMax": 197.4,
-    "hzMinAU": 0.3607,
-    "hzMaxAU": 0.8483,
+    "hzMin": 112.4,
+    "hzMax": 206.3,
+    "hzMinAU": 0.4832,
+    "hzMaxAU": 0.887,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1341",
@@ -12582,7 +12582,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,662 K",
       "mass": "0.79 M☉",
       "displayRadius": "0.72 R☉",
-      "desc": "ความสว่าง 0.2303 L☉ | วงแหวน HZ: 0.3607 – 0.8483 AU"
+      "desc": "ความสว่าง 0.2303 L☉ | วงแหวน HZ: 0.4832 – 0.887 AU"
     },
     "planets": [
       {
@@ -12599,7 +12599,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "9.22 M⊕",
         "radius": "2.99 R⊕",
         "temp": "241 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1341 โคจรที่ระยะ 0.473 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1341 ครบ 1 รอบในเวลา 133.0 วันโลก"
       }
@@ -12610,10 +12610,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1362",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 89.4,
-    "hzMax": 210.4,
-    "hzMinAU": 0.3761,
-    "hzMaxAU": 0.8846,
+    "hzMin": 118.8,
+    "hzMax": 216.2,
+    "hzMinAU": 0.4997,
+    "hzMaxAU": 0.9097,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1362",
@@ -12624,7 +12624,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,857 K",
       "mass": "0.8 M☉",
       "displayRadius": "0.74 R☉",
-      "desc": "ความสว่าง 0.2504 L☉ | วงแหวน HZ: 0.3761 – 0.8846 AU"
+      "desc": "ความสว่าง 0.2504 L☉ | วงแหวน HZ: 0.4997 – 0.9097 AU"
     },
     "planets": [
       {
@@ -12641,7 +12641,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "7.27 M⊕",
         "radius": "2.6 R⊕",
         "temp": "248 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1362 โคจรที่ระยะ 0.463 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1362 ครบ 1 รอบในเวลา 136.2 วันโลก"
       }
@@ -12652,10 +12652,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1410",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 85.7,
-    "hzMax": 201.6,
-    "hzMinAU": 0.1982,
-    "hzMaxAU": 0.466,
+    "hzMin": 116.9,
+    "hzMax": 220.4,
+    "hzMinAU": 0.2703,
+    "hzMaxAU": 0.5097,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1410",
@@ -12666,7 +12666,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,092 K",
       "mass": "0.63 M☉",
       "displayRadius": "0.6 R☉",
-      "desc": "ความสว่าง 0.0695 L☉ | วงแหวน HZ: 0.1982 – 0.466 AU"
+      "desc": "ความสว่าง 0.0695 L☉ | วงแหวน HZ: 0.2703 – 0.5097 AU"
     },
     "planets": [
       {
@@ -12683,7 +12683,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "3.82 M⊕",
         "radius": "1.78 R⊕",
         "temp": "290 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1410 โคจรที่ระยะ 0.254 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1410 ครบ 1 รอบในเวลา 60.9 วันโลก"
       }
@@ -12694,10 +12694,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1455",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 103.5,
-    "hzMax": 243.4,
-    "hzMinAU": 0.2022,
-    "hzMaxAU": 0.4754,
+    "hzMin": 141.2,
+    "hzMax": 266.4,
+    "hzMinAU": 0.2758,
+    "hzMaxAU": 0.5205,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1455",
@@ -12708,7 +12708,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,075 K",
       "mass": "0.62 M☉",
       "displayRadius": "0.6 R☉",
-      "desc": "ความสว่าง 0.0723 L☉ | วงแหวน HZ: 0.2022 – 0.4754 AU"
+      "desc": "ความสว่าง 0.0723 L☉ | วงแหวน HZ: 0.2758 – 0.5205 AU"
     },
     "planets": [
       {
@@ -12725,7 +12725,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "5.31 M⊕",
         "radius": "2.16 R⊕",
         "temp": "298 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1455 โคจรที่ระยะ 0.215 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1455 ครบ 1 รอบในเวลา 49.3 วันโลก"
       }
@@ -12736,10 +12736,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1512",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 85.8,
-    "hzMax": 201.8,
-    "hzMinAU": 0.1068,
-    "hzMaxAU": 0.2511,
+    "hzMin": 116.2,
+    "hzMax": 216.1,
+    "hzMinAU": 0.1446,
+    "hzMaxAU": 0.269,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1512",
@@ -12750,7 +12750,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,372 K",
       "mass": "0.73 M☉",
       "displayRadius": "0.67 R☉",
-      "desc": "ความสว่าง 0.0202 L☉ | วงแหวน HZ: 0.1068 – 0.2511 AU"
+      "desc": "ความสว่าง 0.0202 L☉ | วงแหวน HZ: 0.1446 – 0.269 AU"
     },
     "planets": [
       {
@@ -12767,7 +12767,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "1.76 M⊕",
         "radius": "1.18 R⊕",
         "temp": "322 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1512 โคจรที่ระยะ 0.137 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1512 ครบ 1 รอบในเวลา 20.4 วันโลก"
       }
@@ -12778,9 +12778,9 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1539",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 106.2,
-    "hzMax": 249.9,
-    "hzMinAU": 0.4602,
+    "hzMin": 139,
+    "hzMax": 249.8,
+    "hzMinAU": 0.6022,
     "hzMaxAU": 1.0824,
     "realAuScale": 135.0,
     "star": {
@@ -12792,7 +12792,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,176 K",
       "mass": "0.84 M☉",
       "displayRadius": "0.8 R☉",
-      "desc": "ความสว่าง 0.3749 L☉ | วงแหวน HZ: 0.4602 – 1.0824 AU"
+      "desc": "ความสว่าง 0.3749 L☉ | วงแหวน HZ: 0.6022 – 1.0824 AU"
     },
     "planets": [
       {
@@ -12809,7 +12809,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "7.75 M⊕",
         "radius": "2.7 R⊕",
         "temp": "301 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1539 โคจรที่ระยะ 0.476 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1539 ครบ 1 รอบในเวลา 133.3 วันโลก"
       }
@@ -12820,10 +12820,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1540",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 72.9,
-    "hzMax": 171.4,
-    "hzMinAU": 0.2932,
-    "hzMaxAU": 0.6897,
+    "hzMin": 98.1,
+    "hzMax": 181.1,
+    "hzMinAU": 0.3946,
+    "hzMaxAU": 0.7284,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1540",
@@ -12834,7 +12834,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,540 K",
       "mass": "0.74 M☉",
       "displayRadius": "0.69 R☉",
-      "desc": "ความสว่าง 0.1522 L☉ | วงแหวน HZ: 0.2932 – 0.6897 AU"
+      "desc": "ความสว่าง 0.1522 L☉ | วงแหวน HZ: 0.3946 – 0.7284 AU"
     },
     "planets": [
       {
@@ -12862,10 +12862,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1544",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 75.6,
-    "hzMax": 177.7,
-    "hzMinAU": 0.3741,
-    "hzMaxAU": 0.8799,
+    "hzMin": 100.3,
+    "hzMax": 182.4,
+    "hzMinAU": 0.4964,
+    "hzMaxAU": 0.9025,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1544",
@@ -12876,7 +12876,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,886 K",
       "mass": "0.81 M☉",
       "displayRadius": "0.74 R☉",
-      "desc": "ความสว่าง 0.2477 L☉ | วงแหวน HZ: 0.3741 – 0.8799 AU"
+      "desc": "ความสว่าง 0.2477 L☉ | วงแหวน HZ: 0.4964 – 0.9025 AU"
     },
     "planets": [
       {
@@ -12904,10 +12904,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1549",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 90.3,
-    "hzMax": 212.3,
-    "hzMinAU": 0.5487,
-    "hzMaxAU": 1.2905,
+    "hzMin": 117.2,
+    "hzMax": 209.6,
+    "hzMinAU": 0.7123,
+    "hzMaxAU": 1.2737,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1549",
@@ -12918,7 +12918,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,324 K",
       "mass": "0.88 M☉",
       "displayRadius": "0.84 R☉",
-      "desc": "ความสว่าง 0.5329 L☉ | วงแหวน HZ: 0.5487 – 1.2905 AU"
+      "desc": "ความสว่าง 0.5329 L☉ | วงแหวน HZ: 0.7123 – 1.2737 AU"
     },
     "planets": [
       {
@@ -12935,7 +12935,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "7.13 M⊕",
         "radius": "2.57 R⊕",
         "temp": "286 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1549 โคจรที่ระยะ 0.669 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1549 ครบ 1 รอบในเวลา 214.9 วันโลก"
       }
@@ -12946,10 +12946,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1552",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 109.1,
-    "hzMax": 256.5,
-    "hzMinAU": 0.5961,
-    "hzMaxAU": 1.4019,
+    "hzMin": 142.6,
+    "hzMax": 256,
+    "hzMinAU": 0.7789,
+    "hzMaxAU": 1.3987,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1552",
@@ -12960,7 +12960,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,202 K",
       "mass": "0.85 M☉",
       "displayRadius": "0.78 R☉",
-      "desc": "ความสว่าง 0.6289 L☉ | วงแหวน HZ: 0.5961 – 1.4019 AU"
+      "desc": "ความสว่าง 0.6289 L☉ | วงแหวน HZ: 0.7789 – 1.3987 AU"
     },
     "planets": [
       {
@@ -12977,7 +12977,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "6.66 M⊕",
         "radius": "2.47 R⊕",
         "temp": "268 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1552 โคจรที่ระยะ 0.601 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1552 ครบ 1 รอบในเวลา 184.8 วันโลก"
       }
@@ -12988,10 +12988,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1554",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 88.3,
-    "hzMax": 207.8,
-    "hzMinAU": 0.478,
-    "hzMaxAU": 1.1243,
+    "hzMin": 114.8,
+    "hzMax": 205.5,
+    "hzMinAU": 0.6215,
+    "hzMaxAU": 1.1123,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1554",
@@ -13002,7 +13002,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,297 K",
       "mass": "0.84 M☉",
       "displayRadius": "0.81 R☉",
-      "desc": "ความสว่าง 0.4045 L☉ | วงแหวน HZ: 0.478 – 1.1243 AU"
+      "desc": "ความสว่าง 0.4045 L☉ | วงแหวน HZ: 0.6215 – 1.1123 AU"
     },
     "planets": [
       {
@@ -13019,7 +13019,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "8.75 M⊕",
         "radius": "2.9 R⊕",
         "temp": "288 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1554 โคจรที่ระยะ 0.595 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1554 ครบ 1 รอบในเวลา 198.1 วันโลก"
       }
@@ -13030,10 +13030,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1593",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 70.3,
-    "hzMax": 165.4,
-    "hzMinAU": 0.3548,
-    "hzMaxAU": 0.8345,
+    "hzMin": 92.8,
+    "hzMax": 168,
+    "hzMinAU": 0.4684,
+    "hzMaxAU": 0.8479,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1593",
@@ -13044,7 +13044,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,995 K",
       "mass": "0.81 M☉",
       "displayRadius": "0.77 R☉",
-      "desc": "ความสว่าง 0.2228 L☉ | วงแหวน HZ: 0.3548 – 0.8345 AU"
+      "desc": "ความสว่าง 0.2228 L☉ | วงแหวน HZ: 0.4684 – 0.8479 AU"
     },
     "planets": [
       {
@@ -13072,10 +13072,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1600",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 119.0,
-    "hzMax": 147.7,
-    "hzMinAU": 0.5085,
-    "hzMaxAU": 1.1959,
+    "hzMin": 156.2,
+    "hzMax": 281.3,
+    "hzMinAU": 0.6673,
+    "hzMaxAU": 1.202,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1600",
@@ -13086,7 +13086,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,119 K",
       "mass": "0.82 M☉",
       "displayRadius": "0.83 R☉",
-      "desc": "ความสว่าง 0.4577 L☉ | วงแหวน HZ: 0.5085 – 1.1959 AU"
+      "desc": "ความสว่าง 0.4577 L☉ | วงแหวน HZ: 0.6673 – 1.202 AU"
     },
     "planets": [
       {
@@ -13132,10 +13132,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1606",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 105.8,
-    "hzMax": 248.7,
-    "hzMinAU": 0.6173,
-    "hzMaxAU": 1.4519,
+    "hzMin": 136.6,
+    "hzMax": 243.5,
+    "hzMinAU": 0.7971,
+    "hzMaxAU": 1.4205,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1606",
@@ -13146,7 +13146,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,422 K",
       "mass": "0.9 M☉",
       "displayRadius": "0.86 R☉",
-      "desc": "ความสว่าง 0.6745 L☉ | วงแหวน HZ: 0.6173 – 1.4519 AU"
+      "desc": "ความสว่าง 0.6745 L☉ | วงแหวน HZ: 0.7971 – 1.4205 AU"
     },
     "planets": [
       {
@@ -13163,7 +13163,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "4.94 M⊕",
         "radius": "2.07 R⊕",
         "temp": "324 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1606 โคจรที่ระยะ 0.642 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1606 ครบ 1 รอบในเวลา 196.4 วันโลก"
       }
@@ -13174,10 +13174,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1628",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 60.6,
-    "hzMax": 142.5,
-    "hzMinAU": 0.1626,
-    "hzMaxAU": 0.3823,
+    "hzMin": 83.3,
+    "hzMax": 159.9,
+    "hzMinAU": 0.2234,
+    "hzMaxAU": 0.4291,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1628",
@@ -13188,7 +13188,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,724 K",
       "mass": "0.55 M☉",
       "displayRadius": "0.52 R☉",
-      "desc": "ความสว่าง 0.0468 L☉ | วงแหวน HZ: 0.1626 – 0.3823 AU"
+      "desc": "ความสว่าง 0.0468 L☉ | วงแหวน HZ: 0.2234 – 0.4291 AU"
     },
     "planets": [
       {
@@ -13216,10 +13216,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1634",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 57.9,
-    "hzMax": 136.2,
-    "hzMinAU": 0.554,
-    "hzMaxAU": 1.3028,
+    "hzMin": 74.5,
+    "hzMax": 132.6,
+    "hzMinAU": 0.7132,
+    "hzMaxAU": 1.2689,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1634",
@@ -13230,7 +13230,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,474 K",
       "mass": "0.92 M☉",
       "displayRadius": "0.89 R☉",
-      "desc": "ความสว่าง 0.5432 L☉ | วงแหวน HZ: 0.554 – 1.3028 AU"
+      "desc": "ความสว่าง 0.5432 L☉ | วงแหวน HZ: 0.7132 – 1.2689 AU"
     },
     "planets": [
       {
@@ -13258,10 +13258,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1635",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 53.2,
-    "hzMax": 125.1,
-    "hzMinAU": 0.5446,
-    "hzMaxAU": 1.2809,
+    "hzMin": 69,
+    "hzMax": 123.2,
+    "hzMinAU": 0.7061,
+    "hzMaxAU": 1.2616,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1635",
@@ -13272,7 +13272,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,347 K",
       "mass": "0.89 M☉",
       "displayRadius": "0.85 R☉",
-      "desc": "ความสว่าง 0.525 L☉ | วงแหวน HZ: 0.5446 – 1.2809 AU"
+      "desc": "ความสว่าง 0.525 L☉ | วงแหวน HZ: 0.7061 – 1.2616 AU"
     },
     "planets": [
       {
@@ -13300,10 +13300,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1636",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 96.8,
-    "hzMax": 227.6,
-    "hzMinAU": 0.9872,
-    "hzMaxAU": 2.3216,
+    "hzMin": 122.3,
+    "hzMax": 215.5,
+    "hzMinAU": 1.247,
+    "hzMaxAU": 2.1979,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1636",
@@ -13314,7 +13314,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,797 K",
       "mass": "1.01 M☉",
       "displayRadius": "1.02 R☉",
-      "desc": "ความสว่าง 1.7248 L☉ | วงแหวน HZ: 0.9872 – 2.3216 AU"
+      "desc": "ความสว่าง 1.7248 L☉ | วงแหวน HZ: 1.247 – 2.1979 AU"
     },
     "planets": [
       {
@@ -13331,7 +13331,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "10.5 M⊕",
         "radius": "3.23 R⊕",
         "temp": "248 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1636 โคจรที่ระยะ 1.122 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1636 ครบ 1 รอบในเวลา 425.5 วันโลก"
       }
@@ -13342,10 +13342,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1638",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 97.3,
-    "hzMax": 228.9,
-    "hzMinAU": 0.6592,
-    "hzMaxAU": 1.5503,
+    "hzMin": 123.5,
+    "hzMax": 218.3,
+    "hzMinAU": 0.837,
+    "hzMaxAU": 1.4788,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1638",
@@ -13356,7 +13356,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,710 K",
       "mass": "0.97 M☉",
       "displayRadius": "0.95 R☉",
-      "desc": "ความสว่าง 0.7691 L☉ | วงแหวน HZ: 0.6592 – 1.5503 AU"
+      "desc": "ความสว่าง 0.7691 L☉ | วงแหวน HZ: 0.837 – 1.4788 AU"
     },
     "planets": [
       {
@@ -13373,7 +13373,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "4.16 M⊕",
         "radius": "1.87 R⊕",
         "temp": "304 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1638 โคจรที่ระยะ 0.745 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1638 ครบ 1 รอบในเวลา 259.3 วันโลก"
       }
@@ -13384,10 +13384,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1647",
     "type": "N/A (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 63.8,
-    "hzMax": 150.1,
-    "hzMinAU": 1.5781,
-    "hzMaxAU": 3.7115,
+    "hzMin": 78.6,
+    "hzMax": 137.2,
+    "hzMinAU": 1.944,
+    "hzMaxAU": 3.3944,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1647",
@@ -13398,7 +13398,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,210 K",
       "mass": "1.22 M☉",
       "displayRadius": "1.79 R☉",
-      "desc": "ความสว่าง 4.4081 L☉ | วงแหวน HZ: 1.5781 – 3.7115 AU"
+      "desc": "ความสว่าง 4.4081 L☉ | วงแหวน HZ: 1.944 – 3.3944 AU"
     },
     "planets": [
       {
@@ -13426,10 +13426,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1649",
     "type": "N/A (NASA)",
     "discoveryYear": "2017",
-    "hzMin": 68.6,
-    "hzMax": 398.8,
-    "hzMinAU": 0.054,
-    "hzMaxAU": 0.127,
+    "hzMin": 95.2,
+    "hzMax": 187.3,
+    "hzMinAU": 0.0749,
+    "hzMaxAU": 0.1474,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1649",
@@ -13440,7 +13440,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,240 K",
       "mass": "0.2 M☉",
       "displayRadius": "0.23 R☉",
-      "desc": "ความสว่าง 0.0052 L☉ | วงแหวน HZ: 0.054 – 0.127 AU"
+      "desc": "ความสว่าง 0.0052 L☉ | วงแหวน HZ: 0.0749 – 0.1474 AU"
     },
     "planets": [
       {
@@ -13486,10 +13486,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1652",
     "type": "N/A (NASA)",
     "discoveryYear": "2017",
-    "hzMin": 75.8,
-    "hzMax": 178.4,
-    "hzMinAU": 0.114,
-    "hzMaxAU": 0.2682,
+    "hzMin": 104.3,
+    "hzMax": 201.1,
+    "hzMinAU": 0.1568,
+    "hzMaxAU": 0.3025,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1652",
@@ -13500,7 +13500,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,638 K",
       "mass": "0.4 M☉",
       "displayRadius": "0.38 R☉",
-      "desc": "ความสว่าง 0.023 L☉ | วงแหวน HZ: 0.114 – 0.2682 AU"
+      "desc": "ความสว่าง 0.023 L☉ | วงแหวน HZ: 0.1568 – 0.3025 AU"
     },
     "planets": [
       {
@@ -13528,10 +13528,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1653",
     "type": "N/A (NASA)",
     "discoveryYear": "2017",
-    "hzMin": 84.5,
-    "hzMax": 198.7,
-    "hzMinAU": 0.3614,
-    "hzMaxAU": 0.85,
+    "hzMin": 112.5,
+    "hzMax": 205.3,
+    "hzMinAU": 0.4812,
+    "hzMaxAU": 0.8779,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1653",
@@ -13542,7 +13542,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,807 K",
       "mass": "0.72 M☉",
       "displayRadius": "0.69 R☉",
-      "desc": "ความสว่าง 0.2312 L☉ | วงแหวน HZ: 0.3614 – 0.85 AU"
+      "desc": "ความสว่าง 0.2312 L☉ | วงแหวน HZ: 0.4812 – 0.8779 AU"
     },
     "planets": [
       {
@@ -13559,7 +13559,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "5.35 M⊕",
         "radius": "2.17 R⊕",
         "temp": "284 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1653 โคจรที่ระยะ 0.471 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1653 ครบ 1 รอบในเวลา 140.3 วันโลก"
       }
@@ -13570,10 +13570,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1661",
     "type": "K (NASA)",
     "discoveryYear": "2020",
-    "hzMin": 72.4,
-    "hzMax": 170.2,
-    "hzMinAU": 0.4164,
-    "hzMaxAU": 0.9793,
+    "hzMin": 95.1,
+    "hzMax": 171.4,
+    "hzMinAU": 0.5469,
+    "hzMaxAU": 0.986,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1661",
@@ -13584,7 +13584,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,100 K",
       "mass": "0.84 M☉",
       "displayRadius": "0.76 R☉",
-      "desc": "ความสว่าง 0.3069 L☉ | วงแหวน HZ: 0.4164 – 0.9793 AU"
+      "desc": "ความสว่าง 0.3069 L☉ | วงแหวน HZ: 0.5469 – 0.986 AU"
     },
     "planets": [
       {
@@ -13612,10 +13612,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1690",
     "type": "N/A (NASA)",
     "discoveryYear": "2020",
-    "hzMin": 88.1,
-    "hzMax": 207.1,
-    "hzMinAU": 0.5682,
-    "hzMaxAU": 1.3362,
+    "hzMin": 113.9,
+    "hzMax": 203,
+    "hzMinAU": 0.7344,
+    "hzMaxAU": 1.3095,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1690",
@@ -13626,7 +13626,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,404 K",
       "mass": "0.94 M☉",
       "displayRadius": "0.86 R☉",
-      "desc": "ความสว่าง 0.5714 L☉ | วงแหวน HZ: 0.5682 – 1.3362 AU"
+      "desc": "ความสว่าง 0.5714 L☉ | วงแหวน HZ: 0.7344 – 1.3095 AU"
     },
     "planets": [
       {
@@ -13643,7 +13643,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "8.3 M⊕",
         "radius": "2.81 R⊕",
         "temp": "267 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1690 โคจรที่ระยะ 0.71 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1690 ครบ 1 รอบในเวลา 234.6 วันโลก"
       }
@@ -13654,10 +13654,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1701",
     "type": "N/A (NASA)",
     "discoveryYear": "2020",
-    "hzMin": 96.2,
-    "hzMax": 226.3,
-    "hzMinAU": 0.502,
-    "hzMaxAU": 1.1806,
+    "hzMin": 126.1,
+    "hzMax": 226.9,
+    "hzMinAU": 0.6578,
+    "hzMaxAU": 1.1838,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1701",
@@ -13668,7 +13668,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,146 K",
       "mass": "0.87 M☉",
       "displayRadius": "0.84 R☉",
-      "desc": "ความสว่าง 0.446 L☉ | วงแหวน HZ: 0.502 – 1.1806 AU"
+      "desc": "ความสว่าง 0.446 L☉ | วงแหวน HZ: 0.6578 – 1.1838 AU"
     },
     "planets": [
       {
@@ -13685,7 +13685,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "5.57 M⊕",
         "radius": "2.22 R⊕",
         "temp": "273 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1701 โคจรที่ระยะ 0.574 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1701 ครบ 1 รอบในเวลา 169.1 วันโลก"
       }
@@ -13696,10 +13696,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1704",
     "type": "N/A (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 68.6,
-    "hzMax": 161.4,
-    "hzMinAU": 1.2645,
-    "hzMaxAU": 2.9739,
+    "hzMin": 86.9,
+    "hzMax": 153.4,
+    "hzMinAU": 1.6022,
+    "hzMaxAU": 2.8278,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1704",
@@ -13710,7 +13710,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,746 K",
       "mass": "1.13 M☉",
       "displayRadius": "1.7 R☉",
-      "desc": "ความสว่าง 2.83 L☉ | วงแหวน HZ: 1.2645 – 2.9739 AU"
+      "desc": "ความสว่าง 2.83 L☉ | วงแหวน HZ: 1.6022 – 2.8278 AU"
     },
     "planets": [
       {
@@ -13738,10 +13738,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1708",
     "type": "N/A (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 62.2,
-    "hzMax": 146.2,
-    "hzMinAU": 0.9269,
-    "hzMaxAU": 2.1798,
+    "hzMin": 76.9,
+    "hzMax": 134.4,
+    "hzMinAU": 1.1454,
+    "hzMaxAU": 2.0021,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1708",
@@ -13752,7 +13752,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,157 K",
       "mass": "1.09 M☉",
       "displayRadius": "1.12 R☉",
-      "desc": "ความสว่าง 1.5205 L☉ | วงแหวน HZ: 0.9269 – 2.1798 AU"
+      "desc": "ความสว่าง 1.5205 L☉ | วงแหวน HZ: 1.1454 – 2.0021 AU"
     },
     "planets": [
       {
@@ -13780,10 +13780,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1840",
     "type": "N/A (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 91.0,
-    "hzMax": 214.1,
-    "hzMinAU": 0.3824,
-    "hzMaxAU": 0.8993,
+    "hzMin": 120.7,
+    "hzMax": 219.3,
+    "hzMinAU": 0.5071,
+    "hzMaxAU": 0.9215,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1840",
@@ -13794,7 +13794,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,898 K",
       "mass": "0.77 M☉",
       "displayRadius": "0.8 R☉",
-      "desc": "ความสว่าง 0.2588 L☉ | วงแหวน HZ: 0.3824 – 0.8993 AU"
+      "desc": "ความสว่าง 0.2588 L☉ | วงแหวน HZ: 0.5071 – 0.9215 AU"
     },
     "planets": [
       {
@@ -13811,7 +13811,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "8.13 M⊕",
         "radius": "2.78 R⊕",
         "temp": "284 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1840 โคจรที่ระยะ 0.462 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1840 ครบ 1 รอบในเวลา 131.2 วันโลก"
       }
@@ -13822,10 +13822,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1868",
     "type": "N/A (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 61.8,
-    "hzMax": 145.5,
-    "hzMinAU": 0.3506,
-    "hzMaxAU": 0.8245,
+    "hzMin": 82.8,
+    "hzMax": 152,
+    "hzMinAU": 0.4696,
+    "hzMaxAU": 0.8623,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1868",
@@ -13836,7 +13836,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,658 K",
       "mass": "0.74 M☉",
       "displayRadius": "0.69 R☉",
-      "desc": "ความสว่าง 0.2175 L☉ | วงแหวน HZ: 0.3506 – 0.8245 AU"
+      "desc": "ความสว่าง 0.2175 L☉ | วงแหวน HZ: 0.4696 – 0.8623 AU"
     },
     "planets": [
       {
@@ -13864,10 +13864,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1881",
     "type": "N/A (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 108.9,
-    "hzMax": 256.2,
-    "hzMinAU": 0.528,
-    "hzMaxAU": 1.2419,
+    "hzMin": 142.8,
+    "hzMax": 257.1,
+    "hzMinAU": 0.6923,
+    "hzMaxAU": 1.2464,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1881",
@@ -13878,7 +13878,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,135 K",
       "mass": "0.81 M☉",
       "displayRadius": "0.87 R☉",
-      "desc": "ความสว่าง 0.4935 L☉ | วงแหวน HZ: 0.528 – 1.2419 AU"
+      "desc": "ความสว่าง 0.4935 L☉ | วงแหวน HZ: 0.6923 – 1.2464 AU"
     },
     "planets": [
       {
@@ -13895,7 +13895,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "9.17 M⊕",
         "radius": "2.98 R⊕",
         "temp": "289 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1881 โคจรที่ระยะ 0.533 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1881 ครบ 1 รอบในเวลา 159.4 วันโลก"
       }
@@ -13906,10 +13906,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1981",
     "type": "N/A (NASA)",
     "discoveryYear": "2023",
-    "hzMin": 82.3,
-    "hzMax": 193.6,
-    "hzMinAU": 0.9949,
-    "hzMaxAU": 2.3399,
+    "hzMin": 103.5,
+    "hzMax": 182,
+    "hzMinAU": 1.2509,
+    "hzMaxAU": 2.2006,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1981",
@@ -13920,7 +13920,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,874 K",
       "mass": "1.52 M☉",
       "displayRadius": "3.01 R☉",
-      "desc": "ความสว่าง 1.7521 L☉ | วงแหวน HZ: 0.9949 – 2.3399 AU"
+      "desc": "ความสว่าง 1.7521 L☉ | วงแหวน HZ: 1.2509 – 2.2006 AU"
     },
     "planets": [
       {
@@ -13948,10 +13948,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Kepler-1996",
     "type": "N/A (NASA)",
     "discoveryYear": "2023",
-    "hzMin": 137.8,
-    "hzMax": 245.9,
-    "hzMinAU": 0.3527,
-    "hzMaxAU": 0.8295,
+    "hzMin": 185.2,
+    "hzMax": 341.2,
+    "hzMinAU": 0.474,
+    "hzMaxAU": 0.8732,
     "realAuScale": 135.0,
     "star": {
       "name": "Kepler-1996",
@@ -13962,7 +13962,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,580 K",
       "mass": "0.75 M☉",
       "displayRadius": "0.68 R☉",
-      "desc": "ความสว่าง 0.2202 L☉ | วงแหวน HZ: 0.3527 – 0.8295 AU"
+      "desc": "ความสว่าง 0.2202 L☉ | วงแหวน HZ: 0.474 – 0.8732 AU"
     },
     "planets": [
       {
@@ -13997,7 +13997,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "8.3 M⊕",
         "radius": "2.81 R⊕",
         "temp": "276 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1996 โคจรที่ระยะ 0.361 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1996 ครบ 1 รอบในเวลา 92.7 วันโลก"
       }
@@ -14008,10 +14008,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "KIC 3526061",
     "type": "N/A (NASA)",
     "discoveryYear": "2022",
-    "hzMin": 65.1,
-    "hzMax": 153.2,
-    "hzMinAU": 3.0439,
-    "hzMaxAU": 7.1589,
+    "hzMin": 86.6,
+    "hzMax": 157.8,
+    "hzMinAU": 4.0493,
+    "hzMaxAU": 7.3796,
     "realAuScale": 135.0,
     "star": {
       "name": "KIC 3526061",
@@ -14022,7 +14022,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,829 K",
       "mass": "1.42 M☉",
       "displayRadius": "5.86 R☉",
-      "desc": "ความสว่าง 16.3999 L☉ | วงแหวน HZ: 3.0439 – 7.1589 AU"
+      "desc": "ความสว่าง 16.3999 L☉ | วงแหวน HZ: 4.0493 – 7.3796 AU"
     },
     "planets": [
       {
@@ -14050,10 +14050,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "KIC 3558849",
     "type": "N/A (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 56.3,
-    "hzMax": 132.4,
-    "hzMinAU": 1.1986,
-    "hzMaxAU": 2.8189,
+    "hzMin": 69.5,
+    "hzMax": 121.4,
+    "hzMinAU": 1.4796,
+    "hzMaxAU": 2.5853,
     "realAuScale": 135.0,
     "star": {
       "name": "KIC 3558849",
@@ -14064,7 +14064,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,175 K",
       "mass": "0.98 M☉",
       "displayRadius": "1.01 R☉",
-      "desc": "ความสว่าง 2.5428 L☉ | วงแหวน HZ: 1.1986 – 2.8189 AU"
+      "desc": "ความสว่าง 2.5428 L☉ | วงแหวน HZ: 1.4796 – 2.5853 AU"
     },
     "planets": [
       {
@@ -14092,10 +14092,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "KIC 10525077",
     "type": "N/A (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 54.3,
-    "hzMax": 127.6,
-    "hzMinAU": 0.872,
-    "hzMaxAU": 2.0508,
+    "hzMin": 67.4,
+    "hzMax": 117.9,
+    "hzMinAU": 1.0819,
+    "hzMaxAU": 1.8938,
     "realAuScale": 135.0,
     "star": {
       "name": "KIC 10525077",
@@ -14106,7 +14106,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,091 K",
       "mass": "1.01 M☉",
       "displayRadius": "1.01 R☉",
-      "desc": "ความสว่าง 1.3458 L☉ | วงแหวน HZ: 0.872 – 2.0508 AU"
+      "desc": "ความสว่าง 1.3458 L☉ | วงแหวน HZ: 1.0819 – 1.8938 AU"
     },
     "planets": [
       {
@@ -14134,10 +14134,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "L 98-59",
     "type": "M3 V (NASA)",
     "discoveryYear": "2019",
-    "hzMin": 248.0,
-    "hzMax": 377.2,
-    "hzMinAU": 0.083,
-    "hzMaxAU": 0.1953,
+    "hzMin": 342.1,
+    "hzMax": 667.5,
+    "hzMinAU": 0.1145,
+    "hzMaxAU": 0.2234,
     "realAuScale": 135.0,
     "star": {
       "name": "L 98-59",
@@ -14148,7 +14148,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,415 K",
       "mass": "0.29 M☉",
       "displayRadius": "0.32 R☉",
-      "desc": "ความสว่าง 0.0122 L☉ | วงแหวน HZ: 0.083 – 0.1953 AU"
+      "desc": "ความสว่าง 0.0122 L☉ | วงแหวน HZ: 0.1145 – 0.2234 AU"
     },
     "planets": [
       {
@@ -14237,7 +14237,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "2.8 M⊕",
         "radius": "1.48 R⊕",
         "temp": "285 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ L 98-59 โคจรที่ระยะ 0.105 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ L 98-59 ครบ 1 รอบในเวลา 23.1 วันโลก"
       }
@@ -14248,10 +14248,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "LHS 1140",
     "type": "M4.5 V (NASA)",
     "discoveryYear": "2017",
-    "hzMin": 88.4,
-    "hzMax": 149.6,
-    "hzMinAU": 0.0463,
-    "hzMaxAU": 0.109,
+    "hzMin": 122.4,
+    "hzMax": 242.5,
+    "hzMinAU": 0.0641,
+    "hzMaxAU": 0.127,
     "realAuScale": 135.0,
     "star": {
       "name": "LHS 1140",
@@ -14262,7 +14262,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,096 K",
       "mass": "0.18 M☉",
       "displayRadius": "0.22 R☉",
-      "desc": "ความสว่าง 0.0038 L☉ | วงแหวน HZ: 0.0463 – 0.109 AU"
+      "desc": "ความสว่าง 0.0038 L☉ | วงแหวน HZ: 0.0641 – 0.127 AU"
     },
     "planets": [
       {
@@ -14308,10 +14308,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "LP 890-9",
     "type": "M6 V (NASA)",
     "discoveryYear": "2022",
-    "hzMin": 99.7,
-    "hzMax": 201.4,
-    "hzMinAU": 0.0285,
-    "hzMaxAU": 0.0671,
+    "hzMin": 136.4,
+    "hzMax": 273.6,
+    "hzMinAU": 0.039,
+    "hzMaxAU": 0.0782,
     "realAuScale": 135.0,
     "star": {
       "name": "LP 890-9",
@@ -14322,7 +14322,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "2,850 K",
       "mass": "0.12 M☉",
       "displayRadius": "0.16 R☉",
-      "desc": "ความสว่าง 0.0014 L☉ | วงแหวน HZ: 0.0285 – 0.0671 AU"
+      "desc": "ความสว่าง 0.0014 L☉ | วงแหวน HZ: 0.039 – 0.0782 AU"
     },
     "planets": [
       {
@@ -14368,10 +14368,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "NY Vir",
     "type": "N/A (NASA)",
     "discoveryYear": "2011",
-    "hzMin": 72.7,
-    "hzMax": 173.9,
-    "hzMinAU": 3.6606,
-    "hzMaxAU": 8.6092,
+    "hzMin": 84.9,
+    "hzMax": 146.5,
+    "hzMinAU": 4.2774,
+    "hzMaxAU": 7.3787,
     "realAuScale": 135.0,
     "star": {
       "name": "NY Vir",
@@ -14382,7 +14382,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "32,780 K",
       "mass": "0.46 M☉",
       "displayRadius": "0.15 R☉",
-      "desc": "ความสว่าง 23.7181 L☉ | วงแหวน HZ: 3.6606 – 8.6092 AU"
+      "desc": "ความสว่าง 23.7181 L☉ | วงแหวน HZ: 4.2774 – 7.3787 AU"
     },
     "planets": [
       {
@@ -14428,10 +14428,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "PH2",
     "type": "G3 (NASA)",
     "discoveryYear": "2013",
-    "hzMin": 92.8,
-    "hzMax": 218.2,
-    "hzMinAU": 0.7027,
-    "hzMaxAU": 1.6526,
+    "hzMin": 117.7,
+    "hzMax": 207.7,
+    "hzMinAU": 0.891,
+    "hzMaxAU": 1.5731,
     "realAuScale": 135.0,
     "star": {
       "name": "PH2",
@@ -14442,7 +14442,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,734 K",
       "mass": "0.97 M☉",
       "displayRadius": "0.95 R☉",
-      "desc": "ความสว่าง 0.874 L☉ | วงแหวน HZ: 0.7027 – 1.6526 AU"
+      "desc": "ความสว่าง 0.874 L☉ | วงแหวน HZ: 0.891 – 1.5731 AU"
     },
     "planets": [
       {
@@ -14459,7 +14459,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "87.08 M⊕",
         "radius": "9.34 R⊕",
         "temp": "295 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ PH2 โคจรที่ระยะ 0.833 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ PH2 ครบ 1 รอบในเวลา 282.5 วันโลก"
       }
@@ -14470,10 +14470,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Proxima Cen",
     "type": "M5.5 V (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 51.3,
-    "hzMax": 200.0,
-    "hzMinAU": 0.0292,
-    "hzMaxAU": 0.0687,
+    "hzMin": 71,
+    "hzMax": 141.8,
+    "hzMinAU": 0.0404,
+    "hzMaxAU": 0.0807,
     "realAuScale": 135.0,
     "star": {
       "name": "Proxima Cen",
@@ -14484,7 +14484,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "2,900 K",
       "mass": "0.12 M☉",
       "displayRadius": "0.14 R☉",
-      "desc": "ความสว่าง 0.0015 L☉ | วงแหวน HZ: 0.0292 – 0.0687 AU"
+      "desc": "ความสว่าง 0.0015 L☉ | วงแหวน HZ: 0.0404 – 0.0807 AU"
     },
     "planets": [
       {
@@ -14530,10 +14530,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Ross 128",
     "type": "M4 (NASA)",
     "discoveryYear": "2017",
-    "hzMin": 100.3,
-    "hzMax": 235.9,
-    "hzMinAU": 0.0452,
-    "hzMaxAU": 0.1064,
+    "hzMin": 138.5,
+    "hzMax": 272.9,
+    "hzMinAU": 0.0624,
+    "hzMaxAU": 0.123,
     "realAuScale": 135.0,
     "star": {
       "name": "Ross 128",
@@ -14544,7 +14544,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,192 K",
       "mass": "0.17 M☉",
       "displayRadius": "0.2 R☉",
-      "desc": "ความสว่าง 0.0036 L☉ | วงแหวน HZ: 0.0452 – 0.1064 AU"
+      "desc": "ความสว่าง 0.0036 L☉ | วงแหวน HZ: 0.0624 – 0.123 AU"
     },
     "planets": [
       {
@@ -14561,7 +14561,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "1.4 M⊕",
         "radius": "1.11 R⊕",
         "temp": "301 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Ross 128 โคจรที่ระยะ 0.05 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Ross 128 ครบ 1 รอบในเวลา 9.9 วันโลก"
       }
@@ -14572,10 +14572,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Ross 508",
     "type": "M4.5 V (NASA)",
     "discoveryYear": "2022",
-    "hzMin": 92.3,
-    "hzMax": 217.1,
-    "hzMinAU": 0.045,
-    "hzMaxAU": 0.1059,
+    "hzMin": 128,
+    "hzMax": 253.9,
+    "hzMinAU": 0.0624,
+    "hzMaxAU": 0.1238,
     "realAuScale": 135.0,
     "star": {
       "name": "Ross 508",
@@ -14586,7 +14586,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,071 K",
       "mass": "0.18 M☉",
       "displayRadius": "0.21 R☉",
-      "desc": "ความสว่าง 0.0036 L☉ | วงแหวน HZ: 0.045 – 0.1059 AU"
+      "desc": "ความสว่าง 0.0036 L☉ | วงแหวน HZ: 0.0624 – 0.1238 AU"
     },
     "planets": [
       {
@@ -14603,7 +14603,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "4.0 M⊕",
         "radius": "1.83 R⊕",
         "temp": "294 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Ross 508 โคจรที่ระยะ 0.054 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Ross 508 ครบ 1 รอบในเวลา 10.8 วันโลก"
       }
@@ -14614,10 +14614,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Teegarden's Star",
     "type": "M7.0 V (NASA)",
     "discoveryYear": "2019",
-    "hzMin": 23.3,
-    "hzMax": 124.3,
-    "hzMinAU": 0.0202,
-    "hzMaxAU": 0.0475,
+    "hzMin": 31.7,
+    "hzMax": 63.1,
+    "hzMinAU": 0.0275,
+    "hzMaxAU": 0.0547,
     "realAuScale": 135.0,
     "star": {
       "name": "Teegarden's Star",
@@ -14628,7 +14628,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,034 K",
       "mass": "0.1 M☉",
       "displayRadius": "0.12 R☉",
-      "desc": "ความสว่าง 0.0007 L☉ | วงแหวน HZ: 0.0202 – 0.0475 AU"
+      "desc": "ความสว่าง 0.0007 L☉ | วงแหวน HZ: 0.0275 – 0.0547 AU"
     },
     "planets": [
       {
@@ -14645,7 +14645,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "1.16 M⊕",
         "radius": "1.05 R⊕",
         "temp": "277 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Teegarden's Star โคจรที่ระยะ 0.026 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Teegarden's Star ครบ 1 รอบในเวลา 4.9 วันโลก"
       },
@@ -14692,10 +14692,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TIC 52059926",
     "type": "K4.5 V (NASA)",
     "discoveryYear": "2026",
-    "hzMin": 65.2,
-    "hzMax": 153.3,
-    "hzMinAU": 0.3276,
-    "hzMaxAU": 0.7705,
+    "hzMin": 87.8,
+    "hzMax": 162.4,
+    "hzMinAU": 0.4414,
+    "hzMaxAU": 0.8162,
     "realAuScale": 135.0,
     "star": {
       "name": "TIC 52059926",
@@ -14706,7 +14706,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,505 K",
       "mass": "0.73 M☉",
       "displayRadius": "0.72 R☉",
-      "desc": "ความสว่าง 0.19 L☉ | วงแหวน HZ: 0.3276 – 0.7705 AU"
+      "desc": "ความสว่าง 0.19 L☉ | วงแหวน HZ: 0.4414 – 0.8162 AU"
     },
     "planets": [
       {
@@ -14734,10 +14734,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-199",
     "type": "G9 V (NASA)",
     "discoveryYear": "2023",
-    "hzMin": 84.3,
-    "hzMax": 189.8,
-    "hzMinAU": 0.5092,
-    "hzMaxAU": 1.1977,
+    "hzMin": 109.8,
+    "hzMax": 196.9,
+    "hzMinAU": 0.6635,
+    "hzMaxAU": 1.1893,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-199",
@@ -14748,7 +14748,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,255 K",
       "mass": "0.94 M☉",
       "displayRadius": "0.82 R☉",
-      "desc": "ความสว่าง 0.459 L☉ | วงแหวน HZ: 0.5092 – 1.1977 AU"
+      "desc": "ความสว่าง 0.459 L☉ | วงแหวน HZ: 0.6635 – 1.1893 AU"
     },
     "planets": [
       {
@@ -14794,10 +14794,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-426",
     "type": "G2 V (NASA)",
     "discoveryYear": "2026",
-    "hzMin": 141.0,
-    "hzMax": 163.0,
-    "hzMinAU": 0.7328,
-    "hzMaxAU": 1.7236,
+    "hzMin": 178.6,
+    "hzMax": 315.2,
+    "hzMinAU": 0.9283,
+    "hzMaxAU": 1.6383,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-426",
@@ -14808,7 +14808,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,750 K",
       "mass": "1.0 M☉",
       "displayRadius": "0.99 R☉",
-      "desc": "ความสว่าง 0.9506 L☉ | วงแหวน HZ: 0.7328 – 1.7236 AU"
+      "desc": "ความสว่าง 0.9506 L☉ | วงแหวน HZ: 0.9283 – 1.6383 AU"
     },
     "planets": [
       {
@@ -14843,7 +14843,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "444.0 M⊕",
         "radius": "13.6 R⊕",
         "temp": "319 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ TOI-426 โคจรที่ระยะ 0.747 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ TOI-426 ครบ 1 รอบในเวลา 235.8 วันโลก"
       }
@@ -14854,10 +14854,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-700",
     "type": "M2.5 V (NASA)",
     "discoveryYear": "2020",
-    "hzMin": 160.6,
-    "hzMax": 340.5,
-    "hzMinAU": 0.1147,
-    "hzMaxAU": 0.2698,
+    "hzMin": 221.5,
+    "hzMax": 431.1,
+    "hzMinAU": 0.1582,
+    "hzMaxAU": 0.3079,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-700",
@@ -14868,7 +14868,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,459 K",
       "mass": "0.42 M☉",
       "displayRadius": "0.41 R☉",
-      "desc": "ความสว่าง 0.0233 L☉ | วงแหวน HZ: 0.1147 – 0.2698 AU"
+      "desc": "ความสว่าง 0.0233 L☉ | วงแหวน HZ: 0.1582 – 0.3079 AU"
     },
     "planets": [
       {
@@ -14921,7 +14921,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "0.72 M⊕",
         "radius": "0.92 R⊕",
         "temp": "273 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ TOI-700 โคจรที่ระยะ 0.134 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ TOI-700 ครบ 1 รอบในเวลา 27.8 วันโลก"
       },
@@ -14950,10 +14950,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-712",
     "type": "K4.5 V (NASA)",
     "discoveryYear": "2022",
-    "hzMin": 184.4,
-    "hzMax": 264.7,
-    "hzMinAU": 0.3251,
-    "hzMaxAU": 0.7646,
+    "hzMin": 247.4,
+    "hzMax": 455,
+    "hzMinAU": 0.4362,
+    "hzMaxAU": 0.8021,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-712",
@@ -14964,7 +14964,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,622 K",
       "mass": "0.73 M☉",
       "displayRadius": "0.67 R☉",
-      "desc": "ความสว่าง 0.1871 L☉ | วงแหวน HZ: 0.3251 – 0.7646 AU"
+      "desc": "ความสว่าง 0.1871 L☉ | วงแหวน HZ: 0.4362 – 0.8021 AU"
     },
     "planets": [
       {
@@ -15017,7 +15017,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "6.68 M⊕",
         "radius": "2.47 R⊕",
         "temp": "314 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ TOI-712 โคจรที่ระยะ 0.341 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ TOI-712 ครบ 1 รอบในเวลา 84.8 วันโลก"
       }
@@ -15028,10 +15028,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-715",
     "type": "M4 (NASA)",
     "discoveryYear": "2023",
-    "hzMin": 69.8,
-    "hzMax": 164.2,
-    "hzMinAU": 0.0527,
-    "hzMaxAU": 0.1239,
+    "hzMin": 96.4,
+    "hzMax": 191.3,
+    "hzMinAU": 0.0728,
+    "hzMaxAU": 0.1444,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-715",
@@ -15042,7 +15042,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,075 K",
       "mass": "0.23 M☉",
       "displayRadius": "0.24 R☉",
-      "desc": "ความสว่าง 0.0049 L☉ | วงแหวน HZ: 0.0527 – 0.1239 AU"
+      "desc": "ความสว่าง 0.0049 L☉ | วงแหวน HZ: 0.0728 – 0.1444 AU"
     },
     "planets": [
       {
@@ -15070,10 +15070,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-904",
     "type": "N/A (NASA)",
     "discoveryYear": "2023",
-    "hzMin": 108.9,
-    "hzMax": 153.0,
-    "hzMinAU": 0.1697,
-    "hzMaxAU": 0.3992,
+    "hzMin": 149.5,
+    "hzMax": 286.6,
+    "hzMinAU": 0.233,
+    "hzMaxAU": 0.4466,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-904",
@@ -15084,7 +15084,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,770 K",
       "mass": "0.56 M☉",
       "displayRadius": "0.53 R☉",
-      "desc": "ความสว่าง 0.051 L☉ | วงแหวน HZ: 0.1697 – 0.3992 AU"
+      "desc": "ความสว่าง 0.051 L☉ | วงแหวน HZ: 0.233 – 0.4466 AU"
     },
     "planets": [
       {
@@ -15130,10 +15130,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-1266",
     "type": "M2 (NASA)",
     "discoveryYear": "2020",
-    "hzMin": 147.6,
-    "hzMax": 307.7,
-    "hzMinAU": 0.1219,
-    "hzMaxAU": 0.2866,
+    "hzMin": 203.3,
+    "hzMax": 393.6,
+    "hzMinAU": 0.1679,
+    "hzMaxAU": 0.3251,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-1266",
@@ -15144,7 +15144,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,563 K",
       "mass": "0.44 M☉",
       "displayRadius": "0.42 R☉",
-      "desc": "ความสว่าง 0.0263 L☉ | วงแหวน HZ: 0.1219 – 0.2866 AU"
+      "desc": "ความสว่าง 0.0263 L☉ | วงแหวน HZ: 0.1679 – 0.3251 AU"
     },
     "planets": [
       {
@@ -15197,7 +15197,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "3.68 M⊕",
         "radius": "1.74 R⊕",
         "temp": "288 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ TOI-1266 โคจรที่ระยะ 0.151 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ TOI-1266 ครบ 1 รอบในเวลา 32.5 วันโลก"
       }
@@ -15208,10 +15208,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-1288",
     "type": "G V (NASA)",
     "discoveryYear": "2022",
-    "hzMin": 127.7,
-    "hzMax": 149.7,
-    "hzMinAU": 0.6289,
-    "hzMaxAU": 1.479,
+    "hzMin": 165.2,
+    "hzMax": 294.7,
+    "hzMinAU": 0.8135,
+    "hzMaxAU": 1.4515,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-1288",
@@ -15222,7 +15222,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,388 K",
       "mass": "0.96 M☉",
       "displayRadius": "0.96 R☉",
-      "desc": "ความสว่าง 0.7 L☉ | วงแหวน HZ: 0.6289 – 1.479 AU"
+      "desc": "ความสว่าง 0.7 L☉ | วงแหวน HZ: 0.8135 – 1.4515 AU"
     },
     "planets": [
       {
@@ -15268,10 +15268,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-1669",
     "type": "N/A (NASA)",
     "discoveryYear": "2023",
-    "hzMin": 127.4,
-    "hzMax": 148.9,
-    "hzMinAU": 0.7213,
-    "hzMaxAU": 1.6965,
+    "hzMin": 163.8,
+    "hzMax": 291.2,
+    "hzMinAU": 0.9274,
+    "hzMaxAU": 1.6489,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-1669",
@@ -15282,7 +15282,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,497 K",
       "mass": "0.99 M☉",
       "displayRadius": "1.06 R☉",
-      "desc": "ความสว่าง 0.921 L☉ | วงแหวน HZ: 0.7213 – 1.6965 AU"
+      "desc": "ความสว่าง 0.921 L☉ | วงแหวน HZ: 0.9274 – 1.6489 AU"
     },
     "planets": [
       {
@@ -15328,10 +15328,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-1694",
     "type": "K2 V - K3 V (NASA)",
     "discoveryYear": "2023",
-    "hzMin": 120.3,
-    "hzMax": 144.2,
-    "hzMinAU": 0.464,
-    "hzMaxAU": 1.0912,
+    "hzMin": 158.7,
+    "hzMax": 287.2,
+    "hzMinAU": 0.6122,
+    "hzMaxAU": 1.1078,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-1694",
@@ -15342,7 +15342,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,005 K",
       "mass": "0.83 M☉",
       "displayRadius": "0.81 R☉",
-      "desc": "ความสว่าง 0.381 L☉ | วงแหวน HZ: 0.464 – 1.0912 AU"
+      "desc": "ความสว่าง 0.381 L☉ | วงแหวน HZ: 0.6122 – 1.1078 AU"
     },
     "planets": [
       {
@@ -15388,10 +15388,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-1736",
     "type": "N/A (NASA)",
     "discoveryYear": "2023",
-    "hzMin": 134.0,
-    "hzMax": 159.6,
-    "hzMinAU": 1.0265,
-    "hzMaxAU": 2.4142,
+    "hzMin": 170.9,
+    "hzMax": 302.6,
+    "hzMinAU": 1.3092,
+    "hzMaxAU": 2.3178,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-1736",
@@ -15402,7 +15402,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,636 K",
       "mass": "1.04 M☉",
       "displayRadius": "1.43 R☉",
-      "desc": "ความสว่าง 1.865 L☉ | วงแหวน HZ: 1.0265 – 2.4142 AU"
+      "desc": "ความสว่าง 1.865 L☉ | วงแหวน HZ: 1.3092 – 2.3178 AU"
     },
     "planets": [
       {
@@ -15448,10 +15448,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-2094",
     "type": "M3 V (NASA)",
     "discoveryYear": "2026",
-    "hzMin": 81.6,
-    "hzMax": 191.8,
-    "hzMinAU": 0.1008,
-    "hzMaxAU": 0.2372,
+    "hzMin": 112.6,
+    "hzMax": 219.4,
+    "hzMinAU": 0.1391,
+    "hzMaxAU": 0.271,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-2094",
@@ -15462,7 +15462,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,435 K",
       "mass": "0.42 M☉",
       "displayRadius": "0.38 R☉",
-      "desc": "ความสว่าง 0.018 L☉ | วงแหวน HZ: 0.1008 – 0.2372 AU"
+      "desc": "ความสว่าง 0.018 L☉ | วงแหวน HZ: 0.1391 – 0.271 AU"
     },
     "planets": [
       {
@@ -15479,7 +15479,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "4.27 M⊕",
         "radius": "1.9 R⊕",
         "temp": "276 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ TOI-2094 โคจรที่ระยะ 0.136 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ TOI-2094 ครบ 1 รอบในเวลา 18.8 วันโลก"
       }
@@ -15490,10 +15490,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-2134",
     "type": "K5 V (NASA)",
     "discoveryYear": "2023",
-    "hzMin": 134.0,
-    "hzMax": 182.3,
-    "hzMinAU": 0.3294,
-    "hzMaxAU": 0.7746,
+    "hzMin": 180,
+    "hzMax": 331.7,
+    "hzMinAU": 0.4426,
+    "hzMaxAU": 0.8154,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-2134",
@@ -15504,7 +15504,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "4,580 K",
       "mass": "0.74 M☉",
       "displayRadius": "0.71 R☉",
-      "desc": "ความสว่าง 0.192 L☉ | วงแหวน HZ: 0.3294 – 0.7746 AU"
+      "desc": "ความสว่าง 0.192 L☉ | วงแหวน HZ: 0.4426 – 0.8154 AU"
     },
     "planets": [
       {
@@ -15539,7 +15539,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "58.3 M⊕",
         "radius": "7.35 R⊕",
         "temp": "302 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ TOI-2134 โคจรที่ระยะ 0.371 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ TOI-2134 ครบ 1 รอบในเวลา 95.9 วันโลก"
       }
@@ -15550,10 +15550,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-2158",
     "type": "N/A (NASA)",
     "discoveryYear": "2022",
-    "hzMin": 138.3,
-    "hzMax": 162.6,
-    "hzMinAU": 0.9804,
-    "hzMaxAU": 2.3058,
+    "hzMin": 176,
+    "hzMax": 311.3,
+    "hzMinAU": 1.2477,
+    "hzMaxAU": 2.2066,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-2158",
@@ -15564,7 +15564,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,673 K",
       "mass": "1.12 M☉",
       "displayRadius": "1.32 R☉",
-      "desc": "ความสว่าง 1.7014 L☉ | วงแหวน HZ: 0.9804 – 2.3058 AU"
+      "desc": "ความสว่าง 1.7014 L☉ | วงแหวน HZ: 1.2477 – 2.2066 AU"
     },
     "planets": [
       {
@@ -15599,7 +15599,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "514.88 M⊕",
         "radius": "13.5 R⊕",
         "temp": "274 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ TOI-2158 โคจรที่ระยะ 1.13 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ TOI-2158 ครบ 1 รอบในเวลา 414.5 วันโลก"
       }
@@ -15610,10 +15610,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-2257",
     "type": "M3 (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 66.4,
-    "hzMax": 156.3,
-    "hzMinAU": 0.0876,
-    "hzMaxAU": 0.206,
+    "hzMin": 91.6,
+    "hzMax": 178.7,
+    "hzMinAU": 0.1209,
+    "hzMaxAU": 0.2357,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-2257",
@@ -15624,7 +15624,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,430 K",
       "mass": "0.33 M☉",
       "displayRadius": "0.31 R☉",
-      "desc": "ความสว่าง 0.0136 L☉ | วงแหวน HZ: 0.0876 – 0.206 AU"
+      "desc": "ความสว่าง 0.0136 L☉ | วงแหวน HZ: 0.1209 – 0.2357 AU"
     },
     "planets": [
       {
@@ -15652,10 +15652,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-2285",
     "type": "N/A (NASA)",
     "discoveryYear": "2021",
-    "hzMin": 102.8,
-    "hzMax": 241.7,
-    "hzMinAU": 0.1273,
-    "hzMaxAU": 0.2995,
+    "hzMin": 141.7,
+    "hzMax": 275.5,
+    "hzMinAU": 0.1755,
+    "hzMaxAU": 0.3411,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-2285",
@@ -15666,7 +15666,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,491 K",
       "mass": "0.45 M☉",
       "displayRadius": "0.46 R☉",
-      "desc": "ความสว่าง 0.0287 L☉ | วงแหวน HZ: 0.1273 – 0.2995 AU"
+      "desc": "ความสว่าง 0.0287 L☉ | วงแหวน HZ: 0.1755 – 0.3411 AU"
     },
     "planets": [
       {
@@ -15683,7 +15683,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "19.5 M⊕",
         "radius": "1.77 R⊕",
         "temp": "358 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ TOI-2285 โคจรที่ระยะ 0.086 AU (คำนวณจากคาบและมวลดาวด้วยกฎเคปเลอร์ข้อสาม)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ TOI-2285 ครบ 1 รอบในเวลา 13.6 วันโลก"
       }
@@ -15694,10 +15694,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-2295",
     "type": "N/A (NASA)",
     "discoveryYear": "2024",
-    "hzMin": 121.2,
-    "hzMax": 150.4,
-    "hzMinAU": 1.0788,
-    "hzMaxAU": 2.5372,
+    "hzMin": 153.7,
+    "hzMax": 271.4,
+    "hzMinAU": 1.3682,
+    "hzMaxAU": 2.416,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-2295",
@@ -15708,7 +15708,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,730 K",
       "mass": "1.17 M☉",
       "displayRadius": "1.46 R☉",
-      "desc": "ความสว่าง 2.06 L☉ | วงแหวน HZ: 1.0788 – 2.5372 AU"
+      "desc": "ความสว่าง 2.06 L☉ | วงแหวน HZ: 1.3682 – 2.416 AU"
     },
     "planets": [
       {
@@ -15754,10 +15754,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-4336 A",
     "type": "M3.5 V (NASA)",
     "discoveryYear": "2024",
-    "hzMin": 126.8,
-    "hzMax": 276.9,
-    "hzMinAU": 0.0788,
-    "hzMaxAU": 0.1854,
+    "hzMin": 175.2,
+    "hzMax": 343.6,
+    "hzMinAU": 0.1089,
+    "hzMaxAU": 0.2135,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-4336 A",
@@ -15768,7 +15768,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,307 K",
       "mass": "0.31 M☉",
       "displayRadius": "0.33 R☉",
-      "desc": "ความสว่าง 0.011 L☉ | วงแหวน HZ: 0.0788 – 0.1854 AU"
+      "desc": "ความสว่าง 0.011 L☉ | วงแหวน HZ: 0.1089 – 0.2135 AU"
     },
     "planets": [
       {
@@ -15803,7 +15803,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "3.33 M⊕",
         "radius": "2.14 R⊕",
         "temp": "309 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ TOI-4336 A โคจรที่ระยะ 0.085 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ TOI-4336 A ครบ 1 รอบในเวลา 16.3 วันโลก"
       }
@@ -15814,10 +15814,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-6478",
     "type": "M4.0+/-0.5 (NASA)",
     "discoveryYear": "2025",
-    "hzMin": 55.1,
-    "hzMax": 129.5,
-    "hzMinAU": 0.0569,
-    "hzMaxAU": 0.1337,
+    "hzMin": 75.9,
+    "hzMax": 149.5,
+    "hzMinAU": 0.0784,
+    "hzMaxAU": 0.1544,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-6478",
@@ -15828,7 +15828,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,230 K",
       "mass": "0.23 M☉",
       "displayRadius": "0.23 R☉",
-      "desc": "ความสว่าง 0.0057 L☉ | วงแหวน HZ: 0.0569 – 0.1337 AU"
+      "desc": "ความสว่าง 0.0057 L☉ | วงแหวน HZ: 0.0784 – 0.1544 AU"
     },
     "planets": [
       {
@@ -15856,10 +15856,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TOI-7166",
     "type": "M4.5+/-0.5 (NASA)",
     "discoveryYear": "2025",
-    "hzMin": 85.5,
-    "hzMax": 201.2,
-    "hzMinAU": 0.0481,
-    "hzMaxAU": 0.1132,
+    "hzMin": 118.4,
+    "hzMax": 234.5,
+    "hzMinAU": 0.0666,
+    "hzMaxAU": 0.1319,
     "realAuScale": 135.0,
     "star": {
       "name": "TOI-7166",
@@ -15870,7 +15870,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,099 K",
       "mass": "0.19 M☉",
       "displayRadius": "0.22 R☉",
-      "desc": "ความสว่าง 0.0041 L☉ | วงแหวน HZ: 0.0481 – 0.1132 AU"
+      "desc": "ความสว่าง 0.0041 L☉ | วงแหวน HZ: 0.0666 – 0.1319 AU"
     },
     "planets": [
       {
@@ -15887,7 +15887,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "4.7 M⊕",
         "radius": "2.01 R⊕",
         "temp": "249 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ TOI-7166 โคจรที่ระยะ 0.062 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ TOI-7166 ครบ 1 รอบในเวลา 12.9 วันโลก"
       }
@@ -15898,10 +15898,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "TRAPPIST-1",
     "type": "M8.0 V (NASA)",
     "discoveryYear": "2016",
-    "hzMin": 123.2,
-    "hzMax": 271.1,
-    "hzMinAU": 0.0177,
-    "hzMaxAU": 0.0416,
+    "hzMin": 178.2,
+    "hzMax": 361.2,
+    "hzMinAU": 0.0256,
+    "hzMaxAU": 0.0519,
     "realAuScale": 135.0,
     "star": {
       "name": "TRAPPIST-1",
@@ -15912,7 +15912,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "2,566 K",
       "mass": "0.09 M☉",
       "displayRadius": "0.12 R☉",
-      "desc": "ความสว่าง 0.0006 L☉ | วงแหวน HZ: 0.0177 – 0.0416 AU"
+      "desc": "ความสว่าง 0.0006 L☉ | วงแหวน HZ: 0.0256 – 0.0519 AU"
     },
     "planets": [
       {
@@ -15965,7 +15965,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "0.39 M⊕",
         "radius": "0.79 R⊕",
         "temp": "286 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ TRAPPIST-1 โคจรที่ระยะ 0.022 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ TRAPPIST-1 ครบ 1 รอบในเวลา 4.0 วันโลก"
       },
@@ -16019,7 +16019,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "1.32 M⊕",
         "radius": "1.13 R⊕",
         "temp": "197 K",
-        "habitable": false,
+        "habitable": true,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ TRAPPIST-1 โคจรที่ระยะ 0.047 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ TRAPPIST-1 ครบ 1 รอบในเวลา 12.4 วันโลก"
       },
@@ -16048,10 +16048,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "ups And",
     "type": "F8 V (NASA)",
     "discoveryYear": "1996",
-    "hzMin": 190.1,
-    "hzMax": 224.4,
-    "hzMinAU": 1.3763,
-    "hzMaxAU": 3.2369,
+    "hzMin": 234.9,
+    "hzMax": 410.6,
+    "hzMinAU": 1.7009,
+    "hzMaxAU": 2.973,
     "realAuScale": 135.0,
     "star": {
       "name": "ups And",
@@ -16062,7 +16062,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "6,157 K",
       "mass": "1.3 M☉",
       "displayRadius": "1.56 R☉",
-      "desc": "ความสว่าง 3.3528 L☉ | วงแหวน HZ: 1.3763 – 3.2369 AU"
+      "desc": "ความสว่าง 3.3528 L☉ | วงแหวน HZ: 1.7009 – 2.973 AU"
     },
     "planets": [
       {
@@ -16126,10 +16126,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "WASP-41",
     "type": "N/A (NASA)",
     "discoveryYear": "2011",
-    "hzMin": 127.2,
-    "hzMax": 147.8,
-    "hzMinAU": 0.6004,
-    "hzMaxAU": 1.4121,
+    "hzMin": 163.1,
+    "hzMax": 289.5,
+    "hzMinAU": 0.7698,
+    "hzMaxAU": 1.3667,
     "realAuScale": 135.0,
     "star": {
       "name": "WASP-41",
@@ -16140,7 +16140,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,545 K",
       "mass": "0.81 M☉",
       "displayRadius": "0.83 R☉",
-      "desc": "ความสว่าง 0.6381 L☉ | วงแหวน HZ: 0.6004 – 1.4121 AU"
+      "desc": "ความสว่าง 0.6381 L☉ | วงแหวน HZ: 0.7698 – 1.3667 AU"
     },
     "planets": [
       {
@@ -16186,10 +16186,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "WASP-47",
     "type": "G9 (NASA)",
     "discoveryYear": "2012",
-    "hzMin": 213.6,
-    "hzMax": 249.4,
-    "hzMinAU": 0.7796,
-    "hzMaxAU": 1.8334,
+    "hzMin": 273.5,
+    "hzMax": 485.3,
+    "hzMinAU": 0.9983,
+    "hzMaxAU": 1.7712,
     "realAuScale": 135.0,
     "star": {
       "name": "WASP-47",
@@ -16200,7 +16200,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "5,565 K",
       "mass": "1.06 M☉",
       "displayRadius": "1.16 R☉",
-      "desc": "ความสว่าง 1.0756 L☉ | วงแหวน HZ: 0.7796 – 1.8334 AU"
+      "desc": "ความสว่าง 1.0756 L☉ | วงแหวน HZ: 0.9983 – 1.7712 AU"
     },
     "planets": [
       {
@@ -16282,10 +16282,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Wolf 1061",
     "type": "M3.5 (NASA)",
     "discoveryYear": "2015",
-    "hzMin": 88.4,
-    "hzMax": 135.0,
-    "hzMinAU": 0.0759,
-    "hzMaxAU": 0.1785,
+    "hzMin": 122.1,
+    "hzMax": 239,
+    "hzMinAU": 0.1048,
+    "hzMaxAU": 0.2052,
     "realAuScale": 135.0,
     "star": {
       "name": "Wolf 1061",
@@ -16296,7 +16296,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,342 K",
       "mass": "0.29 M☉",
       "displayRadius": "0.31 R☉",
-      "desc": "ความสว่าง 0.0102 L☉ | วงแหวน HZ: 0.0759 – 0.1785 AU"
+      "desc": "ความสว่าง 0.0102 L☉ | วงแหวน HZ: 0.1048 – 0.2052 AU"
     },
     "planets": [
       {
@@ -16331,7 +16331,7 @@ window.NASA_COLAB_SYSTEMS = {
         "mass": "3.41 M⊕",
         "radius": "1.66 R⊕",
         "temp": "299 K",
-        "habitable": true,
+        "habitable": false,
         "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Wolf 1061 โคจรที่ระยะ 0.089 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Wolf 1061 ครบ 1 รอบในเวลา 17.9 วันโลก"
       },
@@ -16360,10 +16360,10 @@ window.NASA_COLAB_SYSTEMS = {
     "name": "Wolf 1069",
     "type": "M5.0 V (NASA)",
     "discoveryYear": "2023",
-    "hzMin": 66.8,
-    "hzMax": 157.0,
-    "hzMinAU": 0.0408,
-    "hzMaxAU": 0.0959,
+    "hzMin": 91.7,
+    "hzMax": 181.1,
+    "hzMinAU": 0.056,
+    "hzMaxAU": 0.1106,
     "realAuScale": 135.0,
     "star": {
       "name": "Wolf 1069",
@@ -16374,7 +16374,7 @@ window.NASA_COLAB_SYSTEMS = {
       "temp": "3,158 K",
       "mass": "0.17 M☉",
       "displayRadius": "0.18 R☉",
-      "desc": "ความสว่าง 0.0029 L☉ | วงแหวน HZ: 0.0408 – 0.0959 AU"
+      "desc": "ความสว่าง 0.0029 L☉ | วงแหวน HZ: 0.056 – 0.1106 AU"
     },
     "planets": [
       {
