@@ -78,7 +78,7 @@
     const rnd = (lo, hi) => lo + (hi - lo) * ((seed = seed * 16807 % 2147483647) / 2147483647);
     rnd(0, 1); rnd(0, 1);
     const below = rnd(1.15, 2.3), above = rnd(0.2, 0.9), noise = rnd(0.04, 0.3);
-    const surface = starSurface(color, Number(sys.star.temp) || 5778, [...String(sys.star.name || p.name)].reduce((v, ch) => (v * 31 + ch.codePointAt(0)) % 2147483647, 7));
+    const surface = starSurface(color, parseFloat(String(sys.star.temp || "").replace(/,/g, "")) || 5778, [...String(sys.star.name || p.name)].reduce((v, ch) => (v * 31 + ch.codePointAt(0)) % 2147483647, 7));
 let b = 0, t = 0, last = performance.now(), paused = false, pts = [];
     const S = 1.5 + k; // ระยะเริ่มและจบ หน่วยรัศมีดาว
     const flux = x => {
