@@ -2903,7 +2903,7 @@ function drawCrispScreenOrbit2D(centerX, centerY, screenRadius, strokeStyle, lin
   if (screenRadius < 2600) ctx2D.setLineDash([6, 5]);
   ctx2D.beginPath();
   if (screenRadius > 2200) {
-    const baseAngle = Math.atan2(h * 0.5 - centerY, w * 0.5 - centerX), halfSpan = Math.min(Math.PI, diag / screenRadius + 0.08);
+    const baseAngle = Math.atan2(h * 0.5 - centerY, w * 0.5 - centerX), halfSpan = Math.min(Math.PI, (diag / screenRadius) * 1.2);
     const steps = 220;
     for (let i = 0; i <= steps; i++) { const a = baseAngle - halfSpan + halfSpan * 2 * (i / steps), px = centerX + Math.cos(a) * screenRadius, py = centerY + Math.sin(a) * screenRadius; if (i === 0) ctx2D.moveTo(px, py); else ctx2D.lineTo(px, py); }
   } else ctx2D.arc(centerX, centerY, screenRadius, 0, Math.PI * 2);
@@ -2918,13 +2918,15 @@ function drawEllipticalOrbit2D(centerX, centerY, semiMajorScreen, ecc, omegaRad,
   ctx2D.save(); ctx2D.strokeStyle = strokeStyle; ctx2D.lineWidth = lineWidthPx;
   if (maxR < 2600) ctx2D.setLineDash([6, 5]);
   ctx2D.beginPath();
-  const steps = maxR > 1800 ? 520 : 260;
+  const near = maxR > 2600, steps = near ? 720 : 260; // ซูมมาก: ใส่จุดเฉพาะช่วงโค้งที่อยู่บนจอ
+  const base = Math.atan2(h * 0.5 - centerY, w * 0.5 - centerX), span = near ? Math.min(Math.PI, (diag / Math.max(1, minR)) * 1.3) : Math.PI;
   for (let i = 0; i <= steps; i++) {
-    const theta = (i / steps) * Math.PI * 2, r = radiusAt ? radiusAt(theta) : getEllipticalRadiusAtAngle(semiMajorScreen, ecc, omegaRad, theta);
+    const theta = near ? base - span + (i / steps) * span * 2 : (i / steps) * Math.PI * 2, r = radiusAt ? radiusAt(theta) : getEllipticalRadiusAtAngle(semiMajorScreen, ecc, omegaRad, theta);
     const px = centerX + Math.cos(theta) * r, py = centerY + Math.sin(theta) * r;
     if (i === 0) ctx2D.moveTo(px, py); else ctx2D.lineTo(px, py);
   }
-  ctx2D.closePath(); ctx2D.stroke(); ctx2D.restore();
+  if (!near || span >= Math.PI) ctx2D.closePath();
+  ctx2D.stroke(); ctx2D.restore();
 }
 
 function render2D() {
