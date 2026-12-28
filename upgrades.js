@@ -49,7 +49,7 @@ function info(key){
 }
 const pick=window.selectSystem;
 window.selectSystem=(...a)=>{pick(...a);const el=$("sys-info");if(el&&el.dataset.key!==a[0]&&systemsData[a[0]]){info(a[0]);el.scrollTop=0;}};
-window.hzInfoBtn=key=>{const b=document.createElement("button");b.type="button";b.textContent="!";b.title="ข้อมูลระบบ";b.style.cssText="flex:none;width:28px;height:28px;margin-left:8px;border-radius:8px;border:1px solid #60a5fa;background:#2563eb;color:#fff;font-weight:700";b.style.setProperty("background","rgba(31,111,235,.3)","important");b.style.setProperty("border-color","rgba(56,139,253,.7)","important");b.style.setProperty("color","#fff","important");b.onclick=e=>{e.stopPropagation();info(key)};return b;};
+window.hzInfoBtn=key=>{const b=document.createElement("button");b.type="button";b.textContent="!";b.title="ข้อมูลระบบ";b.style.cssText="flex:none;width:28px;height:28px;margin-left:8px;border-radius:8px;border:1px solid #60a5fa;background:#2563eb;color:#fff;font-weight:700";b.style.setProperty("background","rgba(31,111,235,.3)","important");b.style.setProperty("border-color","rgba(56,139,253,.7)","important");b.style.setProperty("color","#fff","important");b.onclick=e=>{e.stopPropagation();const el=$("sys-info");if(el&&el.dataset.key===key)el.remove();else info(key);};return b;};
 // แถบเครื่องมือ: ปิด | วิเคราะห์ HZ | ตั้งค่า
 addEventListener("load",()=>setTimeout(()=>{const gear=$("btn-settings-toggle"),a=$("btn-hz-analysis"),bar=$("tb-header");if(!a||!bar)return;
 const x=document.createElement("button"),o=document.createElement("button");x.type=o.type="button";x.textContent="✕";x.title="ปิดแถบเครื่องมือ";o.textContent="☰";o.title="เปิดแถบเครื่องมือ";
