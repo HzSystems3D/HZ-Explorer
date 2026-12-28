@@ -99,7 +99,8 @@ function tableRows() {
 const sysName = (id, sys) => /^(sol|solar)/i.test(id) ? "สุริยะ" : sys.name;
 function exportCSV() {
   const head = "system,planet,hz_theory,L_Lsun,Teff_K,HZ_in_AU,HZ_out_AU,a_AU,e,periastron_AU,apastron_AU,time_in_HZ_pct,radius_Rearth,radius_le_1.6,teff_out_of_range";
-  const cell = v => `"${String(v).replace(/"/g, '""')}"`;
+  const tr = window.TR || (s => s); // แปลชื่อไทยในไฟล์ CSV เมื่ออยู่โหมด English
+  const cell = v => `"${tr(String(v)).replace(/"/g, '""')}"`;
   const lines = tableRows().map(r => [r.sys.name, r.p.name, THEORY[mode], r.b.L.toPrecision(4), r.b.teff, r.b.min.toFixed(4), r.b.max.toFixed(4), r.a.toFixed(4), r.e.toFixed(3), r.q.toFixed(4), r.Q.toFixed(4), r.pct.toFixed(1), r.R.toFixed(2), r.rocky, r.b.outRange].map(cell).join(","));
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob(["\ufeff" + [head, ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" }));
