@@ -22,6 +22,7 @@
   // ---------- ข้อมูลละเอียดของดาวเคราะห์ ----------
   const DAYS = [[/พุธ|mercury/i, "176 วันโลก"], [/ศุกร์|venus/i, "117 วันโลก"], [/^โลก$|^earth$/i, "24 ชั่วโมง"], [/อังคาร|mars/i, "24 ชม. 39 นาที"], [/พฤหัส|jupiter/i, "9 ชม. 56 นาที"], [/เสาร์|saturn/i, "ประมาณ 10 ชม. 34 นาที"], [/ยูเรนัส|uranus/i, "17 ชม. 14 นาที"], [/เนปจูน|neptune/i, "16 ชม. 6 นาที"]];
   const ATMO = { none: "แทบไม่มีบรรยากาศ ท้องฟ้ามืดแม้ตอนกลางวัน", "N2/O2": "ไนโตรเจนและออกซิเจน แสงกระเจิงจนฟ้าเป็นสีฟ้า", "CO2 thin": "คาร์บอนไดออกไซด์เบาบาง มีฝุ่นลอยในอากาศ", "H/He": "ไฮโดรเจนและฮีเลียมหนาแน่น ไม่มีพื้นแข็งชัดเจน", "H/He/CH4": "ไฮโดรเจน ฮีเลียม และมีเทน ซึ่งทำให้เห็นเป็นสีฟ้า", H2O: "อุดมด้วยไอน้ำ" };
+  const GROUND = { arid_terran: "ดินแดนแห้งแล้ง", cratered: "พื้นหินเต็มไปด้วยหลุมอุกกาบาต", earth: "พื้นดินและมหาสมุทร", gas_giant: "ชั้นเมฆแก๊ส ไม่มีพื้นแข็ง", jupiter: "แถบเมฆและพายุ ไม่มีพื้นแข็ง", ice_world: "พื้นน้ำแข็ง", lava: "พื้นหินหลอมเหลว", mars: "ทะเลทรายสีแดงและโขดหิน", neptune: "ชั้นเมฆ ไม่มีพื้นแข็ง", ocean_world: "มหาสมุทรปกคลุมทั้งดวง", rocky: "พื้นหิน", saturn: "ชั้นเมฆ ไม่มีพื้นแข็ง", uranus: "ชั้นเมฆ ไม่มีพื้นแข็ง", venus: "ที่ราบหินภูเขาไฟใต้เมฆหนา" };
   const facts = (sys, p) => {
     const R = num(p.realRadiusEarth), M = num(p.mass) != null ? parsePlanetEarthMass(p) : null, a = auOf(sys, p);
     const day = sys.planets.length >= 8 && DAYS.find((d) => d[0].test(p.name));
@@ -29,15 +30,15 @@
   };
   const moreInfo = (sys, p) => {
     const f = facts(sys, p);
-    return [f.rho && "ความหนาแน่น " + f.rho.toFixed(2) + " g/cm³ (คำนวณ)", f.g && "แรงโน้มถ่วง " + f.g.toFixed(2) + " เท่าโลก (คน 60 กก. จะรู้สึกหนัก " + Math.round(60 * f.g) + " กก.)",
+    return [f.rho && "ความหนาแน่น " + f.rho.toFixed(2) + " g/cm³ (คำนวณ)", f.g && "แรงโน้มถ่วง " + f.g.toFixed(2) + " เท่าโลก (บุคคลมวล 60 กิโลกรัมจะรู้สึกเสมือนมีน้ำหนัก " + Math.round(60 * f.g) + " กิโลกรัมบนโลก)",
       f.esc && "ความเร็วหลุดพ้น " + f.esc.toFixed(1) + " กม./วินาที", f.day && "กลางวันรวมกลางคืน 1 รอบ " + f.day,
       f.a && "แสงดาวใช้เวลาเดินทางมาถึง " + (f.a * 8.317).toFixed(1) + " นาที", p.moons && p.moons.length && "ดวงจันทร์ในแบบจำลอง " + p.moons.length + " ดวง"];
   };
   const story = (sys, p) => {
     let pr = null; try { pr = window.getSurfaceProfile(p, sys); } catch (e) {}
     const f = facts(sys, p), solar = sys.planets.length >= 8;
-    return join([pr && ATMO[pr.atmosphere] && "บรรยากาศ" + (solar ? "" : " (จำลอง)") + ": " + ATMO[pr.atmosphere], pr && pr.biome && "พื้นผิว (ภาพจำลอง): " + pr.biome,
-      f.rho && "ความหนาแน่น " + f.rho.toFixed(2) + " g/cm³ " + (f.rho > 3.5 ? "น่าจะเป็นหินและโลหะเป็นหลัก" : "น่าจะมีน้ำ น้ำแข็ง หรือก๊าซมาก"),
+    return join([pr && ATMO[pr.atmosphere] && "บรรยากาศ" + (solar ? "" : " (จำลอง)") + ": " + ATMO[pr.atmosphere], pr && GROUND[pr.biome] && "พื้นผิว (ภาพจำลอง): " + GROUND[pr.biome],
+      f.rho && "ความหนาแน่น " + f.rho.toFixed(2) + " g/cm³ " + (f.rho > 3.5 ? "คาดว่าประกอบด้วยหินและโลหะเป็นหลัก" : "คาดว่ามีน้ำ น้ำแข็ง หรือแก๊สเป็นสัดส่วนสูง"),
       f.g && "แรงโน้มถ่วง " + f.g.toFixed(2) + " เท่าโลก", pr && "ดาวฤกษ์ปรากฏกว้าง " + pr.angularDiameterDeg.toFixed(2) + "° (จากโลกเห็นดวงอาทิตย์ 0.53°)",
       f.day && "กลางวันรวมกลางคืน " + f.day, pr && pr.tidalLocked && "คาดว่าหันด้านเดียวเข้าหาดาว ด้านนี้จึงเป็นกลางวันตลอด"]);
   };
@@ -88,7 +89,7 @@
     const ui = el("div", "position:fixed;inset:0;z-index:300;pointer-events:none;");
     const flash = el("div", "position:absolute;inset:0;background:#fff;opacity:0;", "", ui);
     const caption = el("div", "position:absolute;left:12px;right:12px;bottom:64px;padding:10px 14px;border-radius:12px;background:rgba(13,17,23,.82);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.6;", "", ui);
-    el("button", BTN + "position:absolute;right:110px;bottom:14px;pointer-events:auto;", "✕ ออกจากทัวร์", ui).onclick = stopTour;
+    el("button", BTN + "position:absolute;right:110px;bottom:14px;pointer-events:auto;", "✕ ออกจากการนำชม", ui).onclick = stopTour;
     const side = el("div", "position:absolute;right:12px;width:min(34vw,380px);top:24px;bottom:70px;overflow:auto;padding:14px 16px;border-radius:14px;background:rgba(13,17,23,.86);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.5;pointer-events:auto;display:none;", "", ui);
     if (W < 700) side.style.cssText += "left:12px;width:auto;top:55%;";
     const showSide = (p) => { side.innerHTML = ""; el("b", "display:block;font-size:17px;margin-bottom:6px;", p.name, side); planetInfo(sys, p).split("  •  ").forEach((line) => el("div", "padding:5px 0;border-top:1px solid #21262d;", line, side)); side.style.display = ""; caption.style.display = "none"; };
@@ -98,22 +99,23 @@
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H); root.appendChild(renderer.domElement);
-    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, W / H, 0.01, 60000);
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, W / H, 0.001, 1e7);
     const t = (tour = { root, ui, renderer, raf: 0 });
     document.body.classList.add("hz-touring");
 
     const list = [...sys.planets].sort((a, b) => auOf(sys, a) - auOf(sys, b));
-    const unit = 24 / auOf(sys, list[0]); // หน่วยฉากต่อ 1 AU: ระยะเป็นสัดส่วนจริง
-    const stars = cloud(scene, 2500, 30000, 40000, 0, 0xffffff, 1.5);
+    const unit = 1000; // 1 AU = 1000 หน่วย: ระยะและขนาดใช้มาตราส่วนเดียวกัน
+    const stars = window.buildRealSky(); stars.scale.setScalar(1000); scene.add(stars);
+    const Rs = parseStarSolarRadius(sys) * 0.00465047 * unit;
     scene.add(new THREE.AmbientLight(0xffffff, 0.22), new THREE.PointLight(0xfff4e0, 1.7, 0, 0));
     const starColor = sys.star.color || "#ffd27a";
     const skin = canvasTex(512, 256, (g) => { g.fillStyle = starColor; g.fillRect(0, 0, 512, 256); for (let i = 0; i < 5000; i++) { g.fillStyle = i % 2 ? "rgba(255,255,220,.22)" : "rgba(150,50,0,.18)"; g.beginPath(); g.arc(Math.random() * 512, Math.random() * 256, 1 + Math.random() * 3, 0, 7); g.fill(); } });
-    const star = new THREE.Mesh(new THREE.SphereGeometry(9, 48, 48), new THREE.MeshBasicMaterial({ map: skin }));
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 14, 64, 64, 64); r.addColorStop(0, starColor); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }), blending: THREE.AdditiveBlending, depthWrite: false }));
-    halo.scale.set(42, 42, 1); scene.add(star, halo);
+    const star = new THREE.Mesh(new THREE.SphereGeometry(Rs, 64, 64), new THREE.MeshBasicMaterial({ map: skin }));
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 14, 64, 64, 64); r.addColorStop(0, starColor); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }), blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: false }));
+    halo.scale.set(0.07, 0.07, 1); scene.add(star, halo);
 
     const planets = list.map((p, i) => {
-      const R = num(p.realRadiusEarth) || 1, size = Math.min(4.5, R * 0.3), r = auOf(sys, p) * unit, a = i * 2.4;
+      const R = num(p.realRadiusEarth) || 1, size = R * 4.2635e-5 * unit, r = auOf(sys, p) * unit, a = i * 2.4;
       const group = new THREE.Group(); group.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); scene.add(group);
       const tilt = new THREE.Group(); tilt.rotation.z = THREE.MathUtils.degToRad((window.getAxialTilt && window.getAxialTilt(p)) || 0); group.add(tilt);
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(size, 48, 48), new THREE.MeshStandardMaterial({ map: get3DPlanetTexture(p), roughness: 0.95 }));
@@ -128,13 +130,14 @@
       (p.moons || []).slice(0, 4).forEach((m, n) => { const moon = new THREE.Mesh(new THREE.SphereGeometry(size * 0.14, 16, 16), new THREE.MeshStandardMaterial({ color: 0xb8b8b8, roughness: 1 })), d = size * (2.6 + n * 0.6); moon.position.set(Math.cos(n * 2) * d, 0, Math.sin(n * 2) * d); group.add(moon); });
       // เส้นทางที่กล้องมองดาว: ฝั่งกลางวัน เยื้องให้เห็นเงา
       const view = group.position.clone().add(group.position.clone().negate().normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.75).multiplyScalar(size / Math.sin(Math.atan(0.414 * Math.max(0.46, Math.min(0.68, 0.56 * Math.pow(R, 0.1))))))).add(new THREE.Vector3(0, size, 0));
-      return { p, group, mesh, size, view };
+      const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(32, 32, (g) => { g.fillStyle = p.color || "#cbd5e1"; g.beginPath(); g.arc(16, 16, 14, 0, 7); g.fill(); }), sizeAttenuation: false, depthWrite: false }));
+      dot.scale.set(0.005, 0.005, 1); group.add(dot);
+      return { p, group, mesh, size, view, dot };
     });
     const edge = Math.max(...planets.map((o) => o.group.position.length()));
     if (solar) { // ระบบสุริยะ
       cloud(scene, 600, 2.1 * unit, 3.3 * unit, 0.25 * unit, 0xb9a58a, 1);
       cloud(scene, 700, 30 * unit, 50 * unit, 5 * unit, 0x9fc4e8, 1.3);
-      cloud(scene, 800, 90 * unit, 160 * unit, 0, 0x8fa8c8, 1); // เมฆออร์ต (ย่อระยะ)
     }
 
     const v = new THREE.Vector3(), look = new THREE.Vector3();
@@ -144,6 +147,7 @@
     tags.forEach((g) => { g.el = el("div", "position:absolute;transform:translateX(-50%);color:#fff;font-size:12px;white-space:nowrap;text-shadow:0 1px 4px #000;", g.name, ui); ui.insertBefore(g.el, caption); });
     const render = () => {
       camera.lookAt(look); stars.position.copy(camera.position);
+      planets.forEach((o) => (o.dot.visible = camera.position.distanceTo(o.group.position) > o.size * 150));
       renderer.render(scene, camera);
       tags.forEach((g) => {
         v.copy(g.o.position); v.y -= g.r * 1.15; v.project(camera);
@@ -154,59 +158,61 @@
     let toPlanet = false;
     const fly = (seconds, pos, target, arc = 0) => {
       const p0 = camera.position.clone(), l0 = look.clone();
-      return animate(t, seconds, (k) => { const s = ease(k); if (shift > 0 && !toPlanet) offset2(1 - s); if (toPlanet) offset2(s); camera.position.lerpVectors(p0, pos, s); camera.position.y += Math.sin(Math.PI * s) * arc; look.lerpVectors(l0, target, ease(Math.min(1, k * 1.6))); render(); });
+      return animate(t, seconds, (k) => { const s = toPlanet ? ease(ease(k)) : ease(k); if (shift > 0 && !toPlanet) offset2(1 - s); if (toPlanet) offset2(s); camera.position.lerpVectors(p0, pos, s); camera.position.y += Math.sin(Math.PI * s) * arc; look.lerpVectors(l0, target, ease(Math.min(1, k * 1.6))); render(); });
     };
     const around = (a, d) => new THREE.Vector3(Math.sin(a) * d, d * 0.45, Math.cos(a) * d);
 
     // 1) ซูมเข้ามา แล้วหมุนรอบระบบ 10 วินาที
-    say(sys.name, starInfo(sys) + (solar ? "  •  ระยะวงโคจรและขนาดดาวเคราะห์เทียบกันเป็นสัดส่วน (ดาวฤกษ์ย่อ) เมฆออร์ตย่อระยะ" : "  •  ระยะวงโคจรและขนาดดาวเคราะห์เทียบกันเป็นสัดส่วน (ดาวฤกษ์ย่อ)"));
+    say(sys.name, starInfo(sys) + (solar ? "  •  ขนาดและระยะวงโคจรใช้มาตราส่วนเดียวกันตามจริง ตำแหน่งบนวงโคจรเป็นภาพจำลอง" : "  •  ขนาดและระยะวงโคจรใช้มาตราส่วนเดียวกันตามจริง ตำแหน่งบนวงโคจรและท้องฟ้าเป็นภาพจำลองจากระบบสุริยะ"));
     const far = Math.max(90, Math.min(edge * 1.5, solar ? 6 * unit : edge * 1.5));
     camera.position.copy(around(0, far * 6));
     await fly(5, around(0, far), new THREE.Vector3());
     await animate(t, 10, (k) => { camera.position.copy(around(k * Math.PI * 2, far)); render(); });
 
+    let prev = new THREE.Vector3();
     for (const o of planets) {
       // 2) บินไปหาดาว แล้วชมดาว 10 วินาที
-      say("กำลังเดินทางไป " + o.p.name, "ห่างจากดาวฤกษ์ " + auOf(sys, o.p).toFixed(3) + " AU");
+      const leg = prev.distanceTo(o.group.position) / unit; prev = o.group.position;
+      say("กำลังเดินทางไปยัง" + o.p.name, `ระยะทาง ${leg.toFixed(3)} AU (ประมาณ ${(leg * 149.6).toLocaleString("th-TH", { maximumFractionDigits: 1 })} ล้านกิโลเมตร) ใช้เวลาจำลอง 8 วินาที อัตราเร็วเฉลี่ยคิดเป็น ${Math.round(leg * 499 / 8).toLocaleString("th-TH")} เท่าของอัตราเร็วแสง`);
       const gap = camera.position.distanceTo(o.view);
       toPlanet = true;
-      await fly(Math.min(7, 3.5 + gap / 400), o.view, o.group.position, Math.min(gap * 0.12, 60));
+      await fly(8, o.view, o.group.position, Math.min(gap * 0.05, 200));
       toPlanet = false;
       showSide(o.p);
       const offset = o.view.clone().sub(o.group.position), up = new THREE.Vector3(0, 1, 0);
       await animate(t, 10, (k, dk) => { o.mesh.rotation.y += dk * Math.PI; camera.position.copy(offset).applyAxisAngle(up, ease(k) * 0.7).add(o.group.position); render(); });
       // 3) บินเข้าใส่ดาว จอสว่าง 1 วินาที แล้วยืนบนดาว 40 วินาที
-      const outside = camera.position.clone(), dive = o.group.position.clone().lerp(outside, 0.7);
-      await fly(2.5, dive, o.group.position);
+      const outside = camera.position.clone(), dive = outside.clone().sub(o.group.position).setLength(o.size * 1.2).add(o.group.position);
+      side.style.display = "none";
+      await fly(3.5, dive, o.group.position);
       await animate(t, 0.5, (k) => { flash.style.opacity = k; });
       let landed = false;
       try {
         window.HZHour = -Math.PI; window.enterSurfaceView(o.p, sys);
-        root.style.display = "none"; landed = true; type("บน" + o.p.name, story(sys, o.p));
+        root.style.display = "none"; landed = true; type("พื้นผิวของ" + o.p.name, story(sys, o.p) + "  •  ลากบนหน้าจอเพื่อหันมองโดยรอบ");
       } catch (e) { console.warn("ทัวร์พื้นผิวไม่ได้", e); }
       await animate(t, 0.5, (k) => { flash.style.opacity = 1 - k; });
       if (landed) {
-        // กลางวัน 10 วิ → กลางคืน 10 วิ, กล้องหมุนครบ 1 รอบ
-        await animate(t, 20, (k, dk) => {
+        // กลางวัน 10 วิ → กลางคืน 10 วิ, ผู้ชมลากหน้าจอเพื่อหันมองเอง
+        await animate(t, 20, (k) => {
           window.HZHour = -Math.PI / 2 + k * Math.PI * 2;
-          window.HZLook && window.HZLook(dk * Math.PI * 2);
         });
         window.HZHour = null; window.exitSurfaceView();
       }
       root.style.display = "";
-      await fly(3, outside, o.group.position);
+      await fly(1.5, outside, o.group.position);
     }
 
-    say("จบทัวร์ " + sys.name, "ชมครบจากดาวในสุดถึงนอกสุดแล้ว");
+    say("จบทัวร์ " + sys.name, "การเยี่ยมชมดาวเคราะห์ตั้งแต่วงในสุดถึงวงนอกสุดเสร็จสิ้นแล้ว");
     await fly(6, around(0, far), new THREE.Vector3(), 30);
     const row = el("div", "display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;pointer-events:auto;", "", caption);
     Object.keys(systemsData).filter((k) => k !== id && systemsData[k].planets.length).slice(0, 3).forEach((k) => {
-      el("button", BTN, "วาปไป " + systemsData[k].name, row).onclick = async () => {
+      el("button", BTN, "เดินทางไปยังระบบ " + systemsData[k].name, row).onclick = async () => {
         await animate(t, 2, (s) => { camera.fov = 45 + s * s * 110; camera.position.multiplyScalar(1 - s * 0.04); camera.updateProjectionMatrix(); render(); });
         startTour(k);
       };
     });
-    el("button", BTN, "จบทัวร์", row).onclick = stopTour;
+    el("button", BTN, "สิ้นสุดการนำชม", row).onclick = stopTour;
   }
 
   // ---------- หน้าต่างเครื่องมือ ----------
