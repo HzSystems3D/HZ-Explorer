@@ -168,11 +168,12 @@
     cv.onpointermove = (e) => { if (!drag) return; yaw -= (e.clientX - drag[0]) * 0.006; pitch -= (e.clientY - drag[1]) * 0.006; drag = [e.clientX, e.clientY]; };
     cv.onpointerup = cv.onpointercancel = () => (drag = null);
     // ชมดาวตามเวลาที่กำหนด โดยหยุดนับเวลาขณะผู้ชมลาก และให้เวลาต่ออีกอย่างน้อย 3 วินาทีหลังปล่อย
-    const hold = (seconds, center, base, turn, spin) => new Promise((done) => {
+    const hold = (seconds, center, base, turn, spin, free = true) => new Promise((done) => {
       let used = 0, last = performance.now(); yaw = pitch = 0;
       const tick = (now) => {
         if (tour !== t) return;
         const dt = Math.min(0.1, (now - last) / 1000); last = now;
+        if (!free) { drag = null; yaw = pitch = 0; } // ดาวฤกษ์ไม่ให้ลากหมุน
         if (drag) used = Math.min(used, seconds - 3); else used += dt;
         if (spin) spin.rotation.y += dt * 0.3;
         const v = base.clone().applyAxisAngle(UP, yaw + turn * Math.min(1, used / seconds)), side2 = new THREE.Vector3().crossVectors(UP, v).normalize();
@@ -222,7 +223,7 @@
     toPlanet = true; await fly(6, starView, new THREE.Vector3()); toPlanet = false;
     showSide({ name: sys.star.name || sys.name }, starLines(sys));
     await slide(1);
-    await hold(15, new THREE.Vector3(), starView, 0.6);
+    await hold(15, new THREE.Vector3(), starView, 0.6, null, false);
 
     let prev = new THREE.Vector3();
     for (const o of planets) {
