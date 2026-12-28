@@ -128,10 +128,49 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
   }
 
   // วงแหวน: แต่ละดาวไม่เหมือนกัน [ความทึบ, แถบ [เริ่ม, สิ้นสุด] ในช่วง 0-1]
+  // วงแหวนดาวพฤหัสบดี (หน่วยรัศมีดาว): ฮาโล 1.29–1.72, วงหลัก 1.72–1.81, วงใยแมงมุมด้านนอกถึงขอบ
+  // ของจริงจางมาก ที่นี่เพิ่มความสว่างให้มองเห็นได้
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function paintJupiterRing(tex) {
+    const c = tex.image, g = c.getContext("2d");
+    g.clearRect(0, 0, c.width, c.height);
+    for (let x = 0; x < c.width; x++) {
+      const r = 1.24 + (x / c.width) * 1.04;
+      const halo = 0.13 * smooth(1.29, 1.7, r) * (1 - smooth(1.7, 1.74, r));
+      const main = smooth(1.705, 1.735, r) * (1 - smooth(1.8, 1.815, r)) * (0.62 + 0.2 * Math.sin(r * 310) * Math.sin(r * 97));
+      const gossamer = 0.14 * smooth(1.8, 1.83, r) * (1 - smooth(1.95, 2.27, r)) * (0.85 + 0.15 * Math.sin(r * 140));
+      const alpha = Math.max(0, Math.min(1, halo + main + gossamer));
+      g.fillStyle = `rgba(${Math.round(190 + 45 * main)},${Math.round(145 + 45 * main)},${Math.round(112 + 40 * main)},${alpha})`;
+      g.fillRect(x, 0, 1, c.height);
+    }
+    tex.needsUpdate = true;
+  }
+  // เม็ดฝุ่นในวงแหวน ทำให้ดูเป็นฝุ่นจริง ไม่ใช่แผ่นใส
+  window.HZRingDust = function (ring, p, R) {
+    if (!/jupiter|พฤหัส/i.test(`${p?.id || ""} ${p?.name || ""}`)) return;
+    ring.material.opacity = 1;
+    const pos = [], col = [];
+    for (let i = 0; i < 9000; i++) {
+      const k = Math.random();
+      const r = k < 0.6 ? 1.72 + Math.random() * 0.09 : k < 0.8 ? 1.4 + Math.random() * 0.32 : 1.81 + Math.pow(Math.random(), 1.8) * 0.45;
+      const a = Math.random() * Math.PI * 2, thick = r < 1.72 ? 0.07 : r < 1.81 ? 0.004 : 0.02;
+      pos.push(Math.cos(a) * r * R, Math.sin(a) * r * R, (Math.random() - 0.5) * thick * R);
+      const v = (k < 0.6 ? 0.55 : 0.28) * (0.4 + Math.random() * 0.6);
+      col.push(v, v * 0.8, v * 0.62);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    const dust = new THREE.Points(geo, new THREE.PointsMaterial({ size: R * 0.014, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    dust.raycast = () => {};
+    ring.add(dust);
+  };
+
   const originalRing = window.get3DPlanetaryRingTexture;
   window.get3DPlanetaryRingTexture = function (p) {
     const tex = originalRing.apply(this, arguments), name = `${p?.id || ""} ${p?.name || ""}`;
     if (done.has(tex) || /saturn|ดาวเสาร์/i.test(name)) return tex;
+    if (/jupiter|พฤหัส/i.test(name)) { done.add(tex); paintJupiterRing(tex); return tex; }
     done.add(tex);
     let seed = [...name].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
     const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
