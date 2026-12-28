@@ -144,3 +144,9 @@ html.intro-on #labels-container-3d *,html.intro-on .relative.z-30 *{visibility:h
 .in-side{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;gap:6px}
 #in-skip[hidden]{display:none}
 @media (max-width:600px){.in-foot{flex-direction:column}}
+
+#btn-hr-diagram-toggle::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:#fff;margin-right:5px;flex:none}
+#btn-bg-black{order:1}#btn-bg-stars{order:2}#btn-bg-real{order:3}
+#btn-real-time.on{background:#1f6feb!important;border-color:#1f6feb!important}
+#btn-tour-float{position:fixed!important;z-index:40;right:88px;bottom:43px;height:30px!important;min-width:150px!important;border-radius:8px!important;white-space:nowrap}
+#btn-tour-float[hidden]{display:none!important}
