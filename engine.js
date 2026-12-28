@@ -52,7 +52,7 @@ function hideStrayOverlays() {
     ) return;
     const rect = el.getBoundingClientRect();
     const txt = (el.textContent || "").trim();
-    if (rect.left < 180 && rect.top < 260 && rect.width < 220 && rect.height < 320 && txt.includes("ดาวเสาร์")) {
+    if (rect.left < 180 && rect.top < 260 && rect.width < 220 && rect.height < 320 && (txt.includes("ดาวเสาร์") || txt.includes("Saturn"))) {
       el.style.display = "none";
     }
   });
@@ -365,6 +365,8 @@ function setLanguage(lang) {
 
   if (typeof renderPrefixFilterChips === "function") renderPrefixFilterChips();
   if (typeof renderSystemList === "function") renderSystemList();
+  const gridBtn = document.getElementById("btn-gravity-grid-toggle");
+  if (gridBtn) gridBtn.title = currentLang === "en" ? "Toggle Spacetime Gravity Grid" : "เปิด/ปิด ตารางกาล-อวกาศจำลองแรงโน้มถ่วง";
   syncToolbarStates();
   updateTrackingUI();
 
