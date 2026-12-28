@@ -81,6 +81,21 @@
   };
 
   let tour = null;
+  const SKIP = Symbol("skip"); // สัญญาณว่าผู้ชมกดย้อนกลับ/ถัดไป ให้ตัดฉากที่กำลังเล่น
+  // จอยสติ๊กบนผิวดาวต้องไม่ทับปุ่มย้อนกลับ/ถัดไป
+  document.head.appendChild(document.createElement("style")).textContent = "body.hz-touring #surface-joystick{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}";
+  // ออกจากทัวร์: เฟดดำ 0.5 วิ แล้วเฟดกลับเข้าหน้าระบบ
+  function exitTour() {
+    const t = tour; if (!t || t.exiting) return;
+    t.exiting = true;
+    const veil = el("div", "position:fixed;inset:0;z-index:100000;background:#000;opacity:0;transition:opacity .5s ease;");
+    void veil.offsetWidth; veil.style.opacity = 1;
+    setTimeout(() => {
+      if (tour === t) stopTour();
+      veil.style.opacity = 0;
+      setTimeout(() => veil.remove(), 550);
+    }, 550);
+  }
   function stopTour() { window.HZSound?.stop();
     if (!tour) return;
     const t = tour; tour = null; window.HZHour = null;
@@ -91,10 +106,11 @@
     document.body.classList.remove("hz-touring");
   }
   function animate(t, seconds, draw) {
-    return new Promise((done) => {
+    return new Promise((done, fail) => {
       const start = performance.now(); let last = 0;
       const tick = (now) => {
         if (tour !== t) return;
+        if (t.jump && !t.locked) return fail(SKIP);
         const k = Math.min(1, (now - start) / (seconds * 1000));
         draw(k, k - last); last = k;
         if (k < 1) t.raf = requestAnimationFrame(tick); else done();
@@ -128,18 +144,18 @@
     const ui = el("div", "position:fixed;inset:0;z-index:300;pointer-events:none;");
     const flash = el("div", "position:absolute;inset:0;background:#000;opacity:0;", "", ui);
     const caption = el("div", "position:absolute;left:12px;right:12px;bottom:64px;padding:10px 14px;border-radius:12px;background:rgba(13,17,23,.82);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.6;", "", ui);
-    el("button", BTN + "position:absolute;right:28px;bottom:calc(20px + env(safe-area-inset-bottom));border-radius:12px;padding:10px 16px;pointer-events:auto;", "✕ ออกจากการนำชม", ui).onclick = stopTour;
+    el("button", BTN + "position:absolute;right:" + (W < 500 ? 12 : 28) + "px;bottom:calc(20px + env(safe-area-inset-bottom));border-radius:12px;padding:10px " + (W < 500 ? 10 : 16) + "px;pointer-events:auto;", "✕ ออกจากการนำชม", ui).onclick = exitTour;
     const side = el("div", "position:absolute;right:12px;width:min(34vw,380px);top:24px;bottom:70px;overflow:auto;padding:14px 16px;border-radius:14px;background:rgba(13,17,23,.86);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.5;pointer-events:auto;display:none;", "", ui);
     if (W < 700) side.style.cssText += "left:12px;width:auto;top:55%;";
-    const showSide = (p, lines) => { side.innerHTML = ""; el("b", "display:block;font-size:17px;margin-bottom:6px;", p.name, side); (lines || planetInfo(sys, p).split("  •  ")).forEach((line) => el("div", "padding:5px 0;border-top:1px solid #21262d;", line, side)); side.style.display = ""; caption.style.display = "none"; };
+    const showSide = (p, lines) => { clearInterval(tour?.typing); side.innerHTML = ""; el("b", "display:block;font-size:17px;margin-bottom:6px;", p.name, side); (lines || planetInfo(sys, p).split("  •  ")).forEach((line) => el("div", "padding:5px 0;border-top:1px solid #21262d;", line, side)); side.style.display = ""; caption.style.display = "none"; };
     const type = (title, text) => { say(title, ""); const span = caption.lastChild, chars = Array.from(window.TR ? TR(text) : text), rate = Math.max(22, chars.length / 17), t0 = performance.now(), mine = tour, cur = el("span", "margin-left:1px;font-weight:300;", "|", caption); // เคอร์เซอร์ระหว่างพิมพ์
-      const id = setInterval(() => { const n = Math.floor((performance.now() - t0) * rate / 1000); if (n > span.textContent.length && n <= chars.length && tour === mine) window.HZSound?.tick(); span.textContent = chars.slice(0, n).join(""); if (n >= chars.length || tour !== mine) { clearInterval(id); cur.remove(); } }, 40); };
-    const say = (title, body) => { caption.style.display = ""; side.style.display = "none"; caption.innerHTML = ""; el("b", "display:block;font-size:15px;", title, caption); el("span", "", body, caption); };
+      const id = setInterval(() => { const n = Math.floor((performance.now() - t0) * rate / 1000); if (n > span.textContent.length && n <= chars.length && tour === mine) window.HZSound?.tick(); span.textContent = chars.slice(0, n).join(""); if (n >= chars.length || tour !== mine) { clearInterval(id); cur.remove(); } }, 40); if (mine) mine.typing = id; };
+    const say = (title, body) => { clearInterval(tour?.typing); caption.style.display = ""; side.style.display = "none"; caption.innerHTML = ""; el("b", "display:block;font-size:15px;", title, caption); el("span", "", body, caption); };
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(W, H); root.appendChild(renderer.domElement);
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, W / H, 0.001, 1e7);
-    const t = (tour = { root, ui, renderer, raf: 0 });
+    const t = (tour = { root, ui, renderer, raf: 0, jump: 0, locked: false, index: 0, phase: "", direct: false, started: false, from: new THREE.Vector3() });
     document.body.classList.add("hz-touring");
 
     const list = [...sys.planets].sort((a, b) => auOf(sys, a) - auOf(sys, b));
@@ -181,7 +197,7 @@
     let shift = 0; // เลื่อนดาวไปทางซ้ายเพื่อเว้นที่ให้แถบข้อมูล
     const offset2 = (s) => { shift = s; side.style.opacity = s; side.style.transform = `translateX(${(1 - s) * 40}px)`; if (W >= 700) camera.setViewOffset(W, H, W * 0.17 * s, 0, W, H); else camera.setViewOffset(W, H, 0, H * 0.2 * s, W, H); };
     // เลื่อนดาวไปด้านข้างพร้อมแสดงแถบข้อมูลอย่างนุ่มนวล (to = 0 คือกลับมากลางจอ)
-    const slide = (to, seconds = 1.2) => { const from = shift; return animate(t, seconds, (k) => { offset2(from + (to - from) * ease(k)); render(); }); };
+    const slide = (to, seconds = 1.2) => { const from = shift; if (from === to) return Promise.resolve(); return animate(t, seconds, (k) => { offset2(from + (to - from) * ease(k)); render(); }); };
     const onResize = () => { if (tour !== t) return removeEventListener("resize", onResize); W = innerWidth; H = innerHeight; renderer.setSize(W, H); camera.aspect = W / H; offset2(shift); };
     addEventListener("resize", onResize);
     const UP = new THREE.Vector3(0, 1, 0);
@@ -192,10 +208,11 @@
     cv.onpointermove = (e) => { if (!drag) return; yaw -= (e.clientX - drag[0]) * 0.006; pitch -= (e.clientY - drag[1]) * 0.006; drag = [e.clientX, e.clientY]; };
     cv.onpointerup = cv.onpointercancel = () => (drag = null);
     // ชมดาวตามเวลาที่กำหนด โดยหยุดนับเวลาขณะผู้ชมลาก และให้เวลาต่ออีกอย่างน้อย 3 วินาทีหลังปล่อย
-    const hold = (seconds, center, base, turn, spin, free = true) => new Promise((done) => {
+    const hold = (seconds, center, base, turn, spin, free = true) => new Promise((done, fail) => {
       let used = 0, last = performance.now(); yaw = pitch = 0;
       const tick = (now) => {
         if (tour !== t) return;
+        if (t.jump) return fail(SKIP);
         const dt = Math.min(0.1, (now - last) / 1000); last = now;
         if (!free) { drag = null; yaw = pitch = 0; } // ดาวฤกษ์ไม่ให้ลากหมุน
         if (drag) used = Math.min(used, seconds - 3); else used += dt;
@@ -229,7 +246,7 @@
           o.dot.scale.setScalar(0.012 + near * 0.02);
         } gap = Math.min(gap, camera.position.distanceTo(o.group.position) - o.size); });
       halo.visible = !!t.belt; // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล ยกเว้นตอนชมแถบดาวเคราะห์น้อย
-      camera.near = t.belt ? 3 : Math.max(1e-5, gap * 0.3); // ในแถบดาวต้องเห็นหินที่อยู่ใกล้กล้อง camera.updateProjectionMatrix();
+      camera.near = t.belt ? 3 : Math.max(1e-5, t.oldBelt ? Math.min(3, gap * 0.3) : gap * 0.3); // ในแถบดาวต้องเห็นหินที่อยู่ใกล้กล้อง camera.updateProjectionMatrix();
       renderer.render(scene, camera);
       tags.forEach((g) => {
         v.copy(g.o.position); v.y -= g.r * 1.15; v.project(camera);
@@ -247,20 +264,17 @@
     };
     const around = (a, d) => new THREE.Vector3(Math.sin(a) * d, d * 0.45, Math.cos(a) * d);
 
-    // 1) เข้าชมดาวฤกษ์ก่อน 15 วินาที
     const far = Math.max(90, Math.min(edge * 1.5, solar ? 6 * unit : edge * 1.5));
     const starView = new THREE.Vector3(0.3, 0.25, 1).setLength(Rs / Math.sin(Math.atan(0.414 * 0.62)));
     camera.position.copy(starView).multiplyScalar(40);
-    say(sys.star.name || sys.name, "กำลังเข้าสู่ดาวฤกษ์ของ" + sys.name);
-    toPlanet = true; await fly(6, starView, new THREE.Vector3()); toPlanet = false;
-    showSide({ name: sys.star.name || sys.name }, starLines(sys));
-    await slide(1);
-    await hold(15, new THREE.Vector3(), starView, 0.6, null, false);
+    const origin = new THREE.Vector3();
 
     // บินวนรอบดวงอาทิตย์ครบ 1 รอบตามแถบดาวเคราะห์น้อย 30 วินาที (ขนาดและความหนาแน่นของหินขยายให้เห็น)
     const beltTour = async () => {
+      t.phase = "belt"; t.beacon = null;
       await slide(0, 1);
       await animate(t, 0.8, (k) => { flash.style.opacity = ease(k); render(); });
+      clearBelt();
       const belt = window.buildAsteroidBelt(unit); scene.add(belt.group);
       const a0 = Math.atan2(camera.position.z, camera.position.x), at = (a, r, y) => new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
       // เดินทางทวนเข็ม ดวงอาทิตย์อยู่ด้านซ้าย (ด้านขวาเป็นแถบข้อมูล) เริ่มจากมุมสูง แล้วลดลงไปเลาะระหว่างก้อนหิน
@@ -283,33 +297,53 @@
     };
     const clearBelt = () => { if (!t.oldBelt) return; scene.remove(t.oldBelt.group); t.oldBelt.dispose(); t.oldBelt = null; };
 
-    let prev = new THREE.Vector3();
-    for (const o of planets) {
-      if (sys.id === "sol" && /พฤหัส|jupiter/i.test(o.p.name)) await beltTour();
-      // 2) บินไปหาดาว แล้วชมดาว 10 วินาที
-      const leg = prev.distanceTo(o.group.position) / unit; prev = o.group.position;
+    // ---------- ดาวฤกษ์ ----------
+    const starStop = async () => {
+      t.phase = "travel"; t.beacon = null;
+      if (t.started) await slide(0, 1);
+      say(sys.star.name || sys.name, "กำลังเข้าสู่ดาวฤกษ์ของ" + sys.name);
+      if (t.started && !t.direct) await depart(look.clone(), origin);
+      t.direct = false;
+      toPlanet = true; await fly(t.started ? 8 : 6, starView, origin); toPlanet = false;
+      t.started = true; t.from.copy(origin); clearBelt();
+      t.phase = "view";
+      showSide({ name: sys.star.name || sys.name }, starLines(sys));
+      await slide(1);
+      await hold(15, origin, starView, 0.6, null, false);
+    };
+
+    // ---------- ดาวเคราะห์: เดินทาง → ชมเต็มดวง → บินเข้าใส่ → ยืนบนผิว ----------
+    const planetStop = async (o) => {
+      t.phase = "travel";
       await slide(0, 1);
+      const leg = (t.direct ? camera.position : t.from).distanceTo(o.group.position) / unit;
       say("กำลังเดินทางไปยัง" + o.p.name, `ระยะทาง ${leg.toFixed(3)} AU (ประมาณ ${(leg * 149.6).toLocaleString("th-TH", { maximumFractionDigits: 1 })} ล้านกิโลเมตร) ใช้เวลาจำลอง 8 วินาที อัตราเร็วเฉลี่ยคิดเป็น ${Math.round(leg * 499 / 8).toLocaleString("th-TH")} เท่าของอัตราเร็วแสง`);
-      t.beacon = o; await depart(look.clone(), o.group.position);
+      t.beacon = o;
+      // ถ้าเพิ่งกดข้ามระหว่างเดินทาง ให้หันไปดวงใหม่จากตรงนั้นเลย ไม่ต้องถอยออก
+      if (!t.direct) await depart(look.clone(), o.group.position);
+      t.direct = false;
       const gap = camera.position.distanceTo(o.view);
       toPlanet = true;
       await fly(8, o.view, o.group.position, Math.min(gap * 0.05, 200));
-      toPlanet = false; t.beacon = null;
+      toPlanet = false; t.beacon = null; t.started = true; t.from.copy(o.group.position);
       clearBelt();
+      t.phase = "view";
       showSide(o.p);
       await slide(1);
       await hold(10, o.group.position, o.view.clone().sub(o.group.position), 0.7, o.mesh);
-      // 3) บินเข้าใส่ดาว จอสว่าง 1 วินาที แล้วยืนบนดาว 40 วินาที
+      // บินเข้าใส่ดาว จอสว่าง 1 วินาที แล้วยืนบนดาว
       const outside = camera.position.clone(), dive = outside.clone().sub(o.group.position).setLength(o.size * 1.2).add(o.group.position);
+      t.shot = { o, outside, dive };
       await slide(0, 1);
       side.style.display = "none";
+      t.phase = "dive";
       const rel = outside.clone().sub(o.group.position), ratio = dive.distanceTo(o.group.position) / rel.length();
       look.copy(o.group.position);
       await animate(t, 4, (k) => { camera.position.copy(rel).multiplyScalar(Math.pow(ratio, ease(k))).add(o.group.position); flash.style.opacity = ease(Math.max(0, (k - 0.6) / 0.4)); render(); });
       let landed = false;
       try {
         window.HZHour = -Math.PI / 2; window.enterSurfaceView(o.p, sys);
-        root.style.display = "none"; landed = true; type("พื้นผิวของ" + o.p.name, story(sys, o.p) + "  •  ลากบนหน้าจอเพื่อหันมองโดยรอบ");
+        root.style.display = "none"; landed = true; t.phase = "surface"; type("พื้นผิวของ" + o.p.name, story(sys, o.p) + "  •  ลากบนหน้าจอเพื่อหันมองโดยรอบ");
       } catch (e) { console.warn("ทัวร์พื้นผิวไม่ได้", e); }
       await animate(t, 0.6, () => {});
       await animate(t, 1.8, (k) => { flash.style.opacity = 1 - ease(k); });
@@ -321,20 +355,93 @@
         await animate(t, 1, (k) => { flash.style.opacity = ease(k); });
         window.HZHour = null; window.exitSurfaceView();
       }
+      t.phase = "return";
       root.style.display = ""; camera.position.copy(outside); look.copy(o.group.position); render();
       await animate(t, 1.2, (k) => { flash.style.opacity = 1 - ease(k); render(); });
-    }
+    };
 
-    say("จบทัวร์ " + sys.name, "การเยี่ยมชมดาวเคราะห์ตั้งแต่วงในสุดถึงวงนอกสุดเสร็จสิ้นแล้ว");
-    await fly(6, starView, new THREE.Vector3(), 30);
-    const row = el("div", "display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;pointer-events:auto;", "", caption);
-    Object.keys(systemsData).filter((k) => k !== id && systemsData[k].planets.length).slice(0, 3).forEach((k) => {
-      el("button", BTN, "เดินทางไปยังระบบ " + systemsData[k].name, row).onclick = async () => {
-        await animate(t, 2, (s) => { camera.fov = 45 + s * s * 110; camera.position.multiplyScalar(1 - s * 0.04); camera.updateProjectionMatrix(); render(); });
-        startTour(k);
-      };
-    });
-    el("button", BTN, "สิ้นสุดการนำชม", row).onclick = stopTour;
+    // ---------- หน้าจบทัวร์ ----------
+    const finale = async () => {
+      t.phase = "travel"; t.beacon = null;
+      await slide(0, 1);
+      say("จบทัวร์ " + sys.name, "การเยี่ยมชมดาวเคราะห์ตั้งแต่วงในสุดถึงวงนอกสุดเสร็จสิ้นแล้ว");
+      await fly(6, starView, origin, 30);
+      t.phase = "finale";
+      const row = el("div", "display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;pointer-events:auto;", "", caption);
+      Object.keys(systemsData).filter((k) => k !== id && systemsData[k].planets.length).slice(0, 3).forEach((k) => {
+        el("button", BTN, "เดินทางไปยังระบบ " + systemsData[k].name, row).onclick = async () => {
+          t.locked = true; nav.style.display = "none";
+          await animate(t, 2, (s) => { camera.fov = 45 + s * s * 110; camera.position.multiplyScalar(1 - s * 0.04); camera.updateProjectionMatrix(); render(); });
+          startTour(k);
+        };
+      });
+      el("button", BTN, "สิ้นสุดการนำชม", row).onclick = exitTour;
+      await animate(t, Infinity, () => {}); // รอจนกดปุ่ม
+    };
+
+    // ---------- ปุ่มย้อนกลับ / ถัดไป ----------
+    const stops = [{ star: true }];
+    planets.forEach((o) => { if (sys.id === "sol" && /พฤหัส|jupiter/i.test(o.p.name)) stops.push({ belt: true }); stops.push(o); });
+    const narrow = W < 500;
+    const nav = el("div", "position:absolute;display:flex;gap:8px;pointer-events:auto;bottom:calc(20px + env(safe-area-inset-bottom));left:" + (narrow ? 12 : 28) + "px;", "", ui);
+    const navStyle = BTN + "border-radius:12px;padding:10px " + (narrow ? 10 : 16) + "px;";
+    const back = el("button", navStyle, tx("‹ ย้อนกลับ", "‹ Back"), nav), next = el("button", navStyle, tx("ถัดไป ›", "Next ›"), nav);
+    const syncNav = () => { const first = t.index + t.jump <= 0; back.disabled = first; back.style.opacity = first ? 0.4 : 1; };
+    back.onclick = () => { if (t.locked && t.phase === "finale") return; if (t.index + t.jump > 0) t.jump--; syncNav(); };
+    next.onclick = () => {
+      if (t.index + t.jump >= stops.length - 1) return exitTour(); // ดวงสุดท้ายแล้ว: เฟดดำกลับหน้าระบบ
+      t.jump++; syncNav();
+    };
+
+    // ซูมออกจากดาว (กลับทิศกับตอนบินเข้าใส่)
+    const zoomOut = (o, outside, seconds) => {
+      const c = o.group.position, r0 = camera.position.clone().sub(c), r1 = outside.clone().sub(c), d0 = r0.length(), d1 = r1.length(), f0 = +flash.style.opacity || 0;
+      const n0 = r0.normalize(), n1 = r1.normalize();
+      look.copy(c);
+      return animate(t, seconds, (k) => { const s = ease(k);
+        camera.position.copy(n0).lerp(n1, s).normalize().multiplyScalar(d0 * Math.pow(d1 / d0, s)).add(c);
+        flash.style.opacity = f0 * (1 - ease(Math.min(1, k / 0.25))); render(); });
+    };
+    // เก็บกวาดฉากที่ถูกตัด ก่อนเดินทางไปจุดถัดไป
+    const leave = async () => {
+      const phase = t.phase;
+      window.HZSound?.stop(); clearInterval(t.typing); window.HZHour = null; toPlanet = false; t.beacon = null;
+      if (phase === "surface") {
+        flash.style.opacity = 1; caption.style.display = "none"; // จอดำ 0.25 วิ
+        await animate(t, 0.25, () => {});
+        try { window.exitSurfaceView(); } catch (e) {}
+        root.style.display = "";
+        const { o, outside, dive } = t.shot;
+        camera.position.copy(dive); look.copy(o.group.position); render();
+        await zoomOut(o, outside, 3); // ตัดมาภาพดาวเต็มจอ แล้วซูมออก
+      } else if (phase === "dive" || phase === "return") {
+        root.style.display = "";
+        await zoomOut(t.shot.o, t.shot.outside, 1.5);
+      } else {
+        const f0 = +flash.style.opacity || 0;
+        if (f0) await animate(t, 0.25, (k) => { flash.style.opacity = f0 * (1 - k); render(); });
+        await slide(0, 0.5);
+      }
+      if (t.belt) { t.oldBelt = t.belt; t.belt = null; }
+      t.direct = phase === "travel" || phase === "belt";
+    };
+
+    // ---------- ลำดับการนำชม ----------
+    let i = 0;
+    while (tour === t) {
+      t.index = i; syncNav();
+      try {
+        if (i >= stops.length) await finale();
+        else if (stops[i].belt) await beltTour();
+        else if (stops[i].star) await starStop();
+        else await planetStop(stops[i]);
+        i++;
+      } catch (e) {
+        if (e !== SKIP) throw e;
+        t.locked = true; await leave(); t.locked = false;
+        i = Math.max(0, Math.min(stops.length - 1, i + t.jump)); t.jump = 0;
+      }
+    }
   }
 
   // ---------- หน้าต่างเครื่องมือ ----------
