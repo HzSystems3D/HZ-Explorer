@@ -56,6 +56,8 @@ window.addEventListener("load", () => setTimeout(() => {
       document.body.appendChild(tourBtn); tourBtn.id = "btn-tour-float";
     }
     tourBtn.style.cssText = "";
+    const r = cam.getBoundingClientRect();
+    if (r.height) [["bottom", innerHeight - r.bottom], ["height", r.height], ["right", innerWidth - r.left + 10]].forEach(([k, v]) => tourBtn.style.setProperty(k, v + "px", "important"));
     tourBtn.hidden = getComputedStyle(cam).display === "none";
   }, 500);
   setStarfieldMode(false);
