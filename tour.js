@@ -140,7 +140,16 @@
     scene.add(pts); return pts;
   }
 
-  async function startTour(id) {
+  // กดปุ่มทัวร์: เฟดดำ 0.25 วิ → สร้างหน้าทัวร์ → ดำจางลง 0.25 วิ → เริ่มทัวร์
+  function enterTour(id) {
+    const veil = el("div", "position:fixed;inset:0;z-index:100000;background:#000;opacity:0;transition:opacity .25s ease;");
+    void veil.offsetWidth; veil.style.opacity = 1;
+    setTimeout(() => {
+      startTour(id, 0.3);
+      requestAnimationFrame(() => requestAnimationFrame(() => { veil.style.opacity = 0; setTimeout(() => veil.remove(), 270); }));
+    }, 270);
+  }
+  async function startTour(id, intro) {
     stopTour();
     const sys = systemsData[id], solar = sys.planets.some((p) => /โลก|earth/i.test(p.name)) && sys.planets.length >= 8;
     let W = innerWidth, H = innerHeight;
@@ -148,7 +157,8 @@
     const ui = el("div", "position:fixed;inset:0;z-index:300;pointer-events:none;");
     const flash = el("div", "position:absolute;inset:0;background:#000;opacity:0;", "", ui);
     const caption = el("div", "position:absolute;left:12px;right:12px;bottom:64px;padding:10px 14px;border-radius:12px;background:rgba(13,17,23,.82);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.6;", "", ui);
-    const exitBtn = el("button", BTN + "position:absolute;right:" + (W < 500 ? 12 : 28) + "px;bottom:calc(20px + env(safe-area-inset-bottom));border-radius:12px;padding:10px " + (W < 500 ? 10 : 16) + "px;pointer-events:auto;", "✕ ออกจากการนำชม", ui).onclick = exitTour;
+    const exitBtn = el("button", BTN + "position:absolute;right:" + (W < 500 ? 12 : 28) + "px;bottom:calc(20px + env(safe-area-inset-bottom));border-radius:12px;padding:10px " + (W < 500 ? 10 : 16) + "px;pointer-events:auto;", "✕ ออกจากการนำชม", ui);
+    exitBtn.onclick = exitTour;
     const side = el("div", "position:absolute;right:12px;width:min(34vw,380px);top:24px;bottom:70px;overflow:auto;padding:14px 16px;border-radius:14px;background:rgba(13,17,23,.86);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.5;pointer-events:auto;display:none;", "", ui);
     if (W < 700) side.style.cssText += "left:12px;width:auto;top:55%;";
     const showSide = (p, lines) => { clearInterval(tour?.typing); side.innerHTML = ""; el("b", "display:block;font-size:17px;margin-bottom:6px;", p.name, side); (lines || planetInfo(sys, p).split("  •  ")).forEach((line) => el("div", "padding:5px 0;border-top:1px solid #21262d;", line, side)); side.style.display = ""; caption.style.display = "none"; };
@@ -558,6 +568,7 @@
 
     // ---------- ลำดับการนำชม ----------
     let i = 0;
+    if (intro) await animate(t, intro, () => render()); // รอให้ดำจางหมดก่อนเริ่ม
     while (tour === t) {
       t.index = i; syncNav();
       try {
@@ -686,7 +697,7 @@
     anchor.after(b);
   };
   setInterval(() => {
-    place("tour", ["ที่มาและสูตร", "Sources"], '<i class="fa-solid fa-rocket" style="color:#fff;margin-right:6px"></i>ทัวร์ระบบดาวนี้', BTN + "min-width:220px;font-size:15px;font-weight:700;background:#1f6feb;border-color:#388bfd;", () => startTour(currentSystemId));
+    place("tour", ["ที่มาและสูตร", "Sources"], '<i class="fa-solid fa-rocket" style="color:#fff;margin-right:6px"></i>ทัวร์ระบบดาวนี้', BTN + "min-width:220px;font-size:15px;font-weight:700;background:#1f6feb;border-color:#388bfd;", () => enterTour(currentSystemId));
     place("rv", "#btn-transit", "จำลอง Radial Velocity", "width:100%;margin-top:8px;", radialVelocity);
     place("age", ["เปรียบเทียบทั้ง 3", "Compare all 3"], "อายุดาวกับเขต HZ", "width:100%;margin-top:6px;", habitableAge);
   }, 500);
