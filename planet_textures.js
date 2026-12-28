@@ -65,10 +65,24 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
   }
   const fbm = (x, y, z) => noise3(x, y, z) * 0.53 + noise3(x * 2.1, y * 2.1, z * 2.1) * 0.27 + noise3(x * 4.3, y * 4.3, z * 4.3) * 0.13 + noise3(x * 8.7, y * 8.7, z * 8.7) * 0.07;
 
+  // สีดินและหินแบบสุ่มตามชื่อดาว (ดาวเดิมได้สีเดิมเสมอ) ใช้ทั้งภาพดาวและพื้นผิว
+  const SOILS = [["#4a3426", "#8b6a4c", "#c2a27d"], ["#3b2a24", "#8a4f36", "#bf8461"], ["#3a3836", "#6f6a64", "#a8a199"], ["#4d3b22", "#9a7b4a", "#d0b684"], ["#2e2522", "#5d4a42", "#94807a"], ["#55402f", "#a5836a", "#d6bea6"], ["#33302f", "#77675a", "#b59f86"]];
+  window.HZSoil = (name) => SOILS[[...String(name).toLowerCase().replace(/[^a-z0-9ก-๙]/g, "")].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % SOILS.length];
+  // ไม่มีข้อมูลยืนยันน้ำหรือพืชบนดาวนอกระบบ จึงไม่วาดมหาสมุทรหรือสีเขียว
+  const greenish = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return g > r * 1.08 && g > b * 1.05; };
+  function dryStyle(st, key) {
+    const [type, ...hex] = st;
+    if (type === "sea" || type === "rock") {
+      if (type === "rock" && hex[1] === "#c3d6e2") return ["rock", "#8c9297", "#bcc3c9", "#eef1f3"];
+      return ["rock", ...window.HZSoil(key)];
+    }
+    return type !== "lava" && hex.some((h) => h && greenish(h)) ? [type, ...window.HZSoil(key)] : st;
+  }
+
   function paint(tex, key, style) {
     if (done.has(tex)) return tex;
     done.add(tex);
-    const [type, ...hex] = style || EXO[key], col = hex.map((h) => h && [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+    const [type, ...hex] = dryStyle(style || EXO[key], key), col = hex.map((h) => h && [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
     const c = tex.image, W = c.width = 512, H = c.height = 256, ctx = c.getContext("2d"), img = ctx.createImageData(W, H);
     const seed = [...key].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
     const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)));
