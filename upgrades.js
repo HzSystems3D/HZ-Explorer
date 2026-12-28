@@ -104,4 +104,12 @@ cam.onclick=()=>{
  setTimeout(()=>{document.body.classList.remove("cap-anim");capturing=false;},1800);
 };document.body.append(cam);
 renderSystemList();
+// ซ่อนปุ่มทัวร์และปุ่มถ่ายภาพเมื่อมีแผงข้อมูลมาทับตำแหน่ง
+setInterval(()=>{
+ const btns=[cam,document.getElementById("btn-tour-float")||document.querySelector('[data-hz="tour"]')].filter(Boolean);
+ const panels=[...document.querySelectorAll("#hr-diagram-sidepanel,#hza-panel,#settings-panel,#planet-drawer,#sys-info,.glass-panel,body>div[style*='z-index']")]
+  .filter(e=>!e.hidden&&(!e.checkVisibility||e.checkVisibility({opacityProperty:true,visibilityProperty:true})));
+ const open=btns.some(b=>{const q=b.getBoundingClientRect();return panels.some(e=>{if(e.contains(b))return false;const r=e.getBoundingClientRect();return r.width>150&&r.height>150&&r.width<innerWidth*.98&&r.left<q.right&&r.right>q.left&&r.top<q.bottom&&r.bottom>q.top;});});
+ btns.forEach(b=>b.style.setProperty("visibility",open?"hidden":"visible","important"));
+},300);
 })();
