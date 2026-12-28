@@ -207,16 +207,20 @@
         const pos = new THREE.Vector3(Math.cos(a) * r, (rand() + rand() - 1) * thickness, Math.sin(a) * r);
         return makeRock(rand, pos, rockUnit * (min + Math.pow(rand(), 3) * (max - min)), au, Math.floor((a / (Math.PI * 2)) * 4));
       });
-      addRocks(mainKit, zone, make(45, 1.8, 3.6), 3, 3, owned);
-      addRocks(mainKit, zone, make(750, 0.45, 1.7), 1, 3, owned);
+      addRocks(mainKit, zone, make(20, 1.8, 3.6), 3, 3, owned);
+      addRocks(mainKit, zone, make(360, 0.45, 1.7), 1, 3, owned);
       zones.push({ zone, rate: speed * Math.pow((minAU + maxAU) / 2 / ((lo + hi) / 2), 1.5) });
       group.add(zone);
     }
-    const dust = dustCloud(rand, 7000, minAU, maxAU, radius, thickness, gaps, 1.1, 0.45);
+    const dust = dustCloud(rand, 2600, minAU, maxAU, radius, thickness, gaps, 1.1, 0.45);
     group.add(dust); owned.push(dust.geometry, dust.material);
     return {
       group,
-      step(dt, realistic) {
+      step(dt, realistic, viewDistance) {
+        // จุดฝุ่นมีขนาดพิกเซลคงที่ ซูมออกแล้วจะอัดกันจนดูแถบหนาขึ้น จึงให้จางลงตามระยะกล้อง
+        const near = Math.min(1, (radius(maxAU) * 3.5) / Math.max(1, viewDistance || 1));
+        dust.material.opacity = 0.45 * near * near;
+        dust.visible = near > 0.12;
         mainKit.material.uniforms.time.value += dt;
         mainKit.material.uniforms.ambient.value = realistic ? 0.08 : 0.95;
         zones.forEach((z) => (z.zone.rotation.y -= z.rate * dt));
