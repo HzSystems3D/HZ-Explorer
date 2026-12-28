@@ -222,7 +222,7 @@
       fingers.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0;
       try { cv.setPointerCapture(e.pointerId); } catch (err) {}
       const now = performance.now();
-      if (fingers.size === 1 && now >= lockUntil) {
+      if (fingers.size === 1) {
         gesture = "one"; first = { x: e.clientX, y: e.clientY, at: now, yaw, pitch, moving: false };
       } else {
         // นิ้วที่สองแตะตามมาติด ๆ: คืนมุมที่เผลอขยับไปแล้ว
@@ -239,6 +239,7 @@
         if (pinch && d) setZoom(pinch / d);
         pinch = d;
       } else if (gesture === "one") {
+        if (performance.now() < lockUntil) { first.x = e.clientX; first.y = e.clientY; return; } // เพิ่งซูมเสร็จ: รอครู่เดียวแล้วหมุนได้ตามปกติ
         const dx = e.clientX - first.x, dy = e.clientY - first.y;
         if (!first.moving && Math.hypot(dx, dy) < 10) return; // มือสั่นเล็กน้อยไม่นับเป็นการลาก
         if (first.moving) { yaw -= dx * 0.006; pitch -= dy * 0.006; }
@@ -249,12 +250,14 @@
       if (!fingers.delete(e.pointerId)) return;
       pinch = 0;
       if (fingers.size) return;
-      if (gesture === "pinch") lockUntil = performance.now() + 400; // นิ้วหลุดแล้วแตะกลับทันที ยังไม่ให้หมุน
+      if (gesture === "pinch") lockUntil = performance.now() + 200; // กันมุมกระตุกตอนยกนิ้ว
       gesture = null;
     };
+    // ยกครบทุกนิ้วแล้ว: ล้างสถานะ เผื่อเบราว์เซอร์ไม่ส่ง pointerup ของบางนิ้ว
+    cv.ontouchend = cv.ontouchcancel = (e) => { if (e.touches.length) return; if (gesture === "pinch") lockUntil = performance.now() + 200; fingers.clear(); gesture = null; pinch = 0; };
     // จบช่วงชมดาว: นิ้วที่ยังค้างอยู่ต้องยกก่อนจึงจะหมุนได้อีก
     const releaseGesture = () => { gesture = fingers.size ? "pinch" : null; };
-    // ชมดาวตามเวลาที่กำหนด โดยหยุดนับเวลาขณะผู้ชมลาก และให้เวลาต่ออีกอย่างน้อย 3 วินาทีหลังปล่อย
+    // ชมดาวตามเวลาที่กำหนด โดยหยุดนับเวลาขณะผู้ชมลาก และให้เวลาต่ออีกอย่างน้อย 6 วินาทีหลังปล่อย
     let zoom = 1, zoomed = false, viewing = null;
     // [ใกล้สุด, ไกลสุด] เป็นจำนวนเท่าของระยะชมปกติ
     const zoomRange = () => {
@@ -269,7 +272,7 @@
       // ใกล้สุด: ภาพพื้นผิว 1 พิกเซล ขยายบนจอไม่เกินราว 3 พิกเซล
       const texW = o.mesh.material.map?.image?.width || 512;
       const near = o.size * (1 + (2 * Math.PI / texW) * H * renderer.getPixelRatio() / (2 * half * 3));
-      return [Math.max(0.45, Math.min(0.75, near / d0)), Math.max(1.15, far / d0)];
+      return [Math.max(0.45, Math.min(0.75, near / d0)), 3 * Math.max(1.15, far / d0)];
     };
     const setZoom = (k) => { const [lo, hi] = zoomRange(); zoom = Math.max(lo, Math.min(hi, zoom * k)); zoomed = true; };
     const hold = (seconds, center, base, turn, spin, free = true, o = null) => new Promise((done, fail) => {
@@ -280,7 +283,7 @@
         if (t.jump) return fail(SKIP);
         const dt = Math.min(0.1, (now - last) / 1000); last = now;
         if (!free) { yaw = pitch = 0; } // ดาวฤกษ์ไม่ให้ลากหมุน
-        if (fingers.size || zoomed) { used = Math.min(used, seconds - 3); zoomed = false; } else used += dt;
+        if (fingers.size || zoomed) { used = Math.min(used, seconds - 6); zoomed = false; } else used += dt;
         if (spin) spin.rotation.y += dt * 0.3;
         const v = base.clone().applyAxisAngle(UP, yaw + turn * Math.min(1, used / seconds)), side2 = new THREE.Vector3().crossVectors(UP, v).normalize();
         const elev = Math.asin(v.y / v.length()), tilt = Math.max(-1.3 + elev, Math.min(1.3 + elev, pitch));
