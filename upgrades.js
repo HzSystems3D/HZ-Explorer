@@ -35,6 +35,7 @@ function info(key){
  ["Conservative","Optimistic","Kasting"].map((t,i)=>row("HZ "+t,f(B[i].min,3)+"–"+f(B[i].max,3)+" AU")).join("")+
  `</div>${BOX}${head("ผังวงโคจร")}<div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" id="zo" style="width:36px;height:36px;border:1px solid #64748b;border-radius:10px;font-size:20px">−</button><button type="button" id="zi" style="width:36px;height:36px;border:1px solid #64748b;border-radius:10px;font-size:20px">+</button></div>${orbit}</div>${BOX}${head("ขนาดเทียบกับโลก")}<div style="display:flex;gap:10px;align-items:flex-end;overflow:auto">${sol?"":sz(1,"#4aa3df","โลก")}${P.map(q=>sz(q.r,q.p.color,q.p.name)).join("")}</div></div>`+
  P.map(q=>BOX+head(esc(q.p.name))+row("ประเภท",sol&&/uranus|neptune/i.test(q.p.id)?"ดาวเคราะห์น้ำแข็งยักษ์":Object.keys(TYPES).filter(t=>!["temp","cold"].includes(t)&&is(q.p,t)).map(t=>TYPES[t][0]).join(", ")||"—")+row("ครึ่งแกนเอก",f(q.a,4)+" AU")+row("ความรี",f(q.e,3))+row("ใกล้สุด / ไกลสุด",f(q.a*(1-q.e),3)+" / "+f(q.a*(1+q.e),3)+" AU")+row("คาบ",f(n(q.p.periodDays))+" วัน")+row("รัศมี",f(q.r)+" R⊕")+row("มวล",f(q.m)+" M⊕")+row("ความหนาแน่น (คำนวณ)",f(5.51*q.m/q.r**3)+" g/cm³")+row("แรงโน้มถ่วง (คำนวณ)",f(q.m/q.r**2)+" g")+row("อุณหภูมิ",esc(q.p.temp))+row("แสงที่ได้รับ (โลก = 1)",f(L/q.a**2))+row("อยู่ในช่วง Conservative HZ (ที่ระยะ a)",q.a>=B[0].min&&q.a<=B[0].max?"ใช่":"ไม่")+"</div>").join("");
+ if(window.hzTr)el.innerHTML=hzTr(el.innerHTML);
  $("sys-x").onclick=()=>el.remove();
  el.dataset.key=key;
  const svg=$("orb");let z=1,d0=0,z0=1;
