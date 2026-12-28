@@ -424,7 +424,7 @@
   el("style", "", "body.hz-touring #surface-joystick,body.hz-touring #surface-tag-toggle{display:none!important}", document.head);
   const findButton = (text) => [...document.querySelectorAll("button")].find((b) => !b.dataset.hz && [].concat(text).some((x) => b.textContent.includes(x)));
   const place = (key, anchorText, label, css, run) => {
-    const anchor = findButton(anchorText);
+    const anchor = anchorText[0] === "#" ? document.querySelector(anchorText) : findButton(anchorText);
     if (!anchor || anchor.parentElement.querySelector(`[data-hz="${key}"]`) || (key === "tour" && document.getElementById("btn-tour-float"))) return;
     const b = document.createElement("button");
     b.type = "button"; b.dataset.hz = key; b.innerHTML = label; b.className = anchor.className; b.style.cssText = css; b.onclick = run;
@@ -432,7 +432,7 @@
   };
   setInterval(() => {
     place("tour", ["ที่มาและสูตร", "Sources"], '<i class="fa-solid fa-rocket" style="color:#fff;margin-right:6px"></i>ทัวร์ระบบดาวนี้', BTN + "min-width:220px;font-size:15px;font-weight:700;background:#1f6feb;border-color:#388bfd;", () => startTour(currentSystemId));
-    place("rv", "(Transit)", "จำลอง Radial Velocity", "width:100%;margin-top:8px;", radialVelocity);
+    place("rv", "#btn-transit", "จำลอง Radial Velocity", "width:100%;margin-top:8px;", radialVelocity);
     place("age", ["เปรียบเทียบทั้ง 3", "Compare all 3"], "อายุดาวกับเขต HZ", "width:100%;margin-top:6px;", habitableAge);
   }, 500);
 })();
