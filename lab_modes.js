@@ -1,6 +1,6 @@
 // โหมดทดลอง: วงเปรียบเทียบ 3 ทฤษฎี, สถิติ, ที่มาและสูตร, ESI, เทียบกับโลก
 (() => {
-const DATA_DATE = "—"; // ใส่วันที่ดึงข้อมูลจาก NASA ตรงนี้
+const DATA_DATE = "21/10/69"; // วันที่ดึงข้อมูลจาก NASA
 const COL = { kas: "#22c55e", cons: "#3b82f6", opt: "#a855f7" };
 const $ = id => document.getElementById(id);
 const el = (tag, css, parent = document.body) => { const e = document.createElement(tag); e.style.cssText = css; parent.appendChild(e); return e; };
