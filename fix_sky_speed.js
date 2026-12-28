@@ -36,9 +36,12 @@
 
   // ---------- 2) เปลี่ยนระบบ: จอดำ โหลดเฉพาะระบบนั้นทั้ง 2D และ 3D แล้วค่อย ๆ จาง ----------
   const veil = document.createElement("div");
-  veil.style.cssText = "position:fixed;inset:0;background:#000;z-index:5000;opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:center;color:#8b949e;font-size:14px;";
+  veil.style.cssText = "position:fixed;inset:0;background:#000;z-index:5000;opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:center;will-change:opacity;";
+  const box = document.createElement("div");
+  box.style.cssText = "padding:12px 22px;border:1px solid #475569;border-radius:12px;background:#161b22;color:#e6edf3;font-size:14px;";
+  veil.appendChild(box);
   document.body.appendChild(veil);
-  const frame = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 30)));
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   // คืนหน่วยความจำของระบบก่อนหน้า
   const collect = () => {
     const found = new Set();
@@ -54,26 +57,23 @@
     const args = arguments;
     if (id === currentSystemId || !systemsData[id] || document.getElementById("hz-intro")) return select.apply(this, args);
     const mine = ++ticket;
-    veil.textContent = "กำลังโหลด " + systemsData[id].name + "…";
-    veil.style.transition = "none"; veil.style.opacity = "1"; veil.style.pointerEvents = "auto";
+    box.textContent = "กำลังโหลด " + systemsData[id].name + "…";
+    // 0–0.25 วิ เฟดดำ • โหลดช่วง 0.15–0.35 วิ • 0.25 วิท้ายจางเข้า
+    veil.style.transition = "opacity .25s linear"; veil.style.opacity = "1"; veil.style.pointerEvents = "auto";
     (async () => {
-      await frame();
+      const start = performance.now();
+      await wait(150);
       if (mine !== ticket) return;
-      const start = performance.now(), before = collect();
+      const before = collect();
       try {
         select.apply(window, args);
         const after = collect();
         before.forEach((item) => { if (!after.has(item)) item.dispose(); });
-        for (const planet of systemsData[id].planets) { // เตรียมภาพดาวทีละดวงขณะจอดำ
-          get2DPlanetSprite(planet);
-          get3DPlanetTexture(planet);
-          await frame();
-          if (mine !== ticket) return;
-        }
+        systemsData[id].planets.forEach((planet) => { get2DPlanetSprite(planet); get3DPlanetTexture(planet); });
       } catch (e) { console.warn("โหลดระบบไม่สมบูรณ์", e); }
-      await new Promise((done) => setTimeout(done, Math.max(0, 1000 - (performance.now() - start))));
+      await wait(Math.max(30, 300 - (performance.now() - start)));
       if (mine !== ticket) return;
-      veil.style.transition = "opacity .8s ease"; veil.style.opacity = "0"; veil.style.pointerEvents = "none";
+      veil.style.opacity = "0"; veil.style.pointerEvents = "none";
     })();
   };
 
@@ -85,7 +85,12 @@
     window[name] = function () { if (!hidden()) return draw.apply(this, arguments); };
   });
   // จอสัมผัสความละเอียดสูง: ลดความละเอียด 3D เล็กน้อย
-  if (navigator.maxTouchPoints && typeof renderer3D !== "undefined" && renderer3D) renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  const afterStart = () => {
+    if (navigator.maxTouchPoints && typeof renderer3D !== "undefined" && renderer3D) renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    setStarfieldMode("real"); // ท้องฟ้าเริ่มต้นเป็นท้องฟ้าจริง
+  };
+  // engine เริ่มทำงานตอน DOMContentLoaded จึงต้องรอให้เริ่มก่อน
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", afterStart); else afterStart();
   // รายการ 295 ระบบ: วาดเฉพาะการ์ดที่มองเห็น
   const style = document.createElement("style");
   style.textContent = '[id$="list-container"] > * { content-visibility: auto; contain-intrinsic-size: auto 66px; }';
