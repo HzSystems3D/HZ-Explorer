@@ -39,15 +39,18 @@ function warp(seconds) {
   [wind].forEach((s) => { s.start(t); s.stop(end); live.add(s); s.onended = () => live.delete(s); });
 }
 
-// เสียงกดแป้นพิมพ์สั้น ๆ
+// เสียงแป้นพิมพ์นุ่มและทุ้ม: เสียง "ตุ้บ" ความถี่ต่ำ ผสมเสียงสัมผัสแป้นเบา ๆ
 function tick() {
-  if (!ctx() || ac.currentTime - last < 0.06) return;
+  if (!ctx() || ac.currentTime - last < 0.075) return;
   const t = (last = ac.currentTime);
-  const s = node(ac.createBufferSource, { buffer: noise }), f = node(ac.createBiquadFilter, { type: "highpass", frequency: 1800 + Math.random() * 1400 }), g = node(ac.createGain, { gain: 0 });
-  g.gain.setValueAtTime(0.18, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
-  s.connect(f); f.connect(g); g.connect(ac.destination);
-  s.start(t, Math.random()); s.stop(t + 0.035);
+  const fade = (peak, len) => { const g = node(ac.createGain, { gain: 0 }); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + 0.006); g.gain.exponentialRampToValueAtTime(0.001, t + len); g.connect(ac.destination); return g; };
+  const thock = node(ac.createOscillator, { type: "sine" }), pitch = 150 + Math.random() * 25;
+  thock.frequency.setValueAtTime(pitch, t);
+  thock.frequency.exponentialRampToValueAtTime(pitch * 0.6, t + 0.07);
+  thock.connect(fade(0.16, 0.08)); thock.start(t); thock.stop(t + 0.09);
+  const touch = node(ac.createBufferSource, { buffer: noise }), soft = node(ac.createBiquadFilter, { type: "lowpass", frequency: 850 + Math.random() * 200 });
+  touch.connect(soft); soft.connect(fade(0.1, 0.05));
+  touch.start(t, Math.random()); touch.stop(t + 0.06);
 }
 
 const stop = () => { live.forEach((s) => { try { s.stop(); } catch (e) {} }); live.clear(); };
