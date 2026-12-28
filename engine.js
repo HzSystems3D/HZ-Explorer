@@ -3003,7 +3003,7 @@ function render2D() {
         shadowGrad.addColorStop(0, "rgba(0,0,0,0)"); shadowGrad.addColorStop(0.55, "rgba(2,6,18,0.22)"); shadowGrad.addColorStop(0.88, "rgba(1,3,10,0.84)"); shadowGrad.addColorStop(1, "rgba(0,0,0,0.96)");
         ctx2D.beginPath(); ctx2D.arc(px, py, sizeScreen, 0, Math.PI * 2); ctx2D.fillStyle = shadowGrad; ctx2D.fill();
       }
-      if (comp.biome === "earth" || comp.biome === "ocean_world" || comp.biome === "temperate_rocky") {
+      if (comp.biome === "earth") { // เมฆแสดงเฉพาะดาวที่ยืนยันว่ามีน้ำ
         const atmo = ctx2D.createRadialGradient(px, py, sizeScreen * 0.72, px, py, sizeScreen * 1.26);
         atmo.addColorStop(0, "rgba(56,189,248,0)"); atmo.addColorStop(0.8, "rgba(56,189,248,0.24)"); atmo.addColorStop(1, "rgba(56,189,248,0)");
         ctx2D.beginPath(); ctx2D.arc(px, py, sizeScreen * 1.26, 0, Math.PI * 2); ctx2D.fillStyle = atmo; ctx2D.fill();
@@ -3466,6 +3466,8 @@ function on3DClick(event) {
 
 // --- Animation Loop ---
 function animate(now) {
+  // ระหว่างนำชม ฉากหลักถูกบังอยู่ จึงหยุดวาดเพื่อลดการกระตุก
+  if (document.body.classList.contains("hz-touring")) { lastFrameTime = now; requestAnimationFrame(animate); return; }
   const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
   lastFrameTime = now;
   const sys = systemsData[currentSystemId];
