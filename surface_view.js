@@ -670,6 +670,9 @@
           gl_FragColor = vec4(col, clamp(body * bands * 1.3, 0.0, 1.0) * uOpacity * haze);
         }`
     });
+    if (profile.biome === "jupiter") { // วงแหวนดาวพฤหัสบดี: 3 ชั้นจาง ๆ
+      mat.fragmentShader = "uniform vec3 uColor; uniform float uOpacity, uInner, uOuter; varying float vR; void main(){ float t = (vR - uInner) / (uOuter - uInner); float a = step(0.0, t) * (1.0 - step(0.25, t)) * 0.4 + step(0.45, t) * (1.0 - step(0.65, t)) + step(0.8, t) * (1.0 - step(0.9, t)) * 0.6; if (a <= 0.0) discard; gl_FragColor = vec4(uColor, a * min(1.0, uOpacity * 1.6)); }";
+    }
     const ring = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 256, 8), mat);
     ring.rotation.x = -lat;
     ring.position.set(0, -R, 0);
@@ -1277,7 +1280,7 @@
         return u.clone().multiplyScalar(Math.cos(d) * Math.cos(a)).addScaledVector(west, -Math.cos(d) * Math.sin(a)).addScaledVector(pole, Math.sin(d));
       };
       const HOSTS = [["proxima", 217.43, -62.68, 1.30], ["trappist-1", 346.62, -5.04, 12.47], ["kepler-452", 296.0, 44.28, 552], ["k2-18", 172.56, 7.59, 38], ["55 cnc", 133.15, 28.33, 12.6], ["16 cyg", 295.47, 50.52, 21.1], ["47 uma", 164.87, 40.43, 13.8]];
-      const BRIGHT = [[101.29,-16.72,2.64,-1.46],[95.99,-52.7,95,-0.74],[219.9,-60.83,1.34,-0.27],[213.9,19.18,11.3,-0.05],[279.2,38.78,7.68,0.03],[79.17,46,13.1,0.08],[78.63,-8.2,264,0.13],[114.8,5.22,3.51,0.34],[24.43,-57.24,43,0.46],[88.79,7.41,168,0.5],[186.65,-63.1,99,0.76],[297.7,8.87,5.13,0.76],[68.98,16.51,20,0.86],[201.3,-11.16,77,0.97],[247.35,-26.43,170,1.06],[116.3,28.03,10.4,1.14],[344.4,-29.62,7.7,1.16],[310.36,45.28,800,1.25],[152.1,11.97,24,1.4],[84.05,-1.2,600,1.69],[85.19,-1.94,380,1.77],[83,-0.3,380,2.23],[81.28,6.35,77,1.64],[86.94,-9.67,198,2.07],[165.93,61.75,38,1.8],[206.9,49.31,32,1.85],[37.95,89.26,133,1.98]];
+      const BRIGHT = window.HZ_BRIGHT;
       const planetName = String(profile.hostName || profile.seedName || "").toLowerCase();
       const host = HOSTS.find(x => planetName.startsWith(x[0]));
       const hostPos = host ? eq(host[1], host[2]).multiplyScalar(host[3]) : new THREE.Vector3();
