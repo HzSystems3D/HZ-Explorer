@@ -184,7 +184,7 @@
         ring.rotation.x = Math.PI / 2; tilt.add(ring);
         window.HZRingDust?.(ring, p, size);
       }
-      (p.moons || []).slice(0, 4).forEach((m, n) => { const moon = new THREE.Mesh(new THREE.SphereGeometry(size * 0.14, 16, 16), new THREE.MeshStandardMaterial({ color: 0xb8b8b8, roughness: 1 })), d = size * (2.6 + n * 0.6); moon.position.set(Math.cos(n * 2) * d, 0, Math.sin(n * 2) * d); group.add(moon); });
+      (p.moons || []).slice(0, 4).forEach((m, n) => { const moon = new THREE.Mesh(new THREE.SphereGeometry(size * 0.14, 16, 16), new THREE.MeshStandardMaterial({ color: 0xb8b8b8, roughness: 1 })), d = size * (2.6 + n * 0.6); moon.position.set(Math.cos(n * 2) * d, 0, Math.sin(n * 2) * d); moon.userData.moon = m; group.add(moon); });
       // เส้นทางที่กล้องมองดาว: ฝั่งกลางวัน เยื้องให้เห็นเงา
       const view = group.position.clone().add(group.position.clone().negate().normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.75).multiplyScalar(size / Math.sin(Math.atan(0.414 * Math.max(0.46, Math.min(0.68, 0.56 * Math.pow(R, 0.1))))))).add(new THREE.Vector3(0, size, 0));
       const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "#fff"); r.addColorStop(0.3, "#fff"); r.addColorStop(0.5, "rgba(255,255,255,0.35)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }), sizeAttenuation: false, depthWrite: false, depthTest: false, transparent: true }));
@@ -204,23 +204,29 @@
     // ลากเพื่อหมุนดูรอบดาว
     const cv = renderer.domElement; let drag = null, yaw = 0, pitch = 0;
     cv.style.touchAction = "none";
+    cv.style.touchAction = "none";
+    cv.onwheel = (e) => { e.preventDefault(); setZoom(e.deltaY > 0 ? 1.12 : 1 / 1.12); };
+    cv.ontouchmove = (e) => { if (e.touches.length < 2) return; drag = null; const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pinch) setZoom(pinch / d); pinch = d; };
+    cv.ontouchend = () => (pinch = 0);
     cv.onpointerdown = (e) => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); };
     cv.onpointermove = (e) => { if (!drag) return; yaw -= (e.clientX - drag[0]) * 0.006; pitch -= (e.clientY - drag[1]) * 0.006; drag = [e.clientX, e.clientY]; };
     cv.onpointerup = cv.onpointercancel = () => (drag = null);
     // ชมดาวตามเวลาที่กำหนด โดยหยุดนับเวลาขณะผู้ชมลาก และให้เวลาต่ออีกอย่างน้อย 3 วินาทีหลังปล่อย
+    let zoom = 1, pinch = 0, zoomed = false;
+    const setZoom = (k) => { zoom = Math.max(0.35, Math.min(14, zoom * k)); zoomed = true; };
     const hold = (seconds, center, base, turn, spin, free = true) => new Promise((done, fail) => {
-      let used = 0, last = performance.now(); yaw = pitch = 0;
+      let used = 0, last = performance.now(); yaw = pitch = 0; zoom = 1;
       const tick = (now) => {
         if (tour !== t) return;
         if (t.jump) return fail(SKIP);
         const dt = Math.min(0.1, (now - last) / 1000); last = now;
         if (!free) { drag = null; yaw = pitch = 0; } // ดาวฤกษ์ไม่ให้ลากหมุน
-        if (drag) used = Math.min(used, seconds - 3); else used += dt;
+        if (drag || zoomed) { used = Math.min(used, seconds - 3); zoomed = false; } else used += dt;
         if (spin) spin.rotation.y += dt * 0.3;
         const v = base.clone().applyAxisAngle(UP, yaw + turn * Math.min(1, used / seconds)), side2 = new THREE.Vector3().crossVectors(UP, v).normalize();
         const elev = Math.asin(v.y / v.length()), tilt = Math.max(-1.3 + elev, Math.min(1.3 + elev, pitch));
         pitch = tilt; v.applyAxisAngle(side2, tilt);
-        camera.position.copy(center).add(v); look.copy(center); render();
+        camera.position.copy(center).addScaledVector(v, free ? zoom : 1); look.copy(center); render();
         if (used < seconds) t.raf = requestAnimationFrame(tick); else { drag = null; done(); }
       };
       t.raf = requestAnimationFrame(tick);
@@ -246,8 +252,16 @@
           o.dot.scale.setScalar(0.012 + near * 0.02);
         } gap = Math.min(gap, camera.position.distanceTo(o.group.position) - o.size); });
       halo.visible = !!t.belt; // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล ยกเว้นตอนชมแถบดาวเคราะห์น้อย
-      camera.near = t.belt ? 3 : Math.max(1e-5, t.oldBelt ? Math.min(3, gap * 0.3) : gap * 0.3); // ในแถบดาวต้องเห็นหินที่อยู่ใกล้กล้อง camera.updateProjectionMatrix();
+      camera.near = t.belt ? 3 : Math.max(1e-5, t.oldBelt ? Math.min(3, gap * 0.3) : gap * 0.3); camera.updateProjectionMatrix(); // ในแถบดาวต้องเห็นหินที่อยู่ใกล้กล้อง
       renderer.render(scene, camera);
+      planets.forEach((o) => o.group.children.forEach((c) => {
+        const m = c.userData.moon; if (!m) return;
+        const show = t.phase === "view" && zoom > 1.15 && root.style.display !== "none" && camera.position.distanceTo(o.group.position) < o.size * 110;
+        if (!show) { if (c.userData.el) c.userData.el.style.display = "none"; return; }
+        if (!c.userData.el) c.userData.el = el("div", "position:absolute;transform:translateX(-50%);color:#cbd5e1;font-size:11px;white-space:nowrap;text-shadow:0 1px 4px #000;", tx(m.name, m.nameEn || m.name), ui);
+        c.getWorldPosition(v).project(camera);
+        Object.assign(c.userData.el.style, { display: v.z < 1 ? "" : "none", left: (v.x + 1) * W / 2 + "px", top: (1 - v.y) * H / 2 + 6 + "px" });
+      }));
       tags.forEach((g) => {
         v.copy(g.o.position); v.y -= g.r * 1.15; v.project(camera);
         g.el.style.display = root.style.display !== "none" && v.z < 1 ? "" : "none";
@@ -284,6 +298,9 @@
         const pan = Math.sin(k * Math.PI * 14) * 115; // แพนกล้องมองซ้ายขวา
         camera.position.copy(at(a, here.r, here.y + high));
         look.copy(at(a - 0.11, ahead.r + pan, ahead.y * 0.55 + Math.sin(k * Math.PI * 9) * 22));
+        const sunward = Math.sin(Math.PI * Math.max(0, Math.min(1, (k - 0.42) / 0.34))); // กลางเส้นทาง
+        look.lerp(new THREE.Vector3(0, 0, 0), ease(sunward));
+        camera.position.y += 170 * ease(sunward);
       };
       t.belt = belt;
       pose(0, 0); render();
@@ -481,11 +498,19 @@
       g.fillStyle = sp; g.fillRect(470, 80, 400, 60);
       g.fillStyle = "#000"; [540, 640, 700, 790].forEach((x) => g.fillRect(x + rv * 18, 80, 3, 60));
       g.fillStyle = "#8b949e"; g.font = "15px sans-serif"; g.fillText("เส้นสเปกตรัม (ขยายการเลื่อนให้เห็น): " + (rv > 0 ? "เลื่อนแดง ดาวถอยห่าง" : "เลื่อนน้ำเงิน ดาวเข้าหา"), 470, 168);
-      g.strokeStyle = "#30363d"; g.beginPath(); g.moveTo(40, 320); g.lineTo(870, 320); g.stroke();
+      g.strokeStyle = "#30363d"; g.beginPath(); g.moveTo(90, 320); g.lineTo(870, 320); g.stroke();
       g.strokeStyle = "#3fb950"; g.lineWidth = 2; g.beginPath();
-      for (let x = 0; x <= 830; x++) g.lineTo(40 + x, 320 - Math.sin((x / 830) * Math.PI * 4) * 90 * Math.sin(i * Math.PI / 180));
+      for (let x = 0; x <= 780; x++) g.lineTo(90 + x, 320 - Math.sin((x / 780) * Math.PI * 4) * 90 * Math.sin(i * Math.PI / 180));
       g.stroke(); g.lineWidth = 1;
-      dot(g, 40 + ph * 415, 320 - rv * 90 * Math.sin(i * Math.PI / 180), 6, "#fff");
+      const amp = 90 * Math.sin(i * Math.PI / 180), show = (x) => x.toFixed(Math.abs(x) < 1 ? 3 : 1);
+      g.strokeStyle = "#8b949e"; g.fillStyle = "#c9d1d9"; g.font = "13px sans-serif"; g.beginPath(); g.moveTo(90, 210); g.lineTo(90, 420); g.lineTo(870, 420); g.stroke();
+      [[K, 320 - amp], [0, 320], [-K, 320 + amp]].forEach(([value, y]) => { g.beginPath(); g.moveTo(85, y); g.lineTo(90, y); g.stroke(); g.textAlign = "right"; g.fillText((value > 0 ? "+" : "") + show(value), 80, y + 4); });
+      g.textAlign = "center";
+      for (let n = 0; n <= 4; n++) { const x = 90 + n * 195; g.beginPath(); g.moveTo(x, 420); g.lineTo(x, 425); g.stroke(); g.fillText((P * n / 2).toFixed(P < 20 ? 1 : 0), x, 437); }
+      g.fillText(tx("เวลา (วัน)", "Time (days)"), 480, 415);
+      g.save(); g.translate(18, 320); g.rotate(-Math.PI / 2); g.fillText(tx("ความเร็วแนวรัศมี (m/s)", "Radial velocity (m/s)"), 0, 0); g.restore();
+      g.textAlign = "left"; g.font = "15px sans-serif";
+      dot(g, 90 + ph * 390, 320 - rv * 90 * Math.sin(i * Math.PI / 180), 6, "#fff");
       u.out.textContent = `แอมพลิจูด K = ${K.toFixed(K < 1 ? 3 : 1)} m/s  •  คาบ ${P.toFixed(2)} วัน  •  i = ${i}°  •  RV วัดได้เพียงมวลขั้นต่ำ (M sin i) สมมติวงโคจรกลม`;
       requestAnimationFrame(draw);
     };
