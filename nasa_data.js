@@ -6664,7 +6664,7 @@ window.NASA_COLAB_SYSTEMS = {
       "color": "#ff7722",
       "type": "K0",
       "temp": "4,922 K",
-      "mass": "3.5 M☉",
+      "mass": "1.52 M☉",
       "displayRadius": "4.63 R☉",
       "desc": "ความสว่าง 13.4999 L☉ | วงแหวน HZ: 2.7617 – 6.4952 AU"
     },
@@ -8826,13 +8826,13 @@ window.NASA_COLAB_SYSTEMS = {
         "realRadiusEarth": 5.19,
         "color": "#38bdf8",
         "hasRing": false,
-        "realDistAU": 0.68,
+        "realDistAU": 1.12,
         "periodDays": 393.0,
         "mass": "7.62 M⊕",
         "radius": "5.19 R⊕",
         "temp": "335 K",
         "habitable": false,
-        "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HIP 41378 โคจรที่ระยะ 0.68 AU (ข้อมูลยืนยันจาก NASA)",
+        "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ HIP 41378 โคจรที่ระยะ 1.12 AU (ข้อมูลยืนยันจาก NASA)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ HIP 41378 ครบ 1 รอบในเวลา 393.0 วันโลก"
       },
       {
@@ -11676,13 +11676,13 @@ window.NASA_COLAB_SYSTEMS = {
         "realRadiusEarth": 1.86,
         "color": "#22c55e",
         "hasRing": false,
-        "realDistAU": 0.242,
+        "realDistAU": 0.353,
         "periodDays": 101.1114,
         "mass": "4.12 M⊕",
         "radius": "1.86 R⊕",
         "temp": "229 K",
         "habitable": true,
-        "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-440 โคจรที่ระยะ 0.242 AU (ข้อมูลยืนยันจาก NASA)",
+        "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-440 โคจรที่ระยะ 0.353 AU (คำนวณจากคาบและมวลดาวด้วยกฎเคปเลอร์ข้อสาม)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-440 ครบ 1 รอบในเวลา 101.1 วันโลก"
       }
     ]
@@ -13470,13 +13470,13 @@ window.NASA_COLAB_SYSTEMS = {
         "realRadiusEarth": 1.06,
         "color": "#22c55e",
         "hasRing": false,
-        "realDistAU": 0.0649,
+        "realDistAU": 0.0827,
         "periodDays": 19.5353,
         "mass": "1.2 M⊕",
         "radius": "1.06 R⊕",
         "temp": "234 K",
         "habitable": true,
-        "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1649 โคจรที่ระยะ 0.065 AU (ข้อมูลยืนยันจาก NASA)",
+        "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ Kepler-1649 โคจรที่ระยะ 0.083 AU (คำนวณจากคาบและมวลดาวด้วยกฎเคปเลอร์ข้อสาม)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ Kepler-1649 ครบ 1 รอบในเวลา 19.5 วันโลก"
       }
     ]
@@ -15096,13 +15096,13 @@ window.NASA_COLAB_SYSTEMS = {
         "realRadiusEarth": 2.426,
         "color": "#38bdf8",
         "hasRing": false,
-        "realDistAU": 0.056,
+        "realDistAU": 0.079,
         "periodDays": 10.8772,
         "mass": "6.46 M⊕",
         "radius": "2.43 R⊕",
         "temp": "429 K",
         "habitable": false,
-        "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ TOI-904 โคจรที่ระยะ 0.056 AU (ข้อมูลยืนยันจาก NASA)",
+        "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ TOI-904 โคจรที่ระยะ 0.079 AU (คำนวณจากคาบและมวลดาวด้วยกฎเคปเลอร์ข้อสาม)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ TOI-904 ครบ 1 รอบในเวลา 10.9 วันโลก"
       },
       {
@@ -15678,13 +15678,13 @@ window.NASA_COLAB_SYSTEMS = {
         "realRadiusEarth": 1.77,
         "color": "#22c55e",
         "hasRing": false,
-        "realDistAU": 0.1363,
+        "realDistAU": 0.0859,
         "periodDays": 13.6351,
         "mass": "19.5 M⊕",
         "radius": "1.77 R⊕",
         "temp": "358 K",
         "habitable": true,
-        "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ TOI-2285 โคจรที่ระยะ 0.136 AU (ข้อมูลยืนยันจาก NASA)",
+        "desc": "ดาวเคราะห์นอกระบบสุริยะในระบบ TOI-2285 โคจรที่ระยะ 0.086 AU (คำนวณจากคาบและมวลดาวด้วยกฎเคปเลอร์ข้อสาม)",
         "funFact": "ใช้เวลาโคจรรอบดาวฤกษ์ TOI-2285 ครบ 1 รอบในเวลา 13.6 วันโลก"
       }
     ]
