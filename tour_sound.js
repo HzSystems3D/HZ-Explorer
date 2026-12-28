@@ -19,7 +19,7 @@ function ctx() {
 
 const node = (make, props) => { const n = make.call(ac); Object.entries(props).forEach(([k, v]) => { if (n[k] && n[k].setValueAtTime) n[k].value = v; else n[k] = v; }); return n; };
 
-// เสียงยานพุ่ง: เครื่องยนต์ทุ้มสั่นเป็นจังหวะ + ลมพัดผ่าน เร่งขึ้นแล้วผ่อนลง
+// เสียงยานพุ่ง: ลมวูบผ่าน เร่งขึ้นแล้วผ่อนลง
 function warp(seconds) {
   if (!ctx()) return;
   const t = ac.currentTime, end = t + seconds, peak = t + seconds * 0.55;
@@ -29,24 +29,14 @@ function warp(seconds) {
   out.gain.setValueAtTime(0.5, end - Math.min(1.5, seconds / 3));
   out.gain.linearRampToValueAtTime(0, end);
 
-  const engine = node(ac.createOscillator, { type: "sawtooth" }), low = node(ac.createBiquadFilter, { type: "lowpass", frequency: 420 });
-  engine.frequency.setValueAtTime(55, t);
-  engine.frequency.exponentialRampToValueAtTime(150, peak);
-  engine.frequency.exponentialRampToValueAtTime(60, end);
-  const wub = node(ac.createGain, { gain: 0.45 }), lfo = node(ac.createOscillator, { frequency: 3 }), depth = node(ac.createGain, { gain: 0.3 });
-  lfo.frequency.setValueAtTime(3, t);
-  lfo.frequency.linearRampToValueAtTime(9, peak);
-  lfo.frequency.linearRampToValueAtTime(3, end);
-  lfo.connect(depth); depth.connect(wub.gain);
-  engine.connect(low); low.connect(wub); wub.connect(out);
+  // ใช้เฉพาะเสียงลมวูบผ่าน ไม่มีเสียงเครื่องยนต์
+  const wind = node(ac.createBufferSource, { buffer: noise, loop: true }), band = node(ac.createBiquadFilter, { type: "bandpass", Q: 0.8 }), soft = node(ac.createBiquadFilter, { type: "lowpass", frequency: 3200 }), level = node(ac.createGain, { gain: 1 });
+  band.frequency.setValueAtTime(180, t);
+  band.frequency.exponentialRampToValueAtTime(1600, peak);
+  band.frequency.exponentialRampToValueAtTime(160, end);
+  wind.connect(band); band.connect(soft); soft.connect(level); level.connect(out);
 
-  const wind = node(ac.createBufferSource, { buffer: noise, loop: true }), band = node(ac.createBiquadFilter, { type: "bandpass", Q: 1.2 }), level = node(ac.createGain, { gain: 0.35 });
-  band.frequency.setValueAtTime(250, t);
-  band.frequency.exponentialRampToValueAtTime(2200, peak);
-  band.frequency.exponentialRampToValueAtTime(250, end);
-  wind.connect(band); band.connect(level); level.connect(out);
-
-  [engine, lfo, wind].forEach((s) => { s.start(t); s.stop(end); live.add(s); s.onended = () => live.delete(s); });
+  [wind].forEach((s) => { s.start(t); s.stop(end); live.add(s); s.onended = () => live.delete(s); });
 }
 
 // เสียงกดแป้นพิมพ์สั้น ๆ
