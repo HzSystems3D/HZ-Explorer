@@ -33,3 +33,30 @@ window.addEventListener("load", () => setTimeout(() => {
   const hz = $("btn-hz-toggle"), pick = $("btn-hz-theory");
   if (hz && pick) { const seg = document.createElement("div"); seg.className = "hz-seg"; hz.before(seg); seg.append(hz, pick); }
 }, 500));
+
+// ปุ่มความเร็วเวลาจริง และย้ายปุ่มทัวร์ไปข้างปุ่มถ่ายภาพ
+(() => {
+  const ten = document.querySelector('.speed-preset-btn[data-speed="10"]');
+  let real;
+  if (ten) {
+    real = document.createElement("button"); real.type = "button"; real.id = "btn-real-time";
+    real.textContent = "1 วิ = 1 วัน"; real.title = "เวลาสมจริง: 1 วันของโลก = 1 วินาที";
+    ten.after(real);
+  }
+  const set = (on) => { window.hzRealTime = on; real && real.classList.toggle("on", on); };
+  document.addEventListener("click", (ev) => {
+    if (ev.target.closest("#btn-real-time")) { updateSpeed(1); set(true); }
+    else if (ev.target.closest(".speed-preset-btn")) set(false);
+  });
+  document.addEventListener("input", (ev) => { if (ev.target.type === "range" && ev.target.closest("#speed-controls-bar")) set(false); });
+  setInterval(() => {
+    const tourBtn = document.querySelector('[data-hz="tour"]'), cam = document.querySelector('button[title="ถ่ายภาพ"]');
+    if (!tourBtn || !cam) return;
+    if (tourBtn.parentElement !== document.body) {
+      document.body.appendChild(tourBtn); tourBtn.id = "btn-tour-float";
+    }
+    tourBtn.style.cssText = "";
+    tourBtn.hidden = getComputedStyle(cam).display === "none";
+  }, 500);
+  setStarfieldMode(false);
+})();
