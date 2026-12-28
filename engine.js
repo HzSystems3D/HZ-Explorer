@@ -51,7 +51,6 @@ function hideStrayOverlays() {
       el.contains(document.getElementById("ui-top-wrapper"))
     ) return;
     const rect = el.getBoundingClientRect();
-    if (!rect.width || el.id === "hza-panel" || el.id === "sys-info") return;
     const txt = (el.textContent || "").trim();
     if (rect.left < 180 && rect.top < 260 && rect.width < 220 && rect.height < 320 && txt.includes("ดาวเสาร์")) {
       el.style.display = "none";
@@ -2837,7 +2836,7 @@ function init2D() {
     if (!isDragging2D) return;
     const nx = e.clientX - dragStartX, ny = e.clientY - dragStartY;
     dragMovedDist += Math.hypot(nx - panX, ny - panY); panX = nx; panY = ny;
-    if (trackedObject && dragMovedDist > 8) stopTracking();
+    /* คงโหมดติดตามไว้จนกว่าจะกดยกเลิก */
   });
   window.addEventListener("mouseup", () => { isDragging2D = false; });
   canvas2D.addEventListener("wheel", e => {
@@ -2864,7 +2863,7 @@ function init2D() {
       const curX = e.touches[0].clientX, curY = e.touches[0].clientY;
       touchMovedDist += Math.hypot(curX - touchStartX, curY - touchStartY);
       panX += curX - touchStartX; panY += curY - touchStartY; touchStartX = curX; touchStartY = curY;
-      if (trackedObject && touchMovedDist > 8) stopTracking();
+      /* คงโหมดติดตามไว้จนกว่าจะกดยกเลิก */
     } else if (e.touches.length === 2) {
       const [t1, t2] = e.touches, dist = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
       const centerX = (t1.clientX + t2.clientX) / 2, centerY = (t1.clientY + t2.clientY) / 2;
