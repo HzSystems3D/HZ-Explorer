@@ -198,15 +198,21 @@
       ice_giant:       { ground: "#386b99", secondary: "#6394bf", sky: "#4279a8", skyHorizon: "#7faed1", atmosphere: "H/He/CH4",  solid: false, oceanOnly: false, hasTrees: false, hasWaves: false, hasClouds: true,  hasDust: true,  hasRain: false, hasStorm: true,  hasCraters: false, wind: 1.05, terrainAmp: 0.0 }
     };
 
+    if (biome === "ocean_world" && !isEarth) biome = "rocky"; // ไม่มีข้อมูลยืนยันมหาสมุทร
     const base = Object.assign({}, baseProfiles[biome] || baseProfiles.rocky);
 
     // Blend with planet's own composition color for exoplanets/custom bodies
     if (!isEarth && biome !== "cratered" && biome !== "ice_world" && biome !== "tundra_world" && planetColor && /^#[0-9a-f]{6}$/i.test(planetColor)) {
-      base.ground = blendHex(base.ground, planetColor, base.solid ? 0.22 : 0.35);
+      if (!base.solid) base.ground = blendHex(base.ground, planetColor, 0.35);
       if (!base.solid) {
         base.sky = blendHex(base.sky, planetColor, 0.35);
         base.skyHorizon = blendHex(base.skyHorizon, planetColor, 0.25);
       }
+    }
+
+    if (!isEarth && window.HZSoil && ["rocky", "temperate_rocky", "arid_terran", "tundra_world"].includes(biome)) {
+      const soil = window.HZSoil(planet?.name || planet?.id || biome);
+      base.ground = soil[1]; base.secondary = soil[0];
     }
 
     // Tint sky subtly by star spectrum (only when atmosphere exists)
@@ -982,7 +988,7 @@
 
     surfaceRenderer = new THREE.WebGLRenderer({ canvas: surfaceCanvas, antialias: true });
     surfaceRenderer.setSize(w, h);
-    surfaceRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    surfaceRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     surfaceRenderer.toneMapping = THREE.ACESFilmicToneMapping;
     surfaceRenderer.toneMappingExposure = profile.exposure;
 
@@ -1204,7 +1210,7 @@
       sunLight.position.copy(star.position).normalize().multiplyScalar(500);
       sunLight.castShadow = true;
       core.position.copy(star.position); haloSprite.position.copy(star.position); rays.position.copy(star.position);
-      sunLight.shadow.mapSize.set(2048, 2048);
+      sunLight.shadow.mapSize.set(1024, 1024);
       const c = sunLight.shadow.camera;
       c.left = c.bottom = -170; c.right = c.top = 170; c.near = 50; c.far = 1100;
       sunLight.shadow.bias = -0.0008; sunLight.shadow.normalBias = 0.6;
