@@ -2564,7 +2564,7 @@ function bootstrapEngine() {
   try { syncToolbarStates(); } catch (e) { console.error(e); }
   try { init2D(); } catch (e) { console.error("init2D error:", e); }
   try { init3D(); } catch (e) { console.error("init3D error:", e); }
-  try { setStarfieldMode(showStarfield); } catch (e) { console.error(e); }
+  try { setStarfieldMode(showStarfield ? "real" : false); } catch (e) { console.error(e); }
   try { setRealisticLighting(realisticLighting); } catch (e) { console.error(e); }
   try { setLanguage(currentLang); } catch (e) { console.error(e); }
   try { selectSystem(systemsData["sol"] ? "sol" : Object.keys(systemsData)[0]); } catch (e) { console.error("selectSystem error:", e); }
