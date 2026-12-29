@@ -183,7 +183,7 @@
     const star = new THREE.Mesh(new THREE.SphereGeometry(Rs, 96, 96), plasma.material);
     const corona = createSolarCoronaMesh3D(Rs, sys.star.color, sol); scene.add(corona);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 14, 64, 64, 64); r.addColorStop(0, starColor); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }), blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: false }));
-    halo.scale.set(0.07, 0.07, 1); scene.add(star, halo);
+    halo.scale.set(0.016, 0.016, 1); scene.add(star, halo);
 
     const planets = list.map((p, i) => {
       const R = num(p.realRadiusEarth) || 1, size = R * 4.2635e-5 * unit, r = auOf(sys, p) * unit, a = i * 2.4;
@@ -344,7 +344,7 @@
           o.dot.material.color.set(0xffffff); o.dot.material.opacity = 1 - near;
           o.dot.scale.setScalar(0.012 + near * 0.02);
         } gap = Math.min(gap, camera.position.distanceTo(o.group.position) - o.size); });
-      halo.visible = false; // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล ยกเว้นตอนชมแถบดาวเคราะห์น้อย
+      halo.visible = !!t.belt; // แสงจ้าเล็ก ๆ รอบดาวฤกษ์เมื่อมองจากแถบ // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล ยกเว้นตอนชมแถบดาวเคราะห์น้อย
       camera.near = t.belt ? 3 : Math.max(1e-5, t.oldBelt ? Math.min(3, gap * 0.3) : gap * 0.3); camera.updateProjectionMatrix(); // ในแถบดาวต้องเห็นหินที่อยู่ใกล้กล้อง
       renderer.render(scene, camera);
       planets.forEach((o) => o.group.children.forEach((c) => {
@@ -405,7 +405,7 @@
       say(tx("กำลังเดินทางไปยังแถบดาวเคราะห์น้อย", "Heading to the Asteroid Belt"), "");
       if (!t.direct) await depart(look.clone(), entry);
       t.direct = false;
-      const grow = Math.max(1, 160 / Rs), size = (k) => { star.scale.setScalar(1 + (grow - 1) * k); corona.scale.copy(star.scale); };
+      const grow = 1.25, size = (k) => { star.scale.setScalar(1 + (grow - 1) * k); corona.scale.copy(star.scale); };
       toPlanet = true; await fly(8, entry, aim, 0, size); toPlanet = false;
       size(1); t.started = true; t.oldBelt = null; t.phase = "belt"; t.belt = belt;
       pose(0, 0); render();
