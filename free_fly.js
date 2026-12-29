@@ -312,20 +312,24 @@
     btn(camIcon + L("ถ่ายรูป", "Photo"), bar, () => {
       if (shooting) return; shooting = true; menu.hidden = true;
       shutter();
+      if (!document.getElementById("hz-shot-css")) { const st = document.createElement("style"); st.id = "hz-shot-css"; st.textContent = ".hz-shot-anim>*:not(canvas):not(.hz-veil){transition:opacity .35s ease!important}.hz-shot-hide>*:not(canvas):not(.hz-veil){opacity:0!important;pointer-events:none!important}"; document.head.appendChild(st); }
+      const stage = box; stage.classList.add("hz-shot-anim", "hz-shot-hide"); // ยูไอค่อย ๆ จางหาย
+      setTimeout(() => stage.classList.remove("hz-shot-hide"), 1400); // ค่อย ๆ กลับมา
+      setTimeout(() => { stage.classList.remove("hz-shot-anim"); shooting = false; }, 1800);
       const veil = div("position:fixed;inset:0;z-index:2147483647;background:#000;opacity:0;pointer-events:none", "", box);
-      veil.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 500, easing: "linear" });
-      setTimeout(() => { // จอมืดสนิทพอดี: เก็บภาพ
+      veil.className = "hz-veil";
+      setTimeout(() => { veil.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.4 }, { opacity: 0 }], { duration: 1000, easing: "ease-out" }); setTimeout(() => veil.remove(), 1000); }, 350); // เฟดดำ
+      setTimeout(() => { // จอมืดสนิท: เก็บภาพ
         if (!box) return;
         renderer.render(scene, camera);
         const url = renderer.domElement.toDataURL("image/png"), bytes = Uint8Array.from(atob(url.split(",")[1]), (c) => c.charCodeAt(0));
         const file = new File([bytes], `hz-${Date.now()}.png`, { type: "image/png" });
         const save = () => { const a = document.createElement("a"); a.href = url; a.download = file.name; a.click(); };
         setTimeout(() => { // รอให้เอฟเฟกต์จบก่อนเปิดหน้าบันทึก/แชร์
-          veil.remove(); shooting = false;
           if (navigator.canShare?.({ files: [file] })) navigator.share({ files: [file] }).catch((e) => { if (e.name !== "AbortError") save(); });
           else save();
-        }, 300);
-      }, 250);
+        }, 600);
+      }, 600);
     });
 
     // จอยสติ๊ก (ซ้ายล่าง) และปุ่มขึ้น/ลง (ขวาล่าง)
