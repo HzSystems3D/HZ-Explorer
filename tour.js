@@ -15,7 +15,7 @@
     const lum = Math.pow(parseStarSolarRadius(sys), 2) * Math.pow(starT(sys) / 5772, 4), flux = lum / (a * a);
     return join([year && "ค้นพบปี " + year, method && "วิธีค้นพบ " + method, p.temp && "อุณหภูมิ " + p.temp, p.mass && "มวล " + p.mass,
       p.realRadiusEarth && "รัศมี " + p.realRadiusEarth + " เท่าโลก", p.periodDays && "คาบ " + p.periodDays + " วัน", a && "ห่างดาว " + a.toFixed(3) + " AU",
-      a && "รับแสง " + flux.toFixed(2) + " เท่าโลก (คำนวณ)", a && (((b) => a >= b.min && a <= b.max)(window.HZA.boundsFor(sys, "cons")) ? "อยู่ในเขตเอื้อชีวิต" : "อยู่นอกเขตเอื้อชีวิต"),
+      a && "รับแสง " + flux.toFixed(2) + " เท่าโลก (คำนวณ)", a && (((b) => a >= b.min && a <= b.max)(window.HZA.boundsFor(sys, hzKindNow)) ? "อยู่ในเขตเอื้อชีวิต" : "อยู่นอกเขตเอื้อชีวิต"),
       a && "โอกาสเห็นผ่านหน้าดาว " + (parseStarSolarRadius(sys) / (a * 215.03) * 100).toFixed(2) + "% (คำนวณ)", ...moreInfo(sys, p), ...more(sys, p), p.desc]);
   };
 
@@ -80,7 +80,7 @@
       "แหล่งพลังงาน: ปฏิกิริยาฟิวชันหลอมไฮโดรเจนเป็นฮีเลียมที่แกนกลาง", sys.dist && "ระยะจากโลก: " + sys.dist, "ดาวเคราะห์ในระบบ: " + sys.planets.length + " ดวง", st.desc].filter(Boolean);
   };
 
-  let tour = null;
+  let tour = null, warpFx = null, hzKindNow = "cons";
   const SKIP = Symbol("skip"); // สัญญาณว่าผู้ชมกดย้อนกลับ/ถัดไป ให้ตัดฉากที่กำลังเล่น
   // จอยสติ๊กบนผิวดาวต้องไม่ทับปุ่มย้อนกลับ/ถัดไป
   document.head.appendChild(document.createElement("style")).textContent = "body.hz-touring #surface-joystick{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}";
@@ -92,6 +92,7 @@
     void veil.offsetWidth; veil.style.opacity = 1;
     setTimeout(() => {
       if (tour === t) stopTour();
+      warpFx?.remove();
       veil.style.opacity = 0;
       setTimeout(() => veil.remove(), 550);
     }, 550);
@@ -140,17 +141,62 @@
     scene.add(pts); return pts;
   }
 
+  // ---------- ทัวร์เฉพาะดาวในเขตเอื้อชีวิต (ข้ามระบบ) ----------
+  const hzPlanets = (sys, kind) => { const b = window.HZA.boundsFor(sys, kind);
+    return sys.planets.filter((p) => { const a = auOf(sys, p); return a >= b.min && a <= b.max; }).sort((x, y) => auOf(sys, x) - auOf(sys, y)); };
+  const lightYears = (sys) => sys.id === "sol" ? 0 : num((String(sys.dist || "").match(/\d[\d,.]*/) || [])[0]) ?? 1e9;
+  function startHZTour() {
+    const kind = window.HZA.kind();
+    // เรียงจากใกล้โลกไปไกล แล้วเริ่มที่ระบบที่กำลังดูอยู่ (หรือระบบถัดไปที่มีดาวใน HZ)
+    const all = Object.keys(systemsData).sort((a, b) => lightYears(systemsData[a]) - lightYears(systemsData[b]));
+    const from = Math.max(0, all.indexOf(currentSystemId));
+    const queue = [...all.slice(from), ...all.slice(0, from)].filter((k) => hzPlanets(systemsData[k], kind).length);
+    if (queue.length) enterTour(queue[0], { queue, n: 0, kind });
+  }
+  window.startHZTour = startHZTour;
+
+  // ฉากวาร์ป: ผืนผ้าใบแยกต่างหาก จึงเล่นต่อเนื่องได้ระหว่างสลับระบบดาว
+  function createWarp() {
+    warpFx?.remove();
+    const cv = el("canvas", "position:fixed;inset:0;width:100%;height:100%;z-index:299;pointer-events:none;opacity:0;");
+    const g = cv.getContext("2d"), spawn = (s, z) => { const a = Math.random() * Math.PI * 2, r = 0.04 + Math.random() * 0.9; s.x = Math.cos(a) * r; s.y = Math.sin(a) * r; s.z = z; return s; };
+    const list = Array.from({ length: 750 }, () => spawn({}, 0.05 + Math.random() * 0.95));
+    const fx = { speed: 0.02, stretch: 0, cv };
+    let prev = performance.now(), raf = 0;
+    const tick = (now) => {
+      const dt = tour && tour.paused ? 0 : Math.min(0.05, Math.max(0, now - prev) / 1000); prev = now;
+      const w = cv.clientWidth, h = cv.clientHeight;
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      g.fillStyle = "#010309"; g.fillRect(0, 0, w, h);
+      const f = Math.max(w, h) * 0.28; g.lineCap = "round";
+      list.forEach((s) => {
+        s.z -= fx.speed * dt;
+        if (s.z < 0.05) spawn(s, 1);
+        const tail = s.z + 0.004 + fx.stretch * 0.4;
+        g.strokeStyle = `rgba(${s.x > 0 ? "205,225,255" : "255,255,255"},${Math.min(1, 1.15 - s.z)})`;
+        g.lineWidth = Math.min(3, 0.6 + 0.35 / s.z);
+        g.beginPath(); g.moveTo(w / 2 + (s.x / tail) * f, h / 2 + (s.y / tail) * f); g.lineTo(w / 2 + (s.x / s.z) * f, h / 2 + (s.y / s.z) * f); g.stroke();
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    fx.remove = () => { cancelAnimationFrame(raf); cv.remove(); if (warpFx === fx) warpFx = null; };
+    return (warpFx = fx);
+  }
+
   // กดปุ่มทัวร์: เฟดดำ 0.25 วิ → สร้างหน้าทัวร์ → ดำจางลง 0.25 วิ → เริ่มทัวร์
-  function enterTour(id) {
+  function enterTour(id, hz) {
     const veil = el("div", "position:fixed;inset:0;z-index:100000;background:#000;opacity:0;transition:opacity .25s ease;");
     void veil.offsetWidth; veil.style.opacity = 1;
     setTimeout(() => {
-      startTour(id, 0.3);
+      startTour(id, 0.3, hz);
       requestAnimationFrame(() => requestAnimationFrame(() => { veil.style.opacity = 0; setTimeout(() => veil.remove(), 270); }));
     }, 270);
   }
-  async function startTour(id, intro) {
+  async function startTour(id, intro, hz) {
     stopTour();
+    if (!hz?.arriving) warpFx?.remove();
+    hzKindNow = hz ? hz.kind : "cons";
     const sys = systemsData[id], solar = sys.planets.some((p) => /โลก|earth/i.test(p.name)) && sys.planets.length >= 8;
     let W = innerWidth, H = innerHeight;
     const root = el("div", "position:fixed;inset:0;z-index:250;background:#010309;");
@@ -169,7 +215,7 @@
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(W, H); root.appendChild(renderer.domElement);
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, W / H, 0.001, 1e7);
-    const t = (tour = { root, ui, renderer, raf: 0, jump: 0, locked: false, index: 0, phase: "", direct: false, started: false, from: new THREE.Vector3() });
+    const t = (tour = { root, ui, renderer, raf: 0, jump: 0, locked: false, index: 0, phase: "", direct: false, started: false, from: new THREE.Vector3(), arriving: !!hz?.arriving });
     document.body.classList.add("hz-touring");
 
     if (sys.planets.some((p) => !p._moons)) window.populatePlanetaryMoons?.(sys);
@@ -415,6 +461,36 @@
     };
     const clearBelt = () => { if (!t.oldBelt) return; star.scale.setScalar(1); corona.scale.setScalar(1); scene.remove(t.oldBelt.group); t.oldBelt.dispose(); t.oldBelt = null; };
 
+    // ---------- ข้ามระบบ: ซูมออก → พุ่ง → ดาวยืดเป็นเส้น → ชะลอเข้าระบบใหม่ ----------
+    const systemLine = (n) => { const s = systemsData[hz.queue[n]], ly = lightYears(s);
+      return tx(`ระบบที่ ${n + 1}/${hz.queue.length}`, `System ${n + 1}/${hz.queue.length}`) + (ly > 0 && ly < 1e9 ? tx(` • ห่างจากโลก ${s.dist}`, ` • ${s.dist} from Earth`) : "") + tx(` • ดาวใน HZ ${hzPlanets(s, hz.kind).length} ดวง`, ` • ${hzPlanets(s, hz.kind).length} HZ planet(s)`); };
+    const warpOut = async () => {
+      t.phase = "warp"; t.beacon = null; syncNav();
+      await slide(0, 1);
+      const next = hz.queue[hz.n + 1];
+      say(tx("กำลังเดินทางไปยังระบบ ", "Travelling to ") + systemsData[next].name, systemLine(hz.n + 1) + tx("  •  ภาพวาร์ปเป็นเอฟเฟกต์จำลอง", "  •  The warp is a visual effect"));
+      // ซูมออกจากดาวที่กำลังชม
+      const c = look.clone(), rel = camera.position.clone().sub(c);
+      await animate(t, 2.5, (k) => { camera.position.copy(rel).multiplyScalar(Math.pow(12, k * k)).add(c); render(); }, true);
+      const fx = createWarp();
+      window.HZSound?.warp(10);
+      const ahead = look.clone().sub(camera.position), from = camera.position.clone();
+      await animate(t, 5, (k) => { fx.cv.style.opacity = Math.min(1, k * 4); fx.speed = 0.05 + 1.1 * k * k; camera.position.copy(from).addScaledVector(ahead, k * k * 3); render(); }, true);
+      await animate(t, 5, (k) => { fx.stretch = ease(k); fx.speed = 1.15 + 0.8 * k; }, true);
+      startTour(next, 0, { ...hz, n: hz.n + 1, arriving: true });
+    };
+    // ชะลอความเร็ว เส้นดาวหดกลับเป็นจุด แล้วเข้าหาดาวดวงแรกของระบบใหม่
+    const arrive = async (o) => {
+      t.phase = "arrive"; syncNav();
+      say(tx("กำลังเข้าสู่ระบบ ", "Arriving at ") + sys.name, systemLine(hz.n));
+      const c = o.group.position, rel = o.view.clone().sub(c), fx = warpFx;
+      await animate(t, 5, (k) => {
+        const slow = ease(Math.min(1, k / 0.6));
+        if (fx) { fx.speed = 1.95 * Math.pow(1 - slow, 2) + 0.02; fx.stretch = 1 - slow; fx.cv.style.opacity = 1 - ease(Math.max(0, (k - 0.45) / 0.3)); }
+        camera.position.copy(rel).multiplyScalar(Math.pow(40, 1 - ease(k))).add(c); look.copy(c); render(); }, true);
+      fx?.remove(); t.arriving = false; t.started = true; t.from.copy(c); t.phase = "view"; syncNav();
+    };
+
     // ---------- ดาวฤกษ์ ----------
     const starStop = async () => {
       t.phase = "travel"; t.beacon = null;
@@ -432,19 +508,22 @@
 
     // ---------- ดาวเคราะห์: เดินทาง → ชมเต็มดวง → บินเข้าใส่ → ยืนบนผิว ----------
     const planetStop = async (o) => {
-      t.phase = "travel";
-      await slide(0, 1);
-      const leg = (t.direct ? camera.position : t.from).distanceTo(o.group.position) / unit;
-      say("กำลังเดินทางไปยัง" + o.p.name, `ระยะทาง ${leg.toFixed(3)} AU (ประมาณ ${(leg * 149.6).toLocaleString("th-TH", { maximumFractionDigits: 1 })} ล้านกิโลเมตร) ใช้เวลาจำลอง 8 วินาที อัตราเร็วเฉลี่ยคิดเป็น ${Math.round(leg * 499 / 8).toLocaleString("th-TH")} เท่าของอัตราเร็วแสง`);
-      t.beacon = o;
-      // ถ้าเพิ่งกดข้ามระหว่างเดินทาง ให้หันไปดวงใหม่จากตรงนั้นเลย ไม่ต้องถอยออก
-      if (!t.direct) await depart(look.clone(), o.group.position);
-      t.direct = false;
-      const gap = camera.position.distanceTo(o.view);
-      toPlanet = true;
-      await fly(8, o.view, o.group.position, Math.min(gap * 0.05, 200));
-      toPlanet = false; t.beacon = null; t.started = true; t.from.copy(o.group.position);
-      clearBelt();
+      if (t.arriving) await arrive(o);
+      else {
+        t.phase = "travel";
+        await slide(0, 1);
+        const leg = (t.direct ? camera.position : t.from).distanceTo(o.group.position) / unit;
+        say("กำลังเดินทางไปยัง" + o.p.name, `ระยะทาง ${leg.toFixed(3)} AU (ประมาณ ${(leg * 149.6).toLocaleString("th-TH", { maximumFractionDigits: 1 })} ล้านกิโลเมตร) ใช้เวลาจำลอง 8 วินาที อัตราเร็วเฉลี่ยคิดเป็น ${Math.round(leg * 499 / 8).toLocaleString("th-TH")} เท่าของอัตราเร็วแสง`);
+        t.beacon = o;
+        // ถ้าเพิ่งกดข้ามระหว่างเดินทาง ให้หันไปดวงใหม่จากตรงนั้นเลย ไม่ต้องถอยออก
+        if (!t.direct) await depart(look.clone(), o.group.position);
+        t.direct = false;
+        const gap = camera.position.distanceTo(o.view);
+        toPlanet = true;
+        await fly(8, o.view, o.group.position, Math.min(gap * 0.05, 200));
+        toPlanet = false; t.beacon = null; t.started = true; t.from.copy(o.group.position);
+        clearBelt();
+      }
       t.phase = "view";
       showSide(o.p);
       await slide(1);
@@ -482,11 +561,11 @@
     const finale = async () => {
       t.phase = "travel"; t.beacon = null;
       await slide(0, 1);
-      say("จบทัวร์ " + sys.name, "การเยี่ยมชมดาวเคราะห์ตั้งแต่วงในสุดถึงวงนอกสุดเสร็จสิ้นแล้ว");
+      say(hz ? tx("จบทัวร์ดาวในเขตเอื้อชีวิต", "Habitable-zone tour complete") : "จบทัวร์ " + sys.name, hz ? tx(`ชมครบทั้ง ${hz.queue.length} ระบบแล้ว`, `All ${hz.queue.length} systems visited`) : "การเยี่ยมชมดาวเคราะห์ตั้งแต่วงในสุดถึงวงนอกสุดเสร็จสิ้นแล้ว");
       await fly(6, starView, origin, 30);
       t.phase = "finale";
       const row = el("div", "display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;pointer-events:auto;", "", caption);
-      Object.keys(systemsData).filter((k) => k !== id && systemsData[k].planets.length).slice(0, 3).forEach((k) => {
+      Object.keys(systemsData).filter((k) => k !== id && systemsData[k].planets.length).slice(0, hz ? 0 : 3).forEach((k) => {
         el("button", BTN, "เดินทางไปยังระบบ " + systemsData[k].name, row).onclick = async () => {
           t.locked = true; nav.style.display = "none";
           await animate(t, 2, (s) => { camera.fov = 45 + s * s * 110; camera.position.multiplyScalar(1 - s * 0.04); camera.updateProjectionMatrix(); render(); });
@@ -498,8 +577,11 @@
     };
 
     // ---------- ปุ่มย้อนกลับ / ถัดไป ----------
-    const stops = [{ star: true }];
-    planets.forEach((o) => { if (sys.id === "sol" && /พฤหัส|jupiter/i.test(o.p.name)) stops.push({ belt: true }); stops.push(o); });
+    const inHZ = hz && new Set(hzPlanets(sys, hz.kind));
+    const stops = hz ? planets.filter((o) => inHZ.has(o.p)) : [{ star: true }];
+    if (!hz) planets.forEach((o) => { if (sys.id === "sol" && /พฤหัส|jupiter/i.test(o.p.name)) stops.push({ belt: true }); stops.push(o); });
+    const lastStop = () => stops.length - (hz && hz.n + 1 < hz.queue.length ? 0 : 1); // ทัวร์ HZ: ถัดจากดวงสุดท้ายคือวาร์ป
+    const warping = () => t.phase === "warp" || t.phase === "arrive";
     const narrow = W < 500;
     const nav = el("div", "position:absolute;display:flex;gap:8px;pointer-events:auto;bottom:calc(20px + env(safe-area-inset-bottom));left:" + (narrow ? 12 : 28) + "px;", "", ui);
     const navStyle = BTN + "border-radius:12px;padding:10px " + (narrow ? 10 : 16) + "px;";
@@ -532,10 +614,14 @@
       if (W >= 700) side.style.bottom = "70px"; else side.style.bottom = fits ? "70px" : "116px";
     };
     t.layout(); setTimeout(t.layout, 300);
-    const syncNav = () => { const first = t.index + t.jump <= 0; back.disabled = first; back.style.opacity = first ? 0.4 : 1; };
-    back.onclick = () => { if (t.locked && t.phase === "finale") return; if (t.index + t.jump > 0) { t.jump--; setPaused(false); } syncNav(); };
+    const syncNav = () => { const first = t.index + t.jump <= 0 && !(hz && hz.n > 0), off = warping();
+      back.disabled = first || off; back.style.opacity = back.disabled ? 0.4 : 1; next.disabled = off; next.style.opacity = off ? 0.4 : 1; };
+    back.onclick = () => { if ((t.locked && t.phase === "finale") || warping()) return;
+      if (hz && hz.n > 0 && t.index + t.jump <= 0) { t.locked = true; return enterTour(hz.queue[hz.n - 1], { ...hz, n: hz.n - 1, arriving: false }); } // กลับระบบก่อนหน้า
+      if (t.index + t.jump > 0) { t.jump--; setPaused(false); } syncNav(); };
     next.onclick = () => {
-      if (t.index + t.jump >= stops.length - 1) return exitTour(); // ดวงสุดท้ายแล้ว: เฟดดำกลับหน้าระบบ
+      if (warping()) return;
+      if (t.index + t.jump >= lastStop()) return exitTour(); // ดวงสุดท้ายแล้ว: เฟดดำกลับหน้าระบบ
       t.jump++; setPaused(false); syncNav();
     };
 
@@ -579,7 +665,7 @@
     while (tour === t) {
       t.index = i; syncNav();
       try {
-        if (i >= stops.length) await finale();
+        if (i >= stops.length) await (hz && hz.n + 1 < hz.queue.length ? warpOut() : finale());
         else if (stops[i].belt) await beltTour();
         else if (stops[i].star) await starStop();
         else await planetStop(stops[i]);
@@ -587,7 +673,7 @@
       } catch (e) {
         if (e !== SKIP) throw e;
         t.locked = true; await leave(); t.locked = false;
-        i = Math.max(0, Math.min(stops.length - 1, i + t.jump)); t.jump = 0;
+        i = Math.max(0, Math.min(lastStop(), i + t.jump)); t.jump = 0;
       }
     }
   }
@@ -703,8 +789,22 @@
     b.type = "button"; b.dataset.hz = key; b.innerHTML = label; b.className = anchor.className; b.style.cssText = css; b.onclick = run;
     anchor.after(b);
   };
+  let tourMenu = null;
+  const closeTourMenu = () => { tourMenu?.remove(); tourMenu = null; };
+  function toggleTourMenu(ev) {
+    ev.stopPropagation();
+    if (tourMenu) return closeTourMenu();
+    const r = ev.currentTarget.getBoundingClientRect();
+    tourMenu = el("div", `position:fixed;z-index:95;right:${Math.max(8, innerWidth - r.right)}px;bottom:${innerHeight - r.top + 8}px;width:${Math.max(220, r.width)}px;padding:8px;border-radius:12px;background:#0d1117;border:1px solid #475569;`);
+    [[tx("ทัวร์ระบบดาวนี้", "Tour this system"), () => enterTour(currentSystemId)], [tx("ทัวร์เฉพาะดาวใน HZ", "Tour HZ planets only"), startHZTour]].forEach(([name, run]) => {
+      const b = el("button", BTN + "display:block;width:100%;margin:3px 0;padding:10px;text-align:center;", name, tourMenu);
+      b.type = "button"; b.dataset.hz = "tour-option"; b.onclick = () => { closeTourMenu(); run(); };
+    });
+  }
+  document.addEventListener("click", closeTourMenu);
+
   setInterval(() => {
-    place("tour", ["ที่มาและสูตร", "Sources"], '<i class="fa-solid fa-rocket" style="color:#fff;margin-right:6px"></i>ทัวร์ระบบดาวนี้', BTN + "min-width:220px;font-size:15px;font-weight:700;background:#1f6feb;border-color:#388bfd;", () => enterTour(currentSystemId));
+    place("tour", ["ที่มาและสูตร", "Sources"], '<i class="fa-solid fa-rocket" style="color:#fff;margin-right:6px"></i>ทัวร์ระบบดาว<i class="fa-solid fa-caret-up" style="color:#fff;margin-left:8px"></i>', BTN + "min-width:220px;font-size:15px;font-weight:700;background:#1f6feb;border-color:#388bfd;", toggleTourMenu);
     place("rv", "#btn-transit", "จำลอง Radial Velocity", "width:100%;margin-top:8px;", radialVelocity);
     place("age", ["เปรียบเทียบทั้ง 3", "Compare all 3"], "อายุดาวกับเขต HZ", "width:100%;margin-top:6px;", habitableAge);
   }, 500);
