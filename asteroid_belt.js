@@ -221,7 +221,7 @@
       step(dt, realistic, viewDistance) {
         // จุดฝุ่นมีขนาดพิกเซลคงที่ ซูมออกแล้วจะอัดกันจนดูแถบหนาขึ้น จึงให้จางลงตามระยะกล้อง
         const near = Math.min(1, (radius(maxAU) * 3.5) / Math.max(1, viewDistance || 1));
-        dust.material.opacity = 0.45 * near * near;
+        dust.material.opacity = Math.min(0.07, 0.45 * near * near); // ซูมเข้าไม่สว่างขึ้น ซูมออกไกลยังจางลงตามเดิม
         dust.visible = near > 0.12;
         mainKit.material.uniforms.time.value += dt;
         mainKit.material.uniforms.ambient.value = realistic ? 0.08 : 0.95;
