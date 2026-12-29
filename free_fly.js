@@ -148,8 +148,9 @@
     };
 
     function addBody(name, radius, obj, extra) {
-      const tag = div("position:absolute;pointer-events:auto;color:#e6edf3;font-size:12px;white-space:nowrap;text-shadow:0 0 4px #000;cursor:pointer", "", labels);
-      tag.textContent = "◦ " + tr(name);
+      const tag = div("position:absolute;pointer-events:auto;color:#e6edf3;font-size:12px;white-space:nowrap;line-height:16px;padding-left:15px;text-shadow:0 0 4px #000;cursor:pointer", "", labels);
+      tag.textContent = tr(name);
+      div("position:absolute;left:0;top:3.5px;width:9px;height:9px;box-sizing:border-box;border:1px solid #e6edf3;border-radius:50%", "", tag);
       const b = { name, radius, obj, tag, ...extra }; tag.onclick = () => go(b); scene.add(obj); bodies.push(b); return b;
     }
 
@@ -456,7 +457,7 @@
         tmp.copy(b.obj.position).project(camera);
         let show = (!b.parent || pos.distanceTo(b.parent.obj.position) < b.am * 6) && tmp.z > -1 && tmp.z < 1 && Math.abs(tmp.x) < 1 && Math.abs(tmp.y) < 1;
         const cx = (tmp.x + 1) * innerWidth / 2, cy = (1 - tmp.y) * innerHeight / 2;
-        let x = cx - 4, y = cy - 8;
+        let x = cx - 4.5, y = cy - 8;
         const rpx = (b.radius / Math.sqrt(Math.max(d * d - b.radius * b.radius, 1e-20))) * pxPer;
         const big = rpx > 8 && tmp.z > -1 && tmp.z < 1 && cx + rpx > 0 && cx - rpx < innerWidth && cy - rpx < innerHeight && cy + rpx > 0;
         if (big) show = true;
