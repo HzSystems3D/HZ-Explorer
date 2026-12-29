@@ -69,3 +69,13 @@ window.addEventListener("load", () => setTimeout(() => {
   style.textContent = "#planet-drawer{bottom:16px!important;max-height:none!important;z-index:60!important}#btn-tour-float,#btn-free-float{min-height:0!important;padding-top:0!important;padding-bottom:0!important}";
   document.head.appendChild(style);
 })();
+
+(function () {
+  setInterval(() => {
+    const d = document.getElementById("planet-drawer"); if (!d || !d.parentElement) return;
+    const set = (k, v) => d.style.setProperty(k, v, "important");
+    if (innerWidth < 640) return ["position", "top", "bottom", "right", "height"].forEach((k) => d.style.removeProperty(k));
+    const r = d.parentElement.getBoundingClientRect();
+    set("position", "fixed"); set("top", r.top + "px"); set("bottom", "12px"); set("right", innerWidth - r.right + "px"); set("height", "auto");
+  }, 200);
+})();
