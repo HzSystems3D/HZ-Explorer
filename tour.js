@@ -362,12 +362,12 @@
       });
     };
     let toPlanet = false;
-    const fly = (seconds, pos, target, arc = 0) => { window.HZSound?.warp(seconds);
+    const fly = (seconds, pos, target, arc = 0, each) => { window.HZSound?.warp(seconds);
       const p0 = camera.position.clone(), l0 = look.clone();
       const d0 = look.clone().sub(p0).normalize(), len = l0.distanceTo(p0);
       return animate(t, seconds, (k) => { const s = toPlanet ? ease(ease(k)) : ease(k), turn = ease(Math.min(1, k * 1.6)); camera.position.lerpVectors(p0, pos, s); camera.position.y += Math.sin(Math.PI * s) * arc;
         const d1 = target.clone().sub(camera.position), dist = d1.length(), q = new THREE.Quaternion().setFromUnitVectors(d0, d1.normalize());
-        look.copy(camera.position).add(d0.clone().applyQuaternion(new THREE.Quaternion().slerp(q, turn)).multiplyScalar(len + (dist - len) * turn)); render(); }, toPlanet);
+        look.copy(camera.position).add(d0.clone().applyQuaternion(new THREE.Quaternion().slerp(q, turn)).multiplyScalar(len + (dist - len) * turn)); each?.(s); render(); }, toPlanet);
     };
     const around = (a, d) => new THREE.Vector3(Math.sin(a) * d, d * 0.45, Math.cos(a) * d);
 
@@ -380,10 +380,8 @@
     const beltTour = async () => {
       t.phase = "belt"; t.beacon = null;
       await slide(0, 1);
-      await animate(t, 0.8, (k) => { flash.style.opacity = ease(k); render(); });
       clearBelt();
       const belt = window.buildAsteroidBelt(unit * 1.25); scene.add(belt.group);
-      const grow = Math.max(1, 160 / Rs); star.scale.setScalar(grow); corona.scale.setScalar(grow); // ให้เห็นโมเดลดาวฤกษ์จากในแถบ
       const a0 = Math.atan2(camera.position.z, camera.position.x), at = (a, r, y) => new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
       // เดินทางทวนเข็ม ดวงอาทิตย์อยู่ด้านซ้าย (ด้านขวาเป็นแถบข้อมูล) เริ่มจากมุมสูง แล้วลดลงไปเลาะระหว่างก้อนหิน
       const pose = (k, lift) => {
@@ -399,10 +397,19 @@
         const rock = belt.group.children.find((m) => m.isInstancedMesh);
         if (rock) rock.material.uniforms.ambient.value = 0.07 + 0.3 * sunward; // แสงเติมให้เห็นหินที่ย้อนแสง
       };
-      t.belt = belt;
+      // บินจากดาวดวงก่อนหน้าไปยังแถบ แบบเดียวกับการบินไปดาวอื่น
+      const p0 = camera.position.clone(), l0 = look.clone();
+      pose(0, 0); const entry = camera.position.clone(), aim = look.clone();
+      camera.position.copy(p0); look.copy(l0);
+      t.phase = "travel"; t.oldBelt = belt;
+      say(tx("กำลังเดินทางไปยังแถบดาวเคราะห์น้อย", "Heading to the Asteroid Belt"), "");
+      if (!t.direct) await depart(look.clone(), entry);
+      t.direct = false;
+      const grow = Math.max(1, 160 / Rs), size = (k) => { star.scale.setScalar(1 + (grow - 1) * k); corona.scale.copy(star.scale); };
+      toPlanet = true; await fly(8, entry, aim, 0, size); toPlanet = false;
+      size(1); t.started = true; t.oldBelt = null; t.phase = "belt"; t.belt = belt;
       pose(0, 0); render();
       showSide({ name: tx("แถบดาวเคราะห์น้อย", "Asteroid Belt") }, BELT()); await slide(1, 0.6);
-      await animate(t, 0.6, (k) => { flash.style.opacity = 1 - ease(k); render(); });
       window.HZSound?.warp(20);
       await animate(t, 20, (k) => { pose(k, 0); render(); }, true);
       // ลอยขึ้นเหนือแถบก่อนออกเดินทางต่อ
