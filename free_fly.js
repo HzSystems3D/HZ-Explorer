@@ -1,6 +1,6 @@
 // โหมดบินอิสระ: ฉาก 3 มิติแยก หน่วยในฉาก = AU ขนาดดาวและระยะตามสัดส่วนจริง
 (() => {
-  const RS = 0.00465047, RE = 4.2635e-5, TRIP = 10, LAP = 180; // LAP = เวลาจริง (วินาที) ที่ดาวเคราะห์วงในสุดใช้โคจร 1 รอบ // รัศมีดวงอาทิตย์/โลก (AU), เวลาเดินทางอัตโนมัติ (วินาที)
+  const RS = 0.00465047, RE = 4.2635e-5, TRIP = 10, LAP = 300, MIN_LAP = 150, MERCURY = 87.969; // ดาวพุธโคจร 1 รอบใน LAP วินาที, ไม่มีดาวเคราะห์ดวงใดเร็วกว่า MIN_LAP // รัศมีดวงอาทิตย์/โลก (AU), เวลาเดินทางอัตโนมัติ (วินาที)
   const num = (v) => parseFloat(String(v ?? "").replace(/,/g, "")) || 0;
   const en = () => typeof currentLang !== "undefined" && currentLang === "en";
   const L = (th, eng) => (en() ? eng : th);
@@ -224,7 +224,8 @@
       extent = extent || R * 40;
       // ทุกดวงใช้ตัวคูณเวลาเดียวกัน จึงคงสัดส่วนคาบจริง (บัญญัติไตรยางศ์)
       const periods = bodies.filter((b) => b.a).map((b) => b.period);
-      rate = periods.length ? Math.min(...periods) / LAP : 0; // วันจำลองต่อ 1 วินาที
+      // เทียบบัญญัติไตรยางศ์กับดาวพุธ ; ระบบที่วงในเร็วมากจะชะลอทั้งระบบเท่ากัน สัดส่วนจึงยังถูกต้อง
+      rate = periods.length ? Math.min(MERCURY / LAP, Math.min(...periods) / MIN_LAP) : 0; // วันจำลองต่อ 1 วินาที
 
       const spins = bodies.filter((b) => b.a && b.rot).map((b) => b.rot);
       spinRate = spins.length ? Math.min(...spins) / FAST_SPIN : 0;
@@ -384,12 +385,34 @@
       return boost * Math.max(floor, Math.min(cap, 2 * Math.min(cruise, gap * 1.2) * slow));
     }
 
+    // กล้องเคลื่อนตามดาวแบบค่อยเป็นค่อยไป: ใกล้ = ตามเต็มที่, ไกลออกไป = ค่อย ๆ ปล่อย จึงไม่เห็นดาวพุ่งหนี
+    const weight = (d, near, far) => { const u = Math.max(0, Math.min(1, (far - d) / (far - near))); return u * u * (3 - 2 * u); };
+    const blend = (list, before, zone) => {
+      const move = new THREE.Vector3(); let sum = 0, top = 0, best = null;
+      list.forEach((b) => {
+        const i = bodies.indexOf(b), w = weight(pos.distanceTo(before[i]), ...zone(b));
+        if (!w) return;
+        const delta = b.obj.position.clone().sub(before[i]);
+        if (b.parent) { const j = bodies.indexOf(b.parent); delta.sub(b.parent.obj.position.clone().sub(before[j])); }
+        move.addScaledVector(delta, w * w); sum += w * w;
+        if (w > top) { top = w; best = b; }
+      });
+      if (sum) move.multiplyScalar(top / sum);
+      return { move, top, best };
+    };
+    function carry(before) {
+      const planet = blend(bodies.filter((b) => b.a), before, (b) => [Math.max(b.radius * 60, b.a * 0.1), Math.max(b.radius * 200, b.a * 0.35)]);
+      const moon = blend(bodies.filter((b) => b.parent), before, (b) => [Math.max(b.radius * 60, b.am * 0.15), Math.max(b.radius * 200, b.am * 0.5)]);
+      pos.add(planet.move).add(moon.move);
+      follow = moon.top > 0.5 ? moon.best : planet.top > 0.5 ? planet.best : null;
+    }
+
     function frame(now) {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (follow) prev.copy(follow.obj.position);
+      const before = bodies.map((b) => b.obj.position.clone());
       simDays += dt * rate; clock += dt; bodies.forEach(place);
-      if (follow) pos.add(tmp.copy(follow.obj.position).sub(prev));
+      if (!trip && !watch) carry(before);
       bodies.forEach((b) => { if (b.rot) b.spin.rotation.y = (2 * Math.PI * clock * spinRate) / b.rot; });
 
       let nearest = Infinity, starDist = pos.length(), speed = 0;
@@ -439,11 +462,6 @@
       });
 
       // เข้าใกล้ดาวดวงไหน กล้องจะเกาะไปกับดวงนั้น (ดาวบริวารมาก่อนดาวเคราะห์)
-      if (!trip && !watch) {
-        const closest = (list, range) => list.reduce((best, b) => { const k = pos.distanceTo(b.obj.position) / (b.radius * range); return k < best.k ? { k, b } : best; }, { k: 1, b: null }).b;
-        if (lock && pos.distanceTo(lock.obj.position) > lockRange) lock = null;
-      follow = lock || closest(bodies.filter((b) => b.parent), 60) || closest(bodies.filter((b) => b.a), 60);
-      }
       camera.position.copy(pos);
       sky.position.copy(pos);
       const pxPer = innerHeight / 2 / Math.tan(Math.PI / 6); // พิกเซลต่อแทนเจนต์ของมุมมอง
