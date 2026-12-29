@@ -207,7 +207,7 @@
       const face = view.clone().sub(group.position), az = Math.atan2(face.x, face.z) + 0.35;
       let moonReach = 0;
       (p._moons || []).slice(0, 5).forEach((m, n) => {
-        const mr = size * Math.max(0.07, m.sizeMult || 0.1), d = size * m.distMult, an = az + [1.35, -1.35, 1.9, -1.9, 0.9][n];
+        const mr = m.realRadiusEarth ? size * m.realRadiusEarth / R : size * (m.sizeMult || 0.1), d = size * m.distMult, an = az + [1.35, -1.35, 1.9, -1.9, 0.9][n];
         const skin = /ดวงจันทร์|\bmoon\b/i.test(m.name) ? { map: get3DPlanetTexture(m) } : { color: m.color || 0xb8b8b8 };
         const moon = new THREE.Mesh(new THREE.SphereGeometry(mr, 32, 32), new THREE.MeshStandardMaterial({ ...skin, roughness: 1 }));
         moon.position.set(Math.sin(an) * d, 0, Math.cos(an) * d); moon.userData.moon = m; group.add(moon);
@@ -344,7 +344,7 @@
           o.dot.material.color.set(0xffffff); o.dot.material.opacity = 1 - near;
           o.dot.scale.setScalar(0.012 + near * 0.02);
         } gap = Math.min(gap, camera.position.distanceTo(o.group.position) - o.size); });
-      halo.visible = !!t.belt; // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล ยกเว้นตอนชมแถบดาวเคราะห์น้อย
+      halo.visible = false; // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล ยกเว้นตอนชมแถบดาวเคราะห์น้อย
       camera.near = t.belt ? 3 : Math.max(1e-5, t.oldBelt ? Math.min(3, gap * 0.3) : gap * 0.3); camera.updateProjectionMatrix(); // ในแถบดาวต้องเห็นหินที่อยู่ใกล้กล้อง
       renderer.render(scene, camera);
       planets.forEach((o) => o.group.children.forEach((c) => {
@@ -382,30 +382,32 @@
       await slide(0, 1);
       await animate(t, 0.8, (k) => { flash.style.opacity = ease(k); render(); });
       clearBelt();
-      const belt = window.buildAsteroidBelt(unit); scene.add(belt.group);
+      const belt = window.buildAsteroidBelt(unit * 1.25); scene.add(belt.group);
+      const grow = Math.max(1, 160 / Rs); star.scale.setScalar(grow); corona.scale.setScalar(grow); // ให้เห็นโมเดลดาวฤกษ์จากในแถบ
       const a0 = Math.atan2(camera.position.z, camera.position.x), at = (a, r, y) => new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
       // เดินทางทวนเข็ม ดวงอาทิตย์อยู่ด้านซ้าย (ด้านขวาเป็นแถบข้อมูล) เริ่มจากมุมสูง แล้วลดลงไปเลาะระหว่างก้อนหิน
       const pose = (k, lift) => {
-        const a = a0 - k * Math.PI * 2, here = belt.path(a), ahead = belt.path(a - 0.11);
-        const high = 260 * (1 - ease(Math.min(1, k / 0.14))) + lift;
-        const pan = Math.sin(k * Math.PI * 14) * 115; // แพนกล้องมองซ้ายขวา
+        const s = k * 20, a = a0 - k * Math.PI * 1.1, here = belt.path(a), ahead = belt.path(a - 0.11);
+        const high = 260 * (1 - ease(Math.min(1, s / 3.5))) + lift;
+        const pan = Math.sin(s * 1.47) * 115; // แพนกล้องมองซ้ายขวา
         camera.position.copy(at(a, here.r, here.y + high));
-        look.copy(at(a - 0.11, ahead.r + pan, ahead.y * 0.55 + Math.sin(k * Math.PI * 9) * 22));
-        const sunward = Math.sin(Math.PI * Math.max(0, Math.min(1, (k - 0.42) / 0.34))); // กลางเส้นทาง
-        look.lerp(new THREE.Vector3(0, 0, 0), ease(sunward));
-        camera.position.y += 170 * ease(sunward);
+        look.copy(at(a - 0.11, ahead.r + pan, ahead.y * 0.55 + Math.sin(s * 0.94) * 22));
+        const step = (x) => ease(Math.max(0, Math.min(1, x)));
+        const sunward = step((s - 6.3) / 1.4) * (1 - step((s - 12.3) / 1.4));
+        look.lerp(new THREE.Vector3(0, 0, 0), sunward);
+        camera.position.y += 480 * sunward;
       };
       t.belt = belt;
       pose(0, 0); render();
       showSide({ name: tx("แถบดาวเคราะห์น้อย", "Asteroid Belt") }, BELT()); await slide(1, 0.6);
       await animate(t, 0.6, (k) => { flash.style.opacity = 1 - ease(k); render(); });
-      window.HZSound?.warp(30);
-      await animate(t, 30, (k) => { pose(k, 0); render(); }, true);
+      window.HZSound?.warp(20);
+      await animate(t, 20, (k) => { pose(k, 0); render(); }, true);
       // ลอยขึ้นเหนือแถบก่อนออกเดินทางต่อ
       await animate(t, 3, (k) => { pose(1, ease(k) * 1200); render(); });
       t.belt = null; t.oldBelt = belt;
     };
-    const clearBelt = () => { if (!t.oldBelt) return; scene.remove(t.oldBelt.group); t.oldBelt.dispose(); t.oldBelt = null; };
+    const clearBelt = () => { if (!t.oldBelt) return; star.scale.setScalar(1); corona.scale.setScalar(1); scene.remove(t.oldBelt.group); t.oldBelt.dispose(); t.oldBelt = null; };
 
     // ---------- ดาวฤกษ์ ----------
     const starStop = async () => {
@@ -508,12 +510,11 @@
     const timer = el("div", "position:absolute;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:12px;background:rgba(13,17,23,.86);border:1px solid #30363d;color:#e6edf3;font-size:13px;visibility:hidden;", "", ui);
     const track = el("div", "position:relative;flex:1;height:6px;border-radius:3px;background:#30363d;", "", timer);
     const fill = el("div", "position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#388bfd;", "", track);
-    const knob = el("div", "position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);", "", track);
     const secs = el("span", "min-width:52px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;", "", timer);
     t.countdown = (left, total) => {
       timer.style.visibility = left === undefined ? "hidden" : "visible";
       if (left === undefined) return;
-      fill.style.width = knob.style.left = (left / total) * 100 + "%";
+      fill.style.width = (left / total) * 100 + "%";
       secs.textContent = Math.ceil(left) + tx(" วิ", " s");
     };
     // วางแถบในช่องว่างระหว่างปุ่มซ้ายกับปุ่มออก ถ้าจอแคบให้ย้ายขึ้นไปอีกแถว
