@@ -793,7 +793,7 @@ function hzMoonMap(moon, onLoad) {
   let entry = hzMoonCache[id];
   if (!entry) {
     entry = hzMoonCache[id] = { texture: null, waiting: [] };
-    const file = `tex_${id}.jpg?v=3`, loader = new THREE.TextureLoader();
+    const file = `tex_${id}.jpg?v=4`, loader = new THREE.TextureLoader();
     const done = (t) => { t.anisotropy = 8; entry.texture = t; entry.waiting.splice(0).forEach((f) => f(t)); };
     loader.load("textures/" + file, done, undefined, () => loader.load(file, done, undefined, () => {}));
   }
