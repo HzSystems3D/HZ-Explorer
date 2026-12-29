@@ -102,12 +102,12 @@
     #include <logdepthbuf_pars_vertex>
     attribute float shade; attribute vec3 tint; attribute vec3 size; attribute vec4 spin;
     uniform float time, farLimit;
-    varying vec3 vObj, vN, vB0, vB1, vB2, vWorld, vColor;
+    varying vec3 vObj, vN, vB0, vB1, vB2, vWorld, vColor; varying float vFade;
     vec3 turn(vec3 p) { float a = spin.w * time, c = cos(a), s = sin(a); return p * c + cross(spin.xyz, p) * s + spin.xyz * dot(spin.xyz, p) * (1.0 - c); }
     void main() {
       mat4 m = modelMatrix * instanceMatrix; mat3 m3 = mat3(m);
-      float fade = 1.0 - smoothstep(farLimit * 0.5, farLimit, distance((m * vec4(0.0, 0.0, 0.0, 1.0)).xyz, cameraPosition));
-      vec4 world = m * vec4(turn(position * size * fade), 1.0);
+      vFade = 1.0 - smoothstep(farLimit * 0.5, farLimit, distance((m * vec4(0.0, 0.0, 0.0, 1.0)).xyz, cameraPosition));
+      vec4 world = m * vec4(turn(position * size), 1.0);
       vWorld = world.xyz; vObj = position; vN = normal; vColor = tint * shade;
       vB0 = m3 * turn(vec3(1.0 / size.x, 0.0, 0.0)); vB1 = m3 * turn(vec3(0.0, 1.0 / size.y, 0.0)); vB2 = m3 * turn(vec3(0.0, 0.0, 1.0 / size.z));
       gl_Position = projectionMatrix * viewMatrix * world;
@@ -117,7 +117,7 @@
     #include <common>
     #include <logdepthbuf_pars_fragment>
     uniform sampler2D detail; uniform float ambient, sunPower;
-    varying vec3 vObj, vN, vB0, vB1, vB2, vWorld, vColor;
+    varying vec3 vObj, vN, vB0, vB1, vB2, vWorld, vColor; varying float vFade;
     void triplanar(vec3 p, vec3 w, out vec3 bump, out float light) {
       vec3 x = texture2D(detail, p.zy).rgb, y = texture2D(detail, p.xz).rgb, z = texture2D(detail, p.xy).rgb;
       vec2 nx = x.rg * 2.0 - 1.0, ny = y.rg * 2.0 - 1.0, nz = z.rg * 2.0 - 1.0;
@@ -126,6 +126,7 @@
     }
     void main() {
       #include <logdepthbuf_fragment>
+      if (vFade < fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))) discard; // จางแบบโปร่งลายจุด
       vec3 n0 = normalize(vN), w = pow(abs(n0), vec3(4.0)); w /= w.x + w.y + w.z;
       vec3 bumpA, bumpB; float a, b;
       triplanar(vObj * 0.55, w, bumpA, a); triplanar(vObj * 2.3 + 0.37, w, bumpB, b);
@@ -292,7 +293,11 @@
       p.set([Math.cos(a) * r, (rand() + rand() - 1) * 60, Math.sin(a) * r], i * 3);
     }
     const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(p, 3));
-    const dust = new THREE.PointsMaterial({ color: 0xa8998a, size: 1.2, sizeAttenuation: false, transparent: true, opacity: 0.55, depthWrite: false });
+    const dust = new THREE.PointsMaterial({ color: 0xa8998a, size: 1.2, sizeAttenuation: false, transparent: true, opacity: 0.45, depthWrite: false });
+    dust.onBeforeCompile = (sh) => {
+      sh.vertexShader = "varying float vFade;\n" + sh.vertexShader.replace("#include <logdepthbuf_vertex>", "vFade = 1.0 - smoothstep(150.0, 900.0, -mvPosition.z);\n#include <logdepthbuf_vertex>");
+      sh.fragmentShader = "varying float vFade;\n" + sh.fragmentShader.replace("vec4 diffuseColor = vec4( diffuse, opacity );", "vec4 diffuseColor = vec4( diffuse, opacity * vFade );");
+    };
     group.add(new THREE.Points(geo, dust)); owned.push(geo, dust);
 
     // วาดเฉพาะก้อนที่อยู่ในมุมมอง (เผื่อขอบ 10%) และไม่ไกลเกินระยะที่มองเห็น
