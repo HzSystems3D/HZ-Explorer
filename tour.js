@@ -161,20 +161,19 @@
   // ดาวพื้นหลังชุดเดียวตลอดการเดินทาง: เป็นจุดตอนหยุด และยืดเป็นเส้นตอนวาร์ป
   let skyCarry = null;
   function makeStarField(scene, camera, sky) {
+    const pixel = 1;
     const dirs = [], R = 5000, v = new THREE.Vector3();
-    sky.traverse((o) => { // ใช้ดาวของท้องฟ้าเดิมเป็นหลัก
-      if (!o.isPoints) return;
-      const at = o.geometry.getAttribute("position"), step = Math.max(1, Math.floor(at.count / 1200));
-      for (let i = 0; i < at.count; i += step) dirs.push(v.fromBufferAttribute(at, i).applyQuaternion(sky.quaternion).normalize().clone());
-      o.visible = false;
-    });
-    for (let i = 0; i < 1800; i++) { const z = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = Math.sqrt(1 - z * z); dirs.push(new THREE.Vector3(r * Math.cos(a), z, r * Math.sin(a))); }
-    const N = Math.min(dirs.length, 4500), head = new Float32Array(N * 3), line = new Float32Array(N * 6), c1 = new Float32Array(N * 3), c2 = new Float32Array(N * 6);
-    for (let i = 0; i < N; i++) { const b = 0.3 + 0.7 * Math.random() ** 2, col = [b * 0.9, b * 0.95, b]; c1.set(col, i * 3); c2.set([0, 0, 0, ...col], i * 6); }
-    const geo = (p, c) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); return g; };
-    const flat = { vertexColors: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending };
-    const points = new THREE.Points(geo(head, c1), new THREE.PointsMaterial({ ...flat, size: 1.7 * Math.min(devicePixelRatio, 2), sizeAttenuation: false }));
-    const lines = new THREE.LineSegments(geo(line, c2), new THREE.LineBasicMaterial(flat));
+    sky.visible = false; // ใช้พื้นหลังแบบโหมดอิสระแทน
+    for (let i = 0; i < 3000; i++) { const z = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = Math.sqrt(1 - z * z); dirs.push(new THREE.Vector3(r * Math.cos(a), z, r * Math.sin(a))); }
+    const N = dirs.length, head = new Float32Array(N * 3), line = new Float32Array(N * 6), c2 = new Float32Array(N * 6);
+    for (let i = 0; i < N; i++) c2.set([0, 0, 0, 0.61, 0.64, 0.69], i * 6);
+    const dotCanvas = document.createElement("canvas"); dotCanvas.width = dotCanvas.height = 32;
+    const dc = dotCanvas.getContext("2d"); dc.fillStyle = "#fff"; dc.beginPath(); dc.arc(16, 16, 15, 0, 7); dc.fill();
+    const geo = (p, c) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); if (c) g.setAttribute("color", new THREE.BufferAttribute(c, 3)); return g; };
+    const flat = { depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending };
+    const DOT = 1.8; // จุดกลมเล็ก
+    const points = new THREE.Points(geo(head), new THREE.PointsMaterial({ ...flat, color: 0x9ca3af, map: new THREE.CanvasTexture(dotCanvas), transparent: true, size: DOT, sizeAttenuation: false }));
+    const lines = new THREE.LineSegments(geo(line, c2), new THREE.LineBasicMaterial({ ...flat, vertexColors: true }));
     [points, lines].forEach((o) => { o.frustumCulled = false; o.renderOrder = -9; scene.add(o); });
 
     const axis = new THREE.Vector3(0, 0, -1), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), w = new Float32Array(N), phi = new Float32Array(N);
@@ -187,6 +186,10 @@
       }
       points.geometry.attributes.position.needsUpdate = lines.geometry.attributes.position.needsUpdate = true;
       lines.visible = field.stretch > 0.001;
+      // ยิ่งเร็ว จุดยิ่งใหญ่ขึ้นเล็กน้อย และจำนวนดาวลดลง
+      const k = Math.min(1, field.stretch), count = Math.round(N * (1 - 0.65 * k));
+      points.geometry.setDrawRange(0, count); lines.geometry.setDrawRange(0, count * 2);
+      points.material.size = DOT * (1 + 0.9 * k) * pixel;
     };
     let prev = performance.now();
     const field = {
@@ -199,7 +202,7 @@
       step(paused) {
         const now = performance.now(), dt = paused ? 0 : Math.min(0.05, (now - prev) / 1000); prev = now;
         points.position.copy(camera.position); lines.position.copy(camera.position);
-        if (!field.speed && !field.stretch) return;
+        if (!field.speed && !field.stretch) { if (points.material.size !== DOT) draw(); return; }
         for (let i = 0; i < N; i++) { w[i] += field.speed * dt; if (w[i] >= 4) w[i] -= 8; at(i, w[i], v); dirs[i].copy(v).divideScalar(R); }
         draw();
       },
@@ -258,8 +261,15 @@
     const plasma = createSolarSurfaceMaterial3D(sys.star.color, sol);
     const star = new THREE.Mesh(new THREE.SphereGeometry(Rs, 96, 96), plasma.material);
     const corona = createSolarCoronaMesh3D(Rs, sys.star.color, sol); scene.add(corona);
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: window.hzGlowTexture(starColor, [[0, 1], [0.22, 1], [1, 0]]), blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: false }));
-    halo.scale.set(0.016, 0.016, 1); scene.add(star, halo);
+    const glareMap = (() => {
+      const c = document.createElement("canvas"); c.width = c.height = 256;
+      const g = c.getContext("2d"), col = new THREE.Color(starColor), rgb = [col.r, col.g, col.b].map((x) => Math.round(x * 255)).join(",");
+      const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+      [[0, "rgba(255,255,255,1)"], [0.06, "rgba(255,255,255,.8)"], [0.14, `rgba(${rgb},.38)`], [0.4, `rgba(${rgb},.09)`], [1, `rgba(${rgb},0)`]].forEach(([at, val]) => gr.addColorStop(at, val));
+      g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c);
+    })();
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glareMap, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, sizeAttenuation: false }));
+    halo.scale.set(0.14, 0.14, 1); scene.add(star, halo);
 
     const planets = list.map((p, i) => {
       const R = num(p.realRadiusEarth) || 1, size = R * 4.2635e-5 * unit, r = auOf(sys, p) * unit, a = i * 2.4;
@@ -415,6 +425,7 @@
       const now = performance.now() / 1000; plasma.uniforms.t.value = now; star.rotation.y = now * 0.3;
       if (corona.material && corona.material.uniforms) corona.material.uniforms.t.value = now;
       let gap = camera.position.length() - Rs;
+      halo.material.opacity = Math.max(0, Math.min(1, (camera.position.length() / Rs - 4) / 30)); // ใกล้ดาวใช้โคโรนาแทน
       planets.forEach((o) => {
         // ดาวปลายทาง: เห็นเป็นจุดแสงนิ่ง แล้วค่อยจางเมื่อเข้าใกล้จนเห็นตัวดาว
         const app = o.size / camera.position.distanceTo(o.group.position);
@@ -424,7 +435,7 @@
           o.dot.material.color.set(0xffffff); o.dot.material.opacity = 1 - near;
           o.dot.scale.setScalar(0.012 + near * 0.02);
         } gap = Math.min(gap, camera.position.distanceTo(o.group.position) - o.size); });
-      halo.visible = !!t.belt; // แสงจ้าเล็ก ๆ รอบดาวฤกษ์เมื่อมองจากแถบ // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล ยกเว้นตอนชมแถบดาวเคราะห์น้อย
+      halo.visible = !!t.belt || t.phase === "arrive"; // ตอนมาถึง: เห็นแสงดาวแม่ก่อน // แสงจ้าเล็ก ๆ รอบดาวฤกษ์เมื่อมองจากแถบ // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล ยกเว้นตอนชมแถบดาวเคราะห์น้อย
       camera.near = t.belt ? 0.5 : Math.max(1e-5, t.oldBelt ? Math.min(3, gap * 0.3) : gap * 0.3); camera.updateProjectionMatrix(); // ในแถบดาวต้องเห็นหินที่อยู่ใกล้กล้อง
       ringBelt?.cull(camera);
       renderer.render(scene, camera);
@@ -504,31 +515,28 @@
     };
     const drop = (o) => { scene.remove(o); o.geometry?.type === "BufferGeometry" && o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); };
     // ---------- มาถึงระบบใหม่: ชะลอ → หันขวาเข้าหาระบบ → ดูทั้งระบบตามขนาดจริง ----------
-    const labelLayer = () => { // วงกลมชี้ตำแหน่ง + เส้นโยง + ชื่อ เพราะดาวขนาดจริงเล็กมาก
-      const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
-      svg.setAttribute("style", "position:absolute;inset:0;width:100%;height:100%;overflow:visible"); ui.insertBefore(svg, caption);
-      const make = (tag, attrs) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, val]) => e.setAttribute(k, val)); svg.appendChild(e); return e; };
-      const items = [{ pos: origin, name: getDisplayStarName(sys) }, ...planets.map((o) => ({ pos: o.group.position, name: getDisplayPlanetName(o.p) }))].map((it) => ({ ...it,
-        ring: make("circle", { r: 7, fill: "none", stroke: "#93c5fd", "stroke-width": 1.2 }), line: make("path", { fill: "none", stroke: "#93c5fd", "stroke-width": 1 }),
-        text: make("text", { fill: "#fff", "font-size": 13 }) }));
-      items.forEach((it) => (it.text.textContent = window.TR ? TR(it.name) : it.name));
+    const labelLayer = () => { // ◦ ชื่อ แบบโหมดอิสระ; ทับกัน: ดาวใน HZ ก่อน แล้วดวงที่ใกล้กล้องกว่า
+      const layer = el("div", "position:absolute;inset:0;overflow:hidden", "", ui); ui.insertBefore(layer, caption);
+      const hzSet = new Set(hzPlanets(sys, hzKindNow));
+      const items = [{ pos: origin, name: getDisplayStarName(sys), hz: false }, ...planets.map((o) => ({ pos: o.group.position, name: getDisplayPlanetName(o.p), hz: hzSet.has(o.p) }))];
+      items.forEach((it) => (it.tag = el("div", "position:absolute;left:0;top:0;color:#e6edf3;font-size:12px;white-space:nowrap;text-shadow:0 0 4px #000", "◦ " + (window.TR ? TR(it.name) : it.name), layer)));
       return {
         update() {
-          const used = [];
-          items.forEach((it) => {
+          const used = [], floor = caption.style.display === "none" ? H : caption.getBoundingClientRect().top;
+          items.map((it) => ({ it, d: camera.position.distanceTo(it.pos) })).sort((m, n) => n.it.hz - m.it.hz || m.d - n.d).forEach(({ it }) => {
             v.copy(it.pos).project(camera);
-            const on = v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1, x = (v.x + 1) * W / 2, y = (1 - v.y) * H / 2;
-            [it.ring, it.line, it.text].forEach((e) => (e.style.display = on ? "" : "none"));
+            const x = (v.x + 1) * W / 2 - 4, y = (1 - v.y) * H / 2 - 8;
+            let on = v.z < 1 && x > 0 && x < W && y > 0 && y < floor - 16;
+            it.tag.style.display = on ? "block" : "none";
             if (!on) return;
-            const width = it.text.getComputedTextLength() + 6; let lx = x + 26, ly = y - 22;
-            while (used.some((r) => lx < r.x + r.w && lx + width > r.x && Math.abs(ly - r.y) < 17)) ly -= 18;
-            used.push({ x: lx, y: ly, w: width });
-            it.ring.setAttribute("cx", x); it.ring.setAttribute("cy", y);
-            it.line.setAttribute("d", `M${x + 5} ${y - 5}L${lx - 3} ${ly - 4}`);
-            it.text.setAttribute("x", lx); it.text.setAttribute("y", ly);
+            const width = it.tag.offsetWidth;
+            on = !used.some((r) => x < r.x + r.w && x + width > r.x && Math.abs(y - r.y) < 17);
+            if (on) used.push({ x, y, w: width });
+            it.tag.style.display = on ? "block" : "none";
+            it.tag.style.transform = `translate(${x}px,${y}px)`;
           });
         },
-        remove: () => svg.remove()
+        remove: () => layer.remove()
       };
     };
     const arrivalFlight = async () => {
@@ -536,22 +544,23 @@
       const marks = planets.map((o) => {
         const p = o.group.position, r = Math.hypot(p.x, p.z); rmax = Math.max(rmax, r);
         const pts = Array.from({ length: 256 }, (_, i) => new THREE.Vector3(Math.cos(i / 256 * Math.PI * 2) * r, p.y, Math.sin(i / 256 * Math.PI * 2) * r));
-        const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.6 }));
+        const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x4b5563, transparent: true, opacity: 0 }));
         scene.add(l); return l;
       });
       const D = (rmax * 2.5) / Math.min(1, camera.aspect);
-      const seat = (a) => new THREE.Vector3(Math.cos(a) * D * 0.82, D * 0.57, Math.sin(a) * D * 0.82);
-      const end = seat(1.2), start = end.clone().multiplyScalar(6), len = end.length(), side = 38 * Math.PI / 180;
+      const seat = (a) => new THREE.Vector3(Math.cos(a) * D * 0.55, D * 0.835, Math.sin(a) * D * 0.55); // มองจากด้านบนเฉียง
+      const end = seat(1.2), start = end.clone().multiplyScalar(6), len = end.length(), side = 14 * Math.PI / 180;
       const aimAt = (angle) => { const dir = end.clone().negate().normalize().applyAxisAngle(UP, angle); look.copy(camera.position).addScaledVector(dir, len); };
-      camera.position.copy(start); aimAt(side); camera.lookAt(look); // ระบบอยู่ทางขวานอกจอเล็กน้อย
+      camera.position.copy(start); aimAt(side); camera.lookAt(look); // เห็นดาวแม่เยื้องทางขวาเป็นอย่างแรก
       if (skyCarry) { field.load(skyCarry); skyCarry = null; }
       render(); // วาดเฟรมแรกทันที ไม่ให้มีจอดำคั่น
       window.HZSound?.warp(7);
       const speed0 = field.speed, stretch0 = field.stretch;
       await animate(t, 4.5, (k) => { const s = 1 - Math.pow(1 - k, 3); camera.position.lerpVectors(start, end, s); aimAt(side);
-        field.stretch = stretch0 * (1 - ease(k)); field.speed = speed0 * (1 - k) * (1 - k); render(); }, true);
+        field.stretch = stretch0 * (1 - ease(k)); field.speed = speed0 * (1 - k) * (1 - k); const size = 0.025 + 0.115 * ease(k); halo.scale.set(size, size, 1); render(); }, true);
+      halo.scale.set(0.14, 0.14, 1);
       field.stretch = field.speed = 0;
-      await animate(t, 2.8, (k) => { aimAt(side * (1 - ease(k))); render(); }, true);
+      await animate(t, 2.8, (k) => { aimAt(side * (1 - ease(k))); marks.forEach((m) => (m.material.opacity = 0.55 * ease(k))); render(); }, true);
       const labels = labelLayer();
       await animate(t, 7, (k) => { camera.position.copy(seat(1.2 + ease(k) * 0.3)); look.copy(origin); render(); labels.update(); }, true);
       labels.remove();
@@ -586,7 +595,7 @@
       const marks = await arrivalFlight(), c = o.group.position;
       say(tx("กำลังเดินทางไปยัง", "Heading to ") + o.p.name, "");
       toPlanet = true;
-      await fly(8, o.view, c, 0, (k) => marks.forEach((m) => (m.material.opacity = 0.6 * (1 - ease(Math.max(0, (k - 0.5) / 0.4))))));
+      await fly(8, o.view, c, 0, (k) => marks.forEach((m) => (m.material.opacity = 0.55 * (1 - ease(Math.max(0, (k - 0.5) / 0.4))))));
       toPlanet = false; marks.forEach(drop);
       t.arriving = false; t.started = true; t.from.copy(c); t.phase = "view"; syncNav();
     };
