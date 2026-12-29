@@ -229,7 +229,8 @@
       const stars = new Float32Array(9000);
       for (let n = 0; n < 9000; n += 3) { tmp.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).setLength(5e4); stars.set([tmp.x, tmp.y, tmp.z], n); }
       const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(stars, 3));
-      scene.add(sky = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0x9ca3af, size: 1.2, sizeAttenuation: false })));
+      scene.add(sky = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0x9ca3af, size: 1.2, sizeAttenuation: false, depthTest: false, depthWrite: false })));
+      sky.renderOrder = -1;
 
       pos.set(0, extent * 0.6, extent * 1.6); yaw = 0; pitch = -Math.atan2(0.6, 1.6);
     }
@@ -327,7 +328,8 @@
     cv.onpointermove = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
       yaw -= (e.clientX - drag.x) * 0.004; pitch = Math.max(-1.55, Math.min(1.55, pitch - (e.clientY - drag.y) * 0.004));
-      drag.x = e.clientX; drag.y = e.clientY; stop();
+      drag.x = e.clientX; drag.y = e.clientY;
+      if (trip) trip.free = true; else stop();
     };
     cv.onpointerup = cv.onpointercancel = () => (drag = null);
     const onKey = (e) => { keys[e.code] = e.type === "keydown"; if (e.code === "Escape") close(); else if (/^(Key[WASDQE])$/.test(e.code)) move(); };
@@ -377,8 +379,10 @@
         pos.copy(dir).multiplyScalar(d).add(target.obj.position);
         speed = tmp.distanceTo(pos) / dt;
         const look = tmp.copy(target.obj.position).sub(pos).normalize();
+        const keepYaw = yaw, keepPitch = pitch;
         const wantYaw = Math.atan2(-look.x, -look.z), turn = Math.atan2(Math.sin(wantYaw - yaw), Math.cos(wantYaw - yaw)), k = Math.min(1, dt * 4);
         yaw += turn * k; pitch += (Math.asin(look.y) - pitch) * k;
+        if (trip.free) { yaw = keepYaw; pitch = keepPitch; } // ผู้ใช้หันมองเอง กล้องยังบินต่อจนถึง
         if (trip.t === 1) { follow = target; trip = null; }
       }
       camera.rotation.set(pitch, yaw, 0);
@@ -409,7 +413,7 @@
       if (!trip && !watch) {
         const closest = (list, range) => list.reduce((best, b) => { const k = pos.distanceTo(b.obj.position) / (b.radius * range); return k < best.k ? { k, b } : best; }, { k: 1, b: null }).b;
         if (lock && pos.distanceTo(lock.obj.position) > lockRange) lock = null;
-      follow = lock || closest(bodies.filter((b) => b.parent), 60) || closest(bodies.filter((b) => b.a), 1500);
+      follow = lock || closest(bodies.filter((b) => b.parent), 60) || closest(bodies.filter((b) => b.a), 60);
       }
       camera.position.copy(pos);
       sky.position.copy(pos);
@@ -425,7 +429,7 @@
 
       // ป้ายชื่อ: เรียงจากใกล้ไปไกล ถ้าทับกันหรือถูกดาวอื่นบัง ให้ซ่อนของดวงที่ไกลกว่า
       const shown = [];
-      bodies.map((b) => ({ b, d: pos.distanceTo(b.obj.position) })).sort((m, n) => m.d - n.d).forEach(({ b, d }) => {
+      bodies.map((b) => ({ b, d: pos.distanceTo(b.obj.position) })).sort((m, n) => (n.b === bodies[0]) - (m.b === bodies[0]) || m.d - n.d).forEach(({ b, d }) => {
         tmp.copy(b.obj.position).project(camera);
         let show = (!b.parent || pos.distanceTo(b.parent.obj.position) < b.am * 6) && tmp.z > -1 && tmp.z < 1 && Math.abs(tmp.x) < 1 && Math.abs(tmp.y) < 1;
         const cx = (tmp.x + 1) * innerWidth / 2, cy = (1 - tmp.y) * innerHeight / 2;
@@ -433,7 +437,7 @@
         const rpx = (b.radius / Math.sqrt(Math.max(d * d - b.radius * b.radius, 1e-20))) * pxPer;
         const big = rpx > 8 && tmp.z > -1 && tmp.z < 1 && cx + rpx > 0 && cx - rpx < innerWidth && cy - rpx < innerHeight && cy + rpx > 0;
         if (big) show = true;
-        if (show) show = !bodies.some((o) => { // ดวง o บังอยู่หน้า b หรือไม่
+        if (show && b !== bodies[0]) show = !bodies.some((o) => { // ดวง o บังอยู่หน้า b หรือไม่
           if (o === b) return false;
           const ax = b.obj.position.x - pos.x, ay = b.obj.position.y - pos.y, az = b.obj.position.z - pos.z;
           const ox = o.obj.position.x - pos.x, oy = o.obj.position.y - pos.y, oz = o.obj.position.z - pos.z;
@@ -476,9 +480,19 @@
     let b = document.getElementById("btn-free-float");
     if (!b) {
       b = document.createElement("button"); b.type = "button"; b.id = "btn-free-float"; b.className = tour.className;
-      b.onclick = () => open(currentSystemId); document.body.appendChild(b);
+      b.onclick = () => {
+        const veil = document.createElement("div");
+        veil.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#000";
+        document.body.appendChild(veil); // ดักการแตะซ้ำระหว่างเฟด
+        veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, fill: "forwards" });
+        setTimeout(() => {
+          try { open(currentSystemId); } finally {
+            requestAnimationFrame(() => { veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }); setTimeout(() => veil.remove(), 250); });
+          }
+        }, 250);
+      }; document.body.appendChild(b);
     }
-    const label = L("บินอิสระ", "Free flight");
+    const label = L("โหมดผู้ชม", "Viewer mode");
     if (b.textContent !== label) b.textContent = label;
     const s = getComputedStyle(tour), r = tour.getBoundingClientRect();
     b.style.cssText = `position:fixed;z-index:${s.zIndex};bottom:${innerHeight - r.bottom}px;height:${r.height}px;right:${innerWidth - r.left + 10}px;padding:0 18px;background:${s.backgroundColor};color:#fff;border:${s.border};border-radius:${s.borderRadius};font-size:15px;font-weight:700`;
