@@ -50,7 +50,7 @@ window.addEventListener("load", () => setTimeout(() => {
   });
   document.addEventListener("input", (ev) => { if (ev.target.type === "range" && ev.target.closest("#speed-controls-bar")) set(false); });
   setInterval(() => {
-    const tourBtn = document.querySelector('[data-hz="tour"]'), cam = document.querySelector('button[title="ถ่ายภาพ"]');
+    const tourBtn = document.querySelector('[data-hz="tour"]'), cam = document.getElementById("btn-shot"); // ใช้ id เพราะ title เปลี่ยนตามภาษา
     if (!tourBtn || !cam) return;
     if (tourBtn.parentElement !== document.body) {
       document.body.appendChild(tourBtn); tourBtn.id = "btn-tour-float";
