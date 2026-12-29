@@ -549,19 +549,25 @@
       });
       const D = (rmax * 2.5) / Math.min(1, camera.aspect);
       const seat = (a) => new THREE.Vector3(Math.cos(a) * D * 0.55, D * 0.835, Math.sin(a) * D * 0.55); // มองจากด้านบนเฉียง
-      const end = seat(1.2), start = end.clone().multiplyScalar(6), len = end.length(), side = 14 * Math.PI / 180;
-      const aimAt = (angle) => { const dir = end.clone().negate().normalize().applyAxisAngle(UP, angle); look.copy(camera.position).addScaledVector(dir, len); };
-      camera.position.copy(start); aimAt(side); camera.lookAt(look); // เห็นดาวแม่เยื้องทางขวาเป็นอย่างแรก
+      // ชะลอ: ดาวแม่เป็นจุดกลางจอ → เข้าใกล้จนเป็นดวง → ถอยขึ้นดูระบบ วงโคจรและชื่อจึงปรากฏ
+      const end = seat(1.2), u = end.clone().normalize();
+      const far = end.length() * 8, ball = Rs / Math.sin(Math.atan(0.414 * 0.2));
+      const place = (a, b, k) => { camera.position.copy(u).multiplyScalar(Math.exp(Math.log(a) * (1 - k) + Math.log(b) * k)); look.copy(origin); };
+      const glowSize = (k) => { const size = 0.02 + 0.12 * k; halo.scale.set(size, size, 1); };
+      place(far, ball, 0); camera.lookAt(look); glowSize(0);
       if (skyCarry) { field.load(skyCarry); skyCarry = null; }
       render(); // วาดเฟรมแรกทันที ไม่ให้มีจอดำคั่น
-      window.HZSound?.warp(7);
+      window.HZSound?.warp(8);
       const speed0 = field.speed, stretch0 = field.stretch;
-      await animate(t, 4.5, (k) => { const s = 1 - Math.pow(1 - k, 3); camera.position.lerpVectors(start, end, s); aimAt(side);
-        field.stretch = stretch0 * (1 - ease(k)); field.speed = speed0 * (1 - k) * (1 - k); const size = 0.025 + 0.115 * ease(k); halo.scale.set(size, size, 1); render(); }, true);
-      halo.scale.set(0.14, 0.14, 1);
+      await animate(t, 8, (k) => {
+        const slow = ease(Math.min(1, k / 0.55)); // เส้นดาวหดเป็นจุดในช่วงแรก
+        field.stretch = stretch0 * (1 - slow); field.speed = speed0 * (1 - slow) * (1 - slow);
+        place(far, ball, 1 - Math.pow(1 - k, 2)); glowSize(ease(k)); render();
+      }, true);
       field.stretch = field.speed = 0;
-      await animate(t, 2.8, (k) => { aimAt(side * (1 - ease(k))); marks.forEach((m) => (m.material.opacity = 0.55 * ease(k))); render(); }, true);
+      await animate(t, 1.5, () => render(), true); // ค้างให้เห็นดาวแม่
       const labels = labelLayer();
+      await animate(t, 4, (k) => { place(ball, end.length(), ease(k)); marks.forEach((m) => (m.material.opacity = 0.55 * ease(k))); render(); labels.update(); }, true);
       await animate(t, 7, (k) => { camera.position.copy(seat(1.2 + ease(k) * 0.3)); look.copy(origin); render(); labels.update(); }, true);
       labels.remove();
       return marks;
