@@ -2635,7 +2635,7 @@ function renderPlanetSelectorStrip() {
         : isSelected ? (type === "star" ? "bg-amber-500/30 border-amber-400 text-white font-semibold shadow-md" : "bg-blue-600/40 border-blue-400 text-white font-semibold shadow-md")
           : (type === "star" ? "bg-slate-900/70 border-slate-700/60 text-amber-300 hover:bg-slate-800 hover:text-white" : "bg-slate-900/70 border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-white")
     }`;
-    pill.onclick = () => showInfoDrawer(obj, type);
+    pill.onclick = () => toggleInfoDrawer(obj, type);
 
     const dot = document.createElement("span");
     dot.className = "w-2.5 h-2.5 rounded-full flex-shrink-0";
@@ -3062,11 +3062,11 @@ function select2DAtScreenPos(clientX, clientY) {
   const rect = canvas2D.getBoundingClientRect(), mx = clientX - rect.left, my = clientY - rect.top;
   const centerX = canvas2D.width / 2 + panX, centerY = canvas2D.height / 2 + panY;
   const starR = Math.max(4, isRealisticScale ? getStarBaseRadius(sys) * zoom2D : Math.min(24, Math.max(16, getStarBaseRadius(sys))) * zoom2D);
-  if (Math.hypot(mx - centerX, my - centerY) <= Math.max(18, starR + 10)) { showInfoDrawer(sys.star, "star"); return; }
+  if (Math.hypot(mx - centerX, my - centerY) <= Math.max(18, starR + 10)) { toggleInfoDrawer(sys.star, "star"); return; }
   for (const p of sys.planets) {
     const dist = getPlanetDist(sys, p) * zoom2D, px = centerX + Math.cos(p.angle) * dist, py = centerY + Math.sin(p.angle) * dist;
     const pSize = isRealisticScale ? Math.max(getPlanetRealRadius(p, sys) * zoom2D, 2.2) : Math.max(getPlanetSchematicSize(p) * zoom2D, 2.4);
-    if (Math.hypot(mx - px, my - py) <= Math.max(14, pSize + 8)) { showInfoDrawer(p, "planet"); return; }
+    if (Math.hypot(mx - px, my - py) <= Math.max(14, pSize + 8)) { toggleInfoDrawer(p, "planet"); return; }
   }
 }
 
@@ -3265,7 +3265,7 @@ function build3DScene() {
     starLabel3D.style.color = sys._featured ? "#fde68a" : "#ffffff";
     const sName = getDisplayStarName(sys);
     starLabel3D.textContent = sys._featured ? `★ ${sName}` : sName;
-    starLabel3D.onclick = () => showInfoDrawer(sys.star, "star");
+    starLabel3D.onclick = () => toggleInfoDrawer(sys.star, "star");
     labelsLayer.appendChild(starLabel3D);
   }
 
@@ -3365,7 +3365,7 @@ function build3DScene() {
 
     if (labelsLayer) {
       const lbl = document.createElement("div"); lbl.className = "label-3d label-3d-tag text-[11px]"; lbl.textContent = getDisplayPlanetName(p);
-      lbl.onclick = () => showInfoDrawer(p, "planet"); labelsLayer.appendChild(lbl); planetLabels3D.push({ data: p, el: lbl });
+      lbl.onclick = () => toggleInfoDrawer(p, "planet"); labelsLayer.appendChild(lbl); planetLabels3D.push({ data: p, el: lbl });
     }
   });
 
@@ -3500,7 +3500,7 @@ function on3DClick(event) {
   if (starMesh3D) targets.push(starMesh3D);
   planetMeshes3D.forEach(item => targets.push(item.mesh));
   const hits = raycaster3D.intersectObjects(targets, false);
-  if (hits.length > 0) { const hitObj = hits[0].object.userData; if (hitObj?.data) showInfoDrawer(hitObj.data, hitObj.type); }
+  if (hits.length > 0) { const hitObj = hits[0].object.userData; if (hitObj?.data) toggleInfoDrawer(hitObj.data, hitObj.type); }
 }
 
 // --- Animation Loop ---
@@ -3572,6 +3572,12 @@ function ensureSurfaceViewButton() {
   });
 
   return btn;
+}
+
+function toggleInfoDrawer(item, type) {
+  const drawer = document.getElementById("planet-drawer");
+  if (drawer && selectedObject === item && !drawer.classList.contains("translate-x-full")) closeInfoDrawer();
+  else showInfoDrawer(item, type);
 }
 
 function showInfoDrawer(item, type) {
