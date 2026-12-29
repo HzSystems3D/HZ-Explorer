@@ -623,6 +623,30 @@
       const { marks, D } = orbitMarks(), end = new THREE.Vector3(Math.cos(1.2) * D * 0.55, D * 0.835, Math.sin(1.2) * D * 0.55);
       const c = look.clone(), rel = camera.position.clone().sub(c), to = end.clone().sub(c);
       const d0 = Math.max(rel.length(), 1e-4), d1 = to.length(), from = rel.clone().normalize(), q = new THREE.Quaternion().setFromUnitVectors(from, to.clone().normalize());
+      let dots, farD;
+      if (calm) { // HZ: ช็อตเดียวตั้งแต่ออกจากดาวจนระบบเหลือจุดแสงเดียว ชะลอเบา ๆ ตอนเห็นทั้งระบบแต่ไม่หยุด
+        const SEC = 12, u = end.clone().normalize(), d2 = end.length(), side0 = shift;
+        farD = Math.max(d2, Math.min(d2 * 40, 3e6));
+        const spin = new THREE.Quaternion().setFromUnitVectors(from, u);
+        const L0 = Math.log(d0), L1 = Math.log(d2), L2 = Math.log(farD), mid = Math.max(0, Math.min(2.1, 3 * (L2 - L1), 3 * (L1 - L0)));
+        const curve = (x, y0, y1, m0, m1) => { const x2 = x * x, x3 = x2 * x; return (2 * x3 - 3 * x2 + 1) * y0 + (x3 - 2 * x2 + x) * m0 + (-2 * x3 + 3 * x2) * y1 + (x3 - x2) * m1; };
+        const clamp = (x) => Math.max(0, Math.min(1, x));
+        dots = [glow(origin, sys.star.color || "#ffd27a", 0.035), ...planets.map((o) => glow(o.group.position, "#9cc8ff", 0.014))];
+        dots.forEach((d) => (d.material.opacity = 0));
+        window.HZSound?.warp(SEC);
+        await animate(t, SEC, (k) => {
+          const x = clamp(k * 2), y = clamp(k * 2 - 1);
+          const L = k < 0.5 ? curve(x, L0, L1, 0, mid) : curve(y, L1, L2, mid, 0);
+          const q1 = k < 0.5 ? clamp((L - L0) / (L1 - L0 || 1)) : 1;
+          const center = c.clone().lerp(origin, ease(clamp((q1 - 0.5) / 0.5)));
+          camera.position.copy(from).applyQuaternion(new THREE.Quaternion().slerp(spin, ease(q1))).multiplyScalar(Math.exp(L)).add(center);
+          look.copy(center); sunGlow = ease(q1);
+          if (side0) offset2(side0 * (1 - ease(clamp(k * SEC))));
+          marks.forEach((m) => (m.material.opacity = 0.55 * ease(clamp((q1 - 0.22) / 0.2)) * (1 - ease(clamp((y - 0.5) / 0.5)))));
+          dots.forEach((d) => (d.material.opacity = ease(clamp(y / 0.5))));
+          render();
+        }, true);
+      } else {
       window.HZSound?.warp(8);
       // ระยะเพิ่มแบบลอการิทึม ดาวที่กำลังชมจึงค่อยๆ เล็กลง ไม่หายทันที
       await animate(t, 5, (k) => { const e = ease(k), turn = new THREE.Quaternion().slerp(q, e);
@@ -633,10 +657,11 @@
       await animate(t, calm ? 3 : 5, () => { render(); labels.update(); }, true);
       labels.remove();
       // ถอยไกลออกไป ดาวทุกดวงในระบบเหลือเป็นจุดสว่าง
-      const dots = [glow(origin, sys.star.color || "#ffd27a", 0.035), ...planets.map((o) => glow(o.group.position, "#9cc8ff", 0.014))];
-      const u = end.clone().normalize(), farD = Math.max(d1, Math.min(d1 * 40, 3e6));
+      dots = [glow(origin, sys.star.color || "#ffd27a", 0.035), ...planets.map((o) => glow(o.group.position, "#9cc8ff", 0.014))];
+      const u = end.clone().normalize(); farD = Math.max(d1, Math.min(d1 * 40, 3e6));
       await animate(t, 5, (k) => { const e = ease(k); camera.position.copy(u).multiplyScalar(Math.exp(Math.log(d1) * (1 - e) + Math.log(farD) * e)); look.copy(origin);
         marks.forEach((m) => (m.material.opacity = 0.55 * (1 - ease(Math.max(0, (k - 0.5) / 0.5))))); render(); }, true);
+      }
       marks.forEach(drop);
       // หันไปหาจุดสว่างของระบบปลายทาง
       onTurn?.();
@@ -653,7 +678,7 @@
     };
     const warpOut = async (step = 1) => {
       t.phase = "warp"; t.beacon = null; syncNav();
-      await slide(0, 1);
+      if (!calm) await slide(0, 1); // HZ: การเลื่อนภาพกลับกลางจอรวมอยู่ในช็อตออกจากระบบ
       const next = hz.queue[hz.n + step];
       say(tx("กำลังออกจาก ", "Leaving ") + getDisplaySystemName(sys), "");
       await departSystem(systemsData[next].star.color, () => say((step < 0 ? tx("กำลังย้อนกลับไปยังระบบ ", "Returning to ") : tx("กำลังเดินทางไปยังระบบ ", "Travelling to ")) + getDisplaySystemName(systemsData[next]).replace(/^ระบบ(?=สุริยะ)/, ""), systemLine(hz.n + step) + tx("  •  ภาพวาร์ปเป็นเอฟเฟกต์จำลอง", "  •  The warp is a visual effect")));
