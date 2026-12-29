@@ -827,6 +827,29 @@ function getMoonOrbitRadius(planetRadius, planetEarthR, moon, rawRealPlanetRadiu
   return planetRadius * moon.distMult;
 }
 
+const MOON_PERIOD_DAYS = { moon: 27.322, phobos: 0.3189, deimos: 1.2624, io: 1.769, europa: 3.551, ganymede: 7.155, callisto: 16.689,
+  enceladus: 1.370, rhea: 4.518, titan: 15.945, miranda: 1.413, titania: 8.706, oberon: 13.463, proteus: 1.122, triton: 5.877 };
+Object.values(SOLAR_SYSTEM_MOONS_NASA).forEach(list => {
+  const fast = list[0], fastSpeed = Math.abs(fast.speedMult);
+  list.forEach(m => { m.periodDays = MOON_PERIOD_DAYS[m.id]; m.speedMult = Math.sign(m.speedMult) * fastSpeed * MOON_PERIOD_DAYS[fast.id] / m.periodDays; });
+});
+// มุมเรเดียนต่อวินาที (ก่อนคูณความเร็วเวลา)
+function getMoonAngularSpeed(m) {
+  if (window.hzRealTime && m.periodDays) return Math.sign(m.speedMult) * Math.PI * 2 / m.periodDays; // 1 วันของโลก = 1 วินาที
+  return (m.speedMult || 10) * 0.14;
+}
+// เส้นวงโคจรดาวบริวาร: วงกลมรัศมี 1 ใช้ร่วมกัน แล้วย่อขยายตามระยะจริงของแต่ละดวง
+let moonOrbitGeo3D = null, moonOrbitMat3D = null;
+function createMoonOrbitLine3D() {
+  if (!moonOrbitGeo3D) {
+    const pts = [];
+    for (let i = 0; i <= 256; i++) { const a = (i / 256) * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a), 0, Math.sin(a))); }
+    moonOrbitGeo3D = new THREE.BufferGeometry().setFromPoints(pts);
+    moonOrbitMat3D = new THREE.LineBasicMaterial({ color: 0xcbd5e1, transparent: true, opacity: 0.32, depthWrite: false });
+  }
+  return new THREE.Line(moonOrbitGeo3D, moonOrbitMat3D);
+}
+
 function populatePlanetaryMoons(sys) {
   if (!sys || !Array.isArray(sys.planets)) return;
   sys.planets.forEach(p => {
@@ -3384,13 +3407,15 @@ function build3DScene() {
     const moonMeshes = [];
     if (Array.isArray(p._moons) && p._moons.length) {
       p._moons.forEach(m => {
-        const mPivot = new THREE.Group(); mPivot.rotation.z = m.inc || 0;
+        const mPivot = new THREE.Group();
+        mPivot.rotation.z = sys.id === "sol" && m.id !== "moon" ? THREE.MathUtils.degToRad(knownTilt || 0) + (m.id === "triton" ? 0.4 : 0) : (m.inc || 0);
         const mRadius = Math.max(0.0006, getMoonDisplayRadius(baseSize, p._parsedEarthR || 1, m));
         const mMesh = new THREE.Mesh(new THREE.SphereGeometry(mRadius, 32, 32), new THREE.MeshStandardMaterial({ color: m.color || "#cbd5e1", roughness: 0.85, metalness: 0.05 }));
         hzSkinMoon(mMesh.material, m);
         const mOrbitR = getMoonOrbitRadius(baseSize, p._parsedEarthR || 1, m, isRealisticScale ? realSize : undefined);
         mMesh.position.set(Math.cos(m.angle) * mOrbitR, 0, Math.sin(m.angle) * mOrbitR);
-        mPivot.add(mMesh); pivot.add(mPivot); moonMeshes.push({ data: m, pivot: mPivot, mesh: mMesh, orbitR: mOrbitR });
+        const mLine = createMoonOrbitLine3D(); mLine.scale.setScalar(mOrbitR); mLine.visible = showOrbits;
+        mPivot.add(mMesh, mLine); pivot.add(mPivot); moonMeshes.push({ data: m, pivot: mPivot, mesh: mMesh, line: mLine, orbitR: mOrbitR });
       });
     }
 
@@ -3480,6 +3505,7 @@ function render3D(dt) {
         const mOrbitR = getMoonOrbitRadius(item.currentWorldRadius, p._parsedEarthR || 1, mm.data, isRealisticScale ? item.realSize : undefined);
         mm.mesh.position.set(Math.cos(mm.data.angle) * mOrbitR, 0, Math.sin(mm.data.angle) * mOrbitR);
         mm.mesh.rotation.y += dt * 0.8;
+        mm.line.scale.setScalar(mOrbitR); mm.line.visible = showOrbits; // เปิดปิดพร้อมเส้นวงโคจรดาวเคราะห์
       });
     }
   });
@@ -3547,7 +3573,7 @@ function animate(now) {
   if (sys && isPlaying) {
     sys.planets.forEach(p => {
       p.angle += getPlanetAngularSpeed(sys, p) * timeSpeed * dt;
-      if (Array.isArray(p._moons)) p._moons.forEach(m => { m.angle += (m.speedMult || 10) * 0.14 * timeSpeed * dt; });
+      if (Array.isArray(p._moons)) p._moons.forEach(m => { m.angle += getMoonAngularSpeed(m) * timeSpeed * dt; });
     });
     if (Array.isArray(sys._belts)) sys._belts.forEach(belt => { const baseSpd = belt.speed || 0.02; belt.particles.forEach(pt => { pt.angle += baseSpd * (pt.speedMult || 1) * timeSpeed * dt; pt.rotAngle = (pt.rotAngle || 0) + (pt.rotSpeed || 0.4) * dt; }); });
   }
