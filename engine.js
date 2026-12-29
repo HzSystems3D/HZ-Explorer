@@ -1955,6 +1955,7 @@ function createSolarCoronaMesh3D(starRadius, starColorHex, isSolSystem) {
       o.matrixWorld.decompose(c, q, s);
       eye.setFromMatrixPosition(camera.matrixWorld);
       const d = eye.distanceTo(c), lift = starRadius * 1.02;
+if (o.material.uniforms?.edge) { o.material.uniforms.edge.value = 1 / Math.sqrt(Math.max(0.08, 1 - (starRadius / d) ** 2)); o.material.uniformsNeedUpdate = true; }
       if (d <= lift * 1.2) return;
       c.lerp(eye, lift / d); s.multiplyScalar((d - lift) / d);
       o.matrixWorld.compose(c, q, s);
@@ -1979,14 +1980,14 @@ function buildSolarCorona3D(starRadius, starColorHex, isSolSystem) {
       float n(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y), mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z); }
       float fbm(vec3 q) { float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * n(q); q *= 2.03; a *= 0.5; } return s; }
       void main() {
-        float r = length(u), o = max(r - edge, 0.0); vec2 q = u / max(r, 0.001);
-float rim = exp(-o * 28.0) * 0.75;
+        float raw = length(u), r = raw / edge, o = max(r - 1.0, 0.0); vec2 q = u / max(raw, 0.001);
+float rim = exp(-o * 28.0) * 0.4;
 float inner = 0.42 * pow(max(r, 1.0), -5.0);
 float stream = smoothstep(0.35, 0.75, fbm(vec3(q * 4.0, o * 0.6 - t * 0.03)));
 float outer = 0.22 * pow(max(r, 1.0), -2.6) * (0.35 + 1.3 * stream);
 float fine = 0.75 + 0.5 * fbm(vec3(q * 18.0, o * 6.0 - t * 0.25));
-float a = smoothstep(0.96, 1.03, r) * (rim + (inner + outer) * fine) * (1.0 - smoothstep(2.2, 3.9, r));
-vec3 col = mix(uOuter, uInner, exp(-o * 5.0)); col = mix(col, vec3(1.0), exp(-o * 22.0) * 0.6);
+float a = smoothstep(0.96, 1.03, r) * (rim + (inner + outer) * fine) * (1.0 - smoothstep(2.2, 3.9, raw));
+vec3 col = mix(uOuter, uInner, exp(-o * 5.0)); col = mix(col, vec3(1.0), exp(-o * 22.0) * 0.35);
 gl_FragColor = vec4(col, clamp(a, 0.0, 1.0));
 }
     `
