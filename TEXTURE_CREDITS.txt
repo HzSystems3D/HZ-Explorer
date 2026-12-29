@@ -1,0 +1,16 @@
+Surface maps (tex_*) are resized copies from Celestia Content
+https://github.com/CelestiaProject/CelestiaContent  (converted to JPEG/PNG, downscaled)
+
+moon      NASA LRO / CGI Moon Kit derived
+phobos    Askaniy Anpilogov; P. Stooke / NASA PDS - CC BY 3.0
+deimos    P. Stooke / NASA PDS - CC0 1.0
+europa    John van Vliet
+mimas, enceladus, tethys, dione, rhea, iapetus   after Paul Schenk colour maps (NASA Photojournal)
+ganymede  A. Anpilogov; NASA/JPL-Caltech, ASI, USGS, B. Jonsson, SwRI, MSSS, B. Swift - CC BY 3.0
+io        ItzImcool; NASA/JPL, SwRI, MSSS, G. Eichstadt, J. Perry, J. Rogers, USGS, AstroChara - CC BY 4.0
+titan     A. Anpilogov, P. Garcia, AstroChara; Martonchik & Orton, Karkoschka et al., Seignovert et al.; NASA/JPL - CC BY 3.0
+miranda, ariel, umbriel, titania, oberon   ItzImcool; P. Schenk, P. Stooke; NASA/JPL/T. Stryk - CC BY-SA 4.0
+triton    A. Anpilogov; NASA/JPL-Caltech, ASI, USGS - CC BY 3.0
+saturn    A. Anpilogov; NASA/JPL-Caltech/B. Jonsson - CC BY 3.0
+saturn-rings  after Bjorn Jonsson
+callisto  from Celestia Content (see repository)
