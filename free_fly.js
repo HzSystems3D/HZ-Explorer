@@ -26,7 +26,7 @@
     const done = (t) => { t.anisotropy = 8; texCache[file] = t; onLoad(t); };
     // หาในโฟลเดอร์ textures ก่อน ถ้าไม่มีจึงหาข้าง index.html
     const loader = new THREE.TextureLoader();
-    loader.load("textures/" + file + "?v=1", done, undefined, () => loader.load(file + "?v=1", done, undefined, () => {}));
+    loader.load("textures/" + file + "?v=3", done, undefined, () => loader.load(file + "?v=3", done, undefined, () => {}));
   };
   const usePhoto = (mat, file) => photo(file, (t) => { mat.map = t; mat.needsUpdate = true; });
   const rad = Math.PI / 180, AXIS_X = new THREE.Vector3(1, 0, 0), AXIS_Y = new THREE.Vector3(0, 1, 0);
