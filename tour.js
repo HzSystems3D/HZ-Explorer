@@ -146,10 +146,11 @@
   const hzPlanets = (sys) => { const zones = Object.keys(window.HZA.THEORY).map((k) => window.HZA.boundsFor(sys, k));
     return sys.planets.filter((p) => { const a = auOf(sys, p); return zones.some((b) => a >= b.min && a <= b.max); }).sort((x, y) => auOf(sys, x) - auOf(sys, y)); };
   const lightYears = (sys) => sys.id === "sol" ? 0 : num((String(sys.dist || "").match(/\d[\d,.]*/) || [])[0]) ?? 1e9;
+  let overviewNext = false;
   function startHZTour() {
     const kind = window.HZA.kind();
-    // เรียงจากใกล้โลกไปไกล แล้วเริ่มที่ระบบที่กำลังดูอยู่ (หรือระบบถัดไปที่มีดาวใน HZ)
-    const all = Object.keys(systemsData).sort((a, b) => lightYears(systemsData[a]) - lightYears(systemsData[b]));
+    // เรียงตามรายการระบบดาวหน้าเว็บ แล้วเริ่มที่ระบบที่กำลังดูอยู่
+    const all = window.hzSortSystems ? window.hzSortSystems(Object.keys(systemsData)) : Object.keys(systemsData);
     const from = Math.max(0, all.indexOf(currentSystemId));
     const queue = [...all.slice(from), ...all.slice(0, from)].filter((k) => hzPlanets(systemsData[k], kind).length);
     if (queue.length) enterTour(queue[0], { queue, n: 0, kind });
@@ -173,7 +174,7 @@
       list.forEach((s) => {
         s.z -= fx.speed * dt;
         if (s.z < 0.05) spawn(s, 1);
-        const tail = s.z + 0.004 + fx.stretch * 0.4;
+        const tail = s.z + 0.004 + fx.stretch * 0.1;
         g.strokeStyle = `rgba(${s.x > 0 ? "205,225,255" : "255,255,255"},${Math.min(1, 1.15 - s.z)})`;
         g.lineWidth = Math.min(3, 0.6 + 0.35 / s.z);
         g.beginPath(); g.moveTo(w / 2 + (s.x / tail) * f, h / 2 + (s.y / tail) * f); g.lineTo(w / 2 + (s.x / s.z) * f, h / 2 + (s.y / s.z) * f); g.stroke();
@@ -465,12 +466,38 @@
     // ---------- ข้ามระบบ: ซูมออก → พุ่ง → ดาวยืดเป็นเส้น → ชะลอเข้าระบบใหม่ ----------
     const systemLine = (n) => { const s = systemsData[hz.queue[n]], ly = lightYears(s);
       return tx(`ระบบที่ ${n + 1}/${hz.queue.length}`, `System ${n + 1}/${hz.queue.length}`) + (ly > 0 && ly < 1e9 ? tx(` • ห่างจากโลก ${s.dist}`, ` • ${s.dist} from Earth`) : "") + tx(` • ดาวใน HZ ${hzPlanets(s, hz.kind).length} ดวง`, ` • ${hzPlanets(s, hz.kind).length} HZ planet(s)`); };
+    const glow = (pos, color, scale) => {
+      const cv = document.createElement("canvas"); cv.width = cv.height = 64;
+      const g = cv.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, "#fff"); gr.addColorStop(0.18, color); gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, depthTest: false, sizeAttenuation: false, blending: THREE.AdditiveBlending }));
+      sp.position.copy(pos); sp.scale.set(scale, scale, 1); scene.add(sp); return sp;
+    };
+    const drop = (o) => { scene.remove(o); o.geometry?.type === "BufferGeometry" && o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); };
+    // หลังวาร์ป: ดูทั้งระบบ 5 วิ (ดาวแม่กลางจอ วงโคจร และจุดดาวเคราะห์) คืนรายการของชั่วคราวไว้จางออกตอนบินเข้า
+    const overview = async () => {
+      const marks = [glow(origin, sys.star.color || "#ffd27a", 0.06)];
+      let rmax = Rs * 20;
+      planets.forEach((o) => {
+        const p = o.group.position, r = Math.hypot(p.x, p.z); rmax = Math.max(rmax, r);
+        const pts = Array.from({ length: 256 }, (_, i) => new THREE.Vector3(Math.cos(i / 256 * Math.PI * 2) * r, p.y, Math.sin(i / 256 * Math.PI * 2) * r));
+        const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.6 }));
+        scene.add(line); marks.push(line, glow(p, "#9cc8ff", 0.022));
+      });
+      const fx = warpFx, D = (rmax * 2.5) / Math.min(1, camera.aspect);
+      const seat = (a) => { camera.position.set(Math.cos(a) * D * 0.82, D * 0.57, Math.sin(a) * D * 0.82); look.copy(origin); };
+      await animate(t, 5, (k) => { if (fx) { fx.speed = 0.02; fx.stretch = 0; fx.cv.style.opacity = 1 - ease(Math.min(1, k / 0.2)); } seat(1.2 + k * 0.25); render(); }, true);
+      fx?.remove();
+      return marks;
+    };
+
     // พุ่งเร็ว 5 วิ → ดาวยืดเป็นเส้น 5 วิ → ชะลอ 5 วิ
     const warpRun = async () => {
       const fx = createWarp();
       window.HZSound?.warp(15);
       const ahead = look.clone().sub(camera.position), from = camera.position.clone();
-      await animate(t, 5, (k) => { fx.cv.style.opacity = Math.min(1, k * 4); fx.speed = 0.05 + 1.2 * k * k; camera.position.copy(from).addScaledVector(ahead, k * k * 3); render(); }, true);
+      await animate(t, 5, (k) => { const a = Math.max(0, (k - 0.4) / 0.6); fx.cv.style.opacity = Math.min(1, k * 5); fx.speed = 0.1 + 1.15 * a * a; camera.position.copy(from).addScaledVector(ahead, k * k * 3); render(); }, true);
       await animate(t, 5, (k) => { fx.stretch = ease(Math.min(1, k * 1.6)); fx.speed = 1.25 + 1.0 * k; }, true);
       await animate(t, 5, (k) => { const slow = ease(k); fx.stretch = 1 - slow; fx.speed = 2.25 * Math.pow(1 - slow, 2) + 0.02; }, true);
       return fx;
@@ -480,9 +507,14 @@
       await slide(0, 1);
       const next = hz.queue[hz.n + 1];
       say(tx("กำลังเดินทางไปยังระบบ ", "Travelling to ") + systemsData[next].name, systemLine(hz.n + 1) + tx("  •  ภาพวาร์ปเป็นเอฟเฟกต์จำลอง", "  •  The warp is a visual effect"));
-      // ซูมออกจากดาวที่กำลังชม
-      const c = look.clone(), rel = camera.position.clone().sub(c);
-      await animate(t, 2.5, (k) => { camera.position.copy(rel).multiplyScalar(Math.pow(12, k * k)).add(c); render(); }, true);
+      // ถอยออกจนดาวเคราะห์ที่เพิ่งชมกลายเป็นจุดขาวเรืองแสง
+      const c = look.clone(), rel = camera.position.clone().sub(c), dot = glow(c, "#dbeafe", 0.03);
+      await animate(t, 4, (k) => { camera.position.copy(rel).multiplyScalar(Math.pow(600, ease(k))).add(c); dot.material.opacity = ease(Math.max(0, (k - 0.5) / 0.4)); render(); }, true);
+      // หันหน้าออกจากระบบดาว
+      const dist = camera.position.distanceTo(c), d0 = look.clone().sub(camera.position).normalize();
+      const q = new THREE.Quaternion().setFromUnitVectors(d0, c.clone().setY(0).normalize());
+      await animate(t, 2.5, (k) => { const turn = new THREE.Quaternion().slerp(q, ease(k)); look.copy(camera.position).add(d0.clone().applyQuaternion(turn).multiplyScalar(dist)); render(); }, true);
+      drop(dot);
       await warpRun();
       startTour(next, 0, { ...hz, n: hz.n + 1, arriving: true });
     };
@@ -490,11 +522,12 @@
     const arrive = async (o) => {
       t.phase = "arrive"; syncNav();
       say(tx("กำลังเข้าสู่ระบบ ", "Arriving at ") + sys.name, systemLine(hz.n));
-      const c = o.group.position, rel = o.view.clone().sub(c), fx = warpFx;
-      await animate(t, 3, (k) => {
-        if (fx) { fx.speed = 0.02; fx.stretch = 0; fx.cv.style.opacity = 1 - ease(Math.min(1, k / 0.3)); }
-        camera.position.copy(rel).multiplyScalar(Math.pow(40, 1 - ease(k))).add(c); look.copy(c); render(); }, true);
-      fx?.remove(); t.arriving = false; t.started = true; t.from.copy(c); t.phase = "view"; syncNav();
+      const marks = await overview(), c = o.group.position;
+      say(tx("กำลังเดินทางไปยัง", "Heading to ") + o.p.name, "");
+      toPlanet = true;
+      await fly(8, o.view, c, 0, (k) => marks.forEach((m) => (m.material.opacity = 1 - ease(Math.max(0, (k - 0.5) / 0.4)))));
+      toPlanet = false; marks.forEach(drop);
+      t.arriving = false; t.started = true; t.from.copy(c); t.phase = "view"; syncNav();
     };
 
     // ---------- ดาวฤกษ์ ----------
@@ -576,8 +609,8 @@
           t.locked = true; nav.style.display = "none";
           t.phase = "warp"; caption.style.display = "none";
           const fx = await warpRun();
+          overviewNext = true;
           startTour(k);
-          fx.cv.style.transition = "opacity 1s"; fx.cv.style.opacity = 0; setTimeout(() => fx.remove(), 1000);
         };
       });
       el("button", BTN, "สิ้นสุดการนำชม", row).onclick = exitTour;
@@ -670,6 +703,11 @@
     // ---------- ลำดับการนำชม ----------
     let i = 0;
     if (intro) await animate(t, intro, () => render()); // รอให้ดำจางหมดก่อนเริ่ม
+    if (overviewNext) {
+      overviewNext = false; t.phase = "arrive"; syncNav();
+      say(tx("กำลังเข้าสู่ระบบ ", "Arriving at ") + sys.name, "");
+      (await overview()).forEach(drop);
+    }
     while (tour === t) {
       t.index = i; syncNav();
       try {
