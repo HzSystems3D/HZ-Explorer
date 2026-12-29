@@ -207,7 +207,7 @@
       const face = view.clone().sub(group.position), az = Math.atan2(face.x, face.z) + 0.35;
       let moonReach = 0;
       (p._moons || []).slice(0, 5).forEach((m, n) => {
-        const mr = m.realRadiusEarth ? size * m.realRadiusEarth / R : size * (m.sizeMult || 0.1), d = size * m.distMult, an = az + [1.35, -1.35, 1.9, -1.9, 0.9][n];
+        const mr = m.realRadiusEarth ? size * m.realRadiusEarth / R : size * (m.sizeMult || 0.1), d = m.realKm ? size * m.realKm / (R * 6371) : size * m.distMult, an = az + [1.35, -1.35, 1.9, -1.9, 0.9][n];
         const skin = /ดวงจันทร์|\bmoon\b/i.test(m.name) ? { map: get3DPlanetTexture(m) } : { color: m.color || 0xb8b8b8 };
         const moon = new THREE.Mesh(new THREE.SphereGeometry(mr, 32, 32), new THREE.MeshStandardMaterial({ ...skin, roughness: 1 }));
         moon.position.set(Math.sin(an) * d, 0, Math.cos(an) * d); moon.userData.moon = m; group.add(moon);
@@ -354,7 +354,7 @@
       renderer.render(scene, camera);
       planets.forEach((o) => o.group.children.forEach((c) => {
         const m = c.userData.moon; if (!m) return;
-        const show = t.phase === "view" && zoom > 1.08 && root.style.display !== "none" && camera.position.distanceTo(o.group.position) < o.size * 110;
+        const show = t.phase === "view" && zoom > 1.08 && root.style.display !== "none" && camera.position.distanceTo(o.group.position) < o.size * 600;
         if (!show) { if (c.userData.el) c.userData.el.style.display = "none"; return; }
         if (!c.userData.el) c.userData.el = el("div", "position:absolute;transform:translateX(-50%);color:#cbd5e1;font-size:11px;white-space:nowrap;text-shadow:0 1px 4px #000;", tx(m.name, m.nameEn || (m.name.match(/\(([^)]+)\)/) || [])[1] || m.name), ui);
         c.getWorldPosition(v).project(camera);
