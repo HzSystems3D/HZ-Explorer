@@ -161,7 +161,7 @@
     exitBtn.onclick = exitTour;
     const side = el("div", "position:absolute;right:12px;width:min(34vw,380px);top:24px;bottom:70px;overflow:auto;padding:14px 16px;border-radius:14px;background:rgba(13,17,23,.86);border:1px solid #30363d;color:#e6edf3;font-size:13px;line-height:1.5;pointer-events:auto;display:none;", "", ui);
     if (W < 700) side.style.cssText += "left:12px;width:auto;top:55%;";
-    const showSide = (p, lines) => { clearInterval(tour?.typing); side.innerHTML = ""; el("b", "display:block;font-size:17px;margin-bottom:6px;", p.name, side); (lines || planetInfo(sys, p).split("  •  ")).forEach((line) => el("div", "padding:5px 0;border-top:1px solid #21262d;", line, side)); side.style.display = ""; caption.style.display = "none"; };
+    const showSide = (p, lines) => { clearInterval(tour?.typing); side.innerHTML = ""; if (sys.id !== "sol" && sys.planets.includes(p)) el("span", "float:right;margin-left:8px;padding:3px 10px;border:1px solid #475569;border-radius:8px;background:#161b22;color:#e6edf3;font-size:12px;", tx("พื้นผิวจำลอง", "Simulated surface"), side); el("b", "display:block;font-size:17px;margin-bottom:6px;", p.name, side); (lines || planetInfo(sys, p).split("  •  ")).forEach((line) => el("div", "padding:5px 0;border-top:1px solid #21262d;", line, side)); side.style.display = ""; caption.style.display = "none"; };
     const type = (title, text) => { say(title, ""); const span = caption.lastChild, chars = Array.from(window.TR ? TR(text) : text), rate = Math.max(22, chars.length / 17), t0 = performance.now(), mine = tour, cur = el("span", "margin-left:1px;font-weight:300;", "|", caption); // เคอร์เซอร์ระหว่างพิมพ์
       const id = setInterval(() => { const n = Math.floor((performance.now() - t0) * rate / 1000); if (n > span.textContent.length && n <= chars.length && tour === mine) window.HZSound?.tick(); span.textContent = chars.slice(0, n).join(""); if (n >= chars.length || tour !== mine) { clearInterval(id); cur.remove(); } }, 40); if (mine) mine.typing = id; };
     const say = (title, body) => { clearInterval(tour?.typing); caption.style.display = ""; side.style.display = "none"; caption.innerHTML = ""; el("b", "display:block;font-size:15px;", title, caption); el("span", "", body, caption); };
@@ -182,7 +182,7 @@
     const plasma = createSolarSurfaceMaterial3D(sys.star.color, sol);
     const star = new THREE.Mesh(new THREE.SphereGeometry(Rs, 96, 96), plasma.material);
     const corona = createSolarCoronaMesh3D(Rs, sys.star.color, sol); scene.add(corona);
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 14, 64, 64, 64); r.addColorStop(0, starColor); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }), blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: false }));
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: window.hzGlowTexture(starColor, [[0, 1], [0.22, 1], [1, 0]]), blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: false }));
     halo.scale.set(0.016, 0.016, 1); scene.add(star, halo);
 
     const planets = list.map((p, i) => {
