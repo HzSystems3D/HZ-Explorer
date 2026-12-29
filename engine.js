@@ -1968,25 +1968,27 @@ function buildSolarCorona3D(starRadius, starColorHex, isSolSystem) {
   const isSunLike = Boolean(isSolSystem);
   const outerCol = isSunLike ? new THREE.Color(1.0, 0.64, 0.20) : baseCol.clone().multiplyScalar(0.95);
   const innerCol = isSunLike ? new THREE.Color(1.0, 0.90, 0.62) : baseCol.clone().lerp(new THREE.Color(0xffffff), 0.55);
-  const span = starRadius * 4.4;
+  const span = starRadius * 8.0;
   const mat = new THREE.ShaderMaterial({
     uniforms: { t: { value: 0 }, edge: { value: 1.01 }, uOuter: { value: outerCol }, uInner: { value: innerCol } },
     transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
-    vertexShader: `precision highp float; varying vec2 u; void main() { u = (uv - 0.5) * 4.4; vec4 mvCenter = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); mvCenter.xy += position.xy * length(modelMatrix[0].xyz); gl_Position = projectionMatrix * mvCenter; }`,
+    vertexShader: `precision highp float; varying vec2 u; void main() { u = (uv - 0.5) * 8.0; vec4 mvCenter = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); mvCenter.xy += position.xy * length(modelMatrix[0].xyz); gl_Position = projectionMatrix * mvCenter; }`,
     fragmentShader: `
       precision highp float; uniform float t, edge; uniform vec3 uOuter, uInner; varying vec2 u;
       float h(vec3 q) { q = fract(q * 0.3183099 + 0.1); q *= 17.0; return fract(q.x * q.y * q.z * (q.x + q.y + q.z)); }
       float n(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y), mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z); }
       float fbm(vec3 q) { float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * n(q); q *= 2.03; a *= 0.5; } return s; }
       void main() {
-        float r = length(u), d = r - edge, o = max(d, 0.0); vec2 q = u / max(r, 0.001);
-        float reach = 0.02 + smoothstep(0.35, 0.70, fbm(vec3(q * 7.0, d * 5.0 - t * 0.2))) * 0.13;
-        float fuzz = d > 0.0 ? exp(-d / reach) : 0.0;
-        float discMask = smoothstep(0.95, 1.05, r);
-        float a = discMask * (fuzz * (0.14 + smoothstep(0.30, 0.68, fbm(vec3(q * 22.0, d * 14.0 - t * 0.5)))) + exp(-o * 3.8) * 0.18) * (1.0 - smoothstep(1.45, 2.2, r));
-        vec3 col = mix(uOuter, uInner, exp(-o * 16.0));
-        gl_FragColor = vec4(col, a);
-      }
+        float r = length(u), o = max(r - edge, 0.0); vec2 q = u / max(r, 0.001);
+float rim = exp(-o * 28.0) * 0.75;
+float inner = 0.42 * pow(max(r, 1.0), -5.0);
+float stream = smoothstep(0.35, 0.75, fbm(vec3(q * 4.0, o * 0.6 - t * 0.03)));
+float outer = 0.22 * pow(max(r, 1.0), -2.6) * (0.35 + 1.3 * stream);
+float fine = 0.75 + 0.5 * fbm(vec3(q * 18.0, o * 6.0 - t * 0.25));
+float a = smoothstep(0.96, 1.03, r) * (rim + (inner + outer) * fine) * (1.0 - smoothstep(2.2, 3.9, r));
+vec3 col = mix(uOuter, uInner, exp(-o * 5.0)); col = mix(col, vec3(1.0), exp(-o * 22.0) * 0.6);
+gl_FragColor = vec4(col, clamp(a, 0.0, 1.0));
+}
     `
   });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(span, span), mat);
