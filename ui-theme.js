@@ -55,10 +55,17 @@ window.addEventListener("load", () => setTimeout(() => {
     if (tourBtn.parentElement !== document.body) {
       document.body.appendChild(tourBtn); tourBtn.id = "btn-tour-float";
     }
-    tourBtn.style.cssText = "";
+    const hiddenNow = tourBtn.style.visibility; tourBtn.style.cssText = ""; if (hiddenNow) tourBtn.style.setProperty("visibility", hiddenNow, "important");
     const r = cam.getBoundingClientRect();
-    if (r.height) [["bottom", innerHeight - r.bottom], ["height", r.height], ["right", innerWidth - r.left + 10]].forEach(([k, v]) => tourBtn.style.setProperty(k, v + "px", "important"));
+    if (r.height) [["bottom", innerHeight - r.bottom], ["height", r.height / 2], ["right", innerWidth - r.left + 10]].forEach(([k, v]) => tourBtn.style.setProperty(k, v + "px", "important"));
     tourBtn.hidden = getComputedStyle(cam).display === "none";
   }, 500);
   setStarfieldMode(false);
+})();
+
+// แผงข้อมูลดาวยาวลงมาทับปุ่มมุมขวาล่าง อ่านได้ง่ายขึ้น • ปุ่มทัวร์/ผู้ชมเตี้ยลง
+(function () {
+  const style = document.createElement("style");
+  style.textContent = "#planet-drawer{bottom:16px!important;max-height:none!important;z-index:60!important}#btn-tour-float,#btn-free-float{min-height:0!important;padding-top:0!important;padding-bottom:0!important}";
+  document.head.appendChild(style);
 })();
