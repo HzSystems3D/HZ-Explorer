@@ -74,6 +74,22 @@
     src.buffer = buf; src.connect(f).connect(audio.destination); src.start(audio.currentTime + 0.2);
   }
 
+  // ไล่สีวงกลมแบบคำนวณทีละพิกเซล (canvas บน iPad ทำให้เกิดจุดสีเพี้ยนตรงส่วนจาง)
+  window.hzGlowTexture = (color, stops) => {
+    const n = 256, data = new Uint8Array(n * n * 4), base = new THREE.Color(color);
+    const rgb = [base.r, base.g, base.b].map((v) => Math.round(v * 255));
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const d = Math.min(1, Math.hypot(x - 127.5, y - 127.5) / 127.5);
+      let i = 1; while (i < stops.length - 1 && stops[i][0] < d) i++;
+      const a = stops[i - 1], b = stops[i], k = Math.max(0, Math.min(1, (d - a[0]) / (b[0] - a[0] || 1)));
+      const mix = (p, q) => p + (q - p) * k, ca = a[2] ? [255, 255, 255] : rgb, cb = b[2] ? [255, 255, 255] : rgb;
+      data.set([mix(ca[0], cb[0]), mix(ca[1], cb[1]), mix(ca[2], cb[2]), mix(a[1], b[1]) * 255], (y * n + x) * 4);
+    }
+    const tex = new THREE.DataTexture(data, n, n, THREE.RGBAFormat);
+    tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
+    return tex;
+  };
+
   function open(startId) {
     if (box) return;
     const div = (css, html, parent) => { const d = document.createElement("div"); d.style.cssText = css; d.innerHTML = html || ""; parent.appendChild(d); return d; };
@@ -96,23 +112,9 @@
     const vel = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), pos = new THREE.Vector3(), tmp = new THREE.Vector3(), prev = new THREE.Vector3(), stick = { x: 0, y: 0 }, keys = {};
     let lock = null, lockRange = 0, lift = 0, watch = false, hz = null, hzKind = "cons", spinRate = 0, sky = null;
 
-    const glare = (color) => {
-      const c = document.createElement("canvas"); c.width = c.height = 256;
-      const g = c.getContext("2d"), col = new THREE.Color(color), rgb = [col.r, col.g, col.b].map((v) => Math.round(v * 255)).join(",");
-      const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-      [[0, "rgba(255,255,255,1)"], [0.06, `rgba(255,255,255,.8)`], [0.14, `rgba(${rgb},.38)`], [0.4, `rgba(${rgb},.09)`], [1, `rgba(${rgb},0)`]].forEach(([s, v]) => r.addColorStop(s, v));
-      g.fillStyle = r; g.fillRect(0, 0, 256, 256);
-      return new THREE.CanvasTexture(c);
-    };
+    const glare = (color) => window.hzGlowTexture(color, [[0, 1, 1], [0.06, 0.8, 1], [0.14, 0.38], [0.4, 0.09], [1, 0]]);
 
-    const limbGlow = (color) => {
-      const c = document.createElement("canvas"); c.width = c.height = 512;
-      const g = c.getContext("2d"), col = new THREE.Color(color), rgb = [col.r, col.g, col.b].map((v) => Math.round(v * 255)).join(",");
-      const r = g.createRadialGradient(256, 256, 0, 256, 256, 256); // ขอบดาวอยู่ที่ 0.5 ของรัศมีภาพ
-      [[0, `rgba(${rgb},.85)`], [0.5, `rgba(${rgb},.85)`], [0.55, `rgba(${rgb},.5)`], [0.65, `rgba(${rgb},.2)`], [0.8, `rgba(${rgb},.06)`], [1, `rgba(${rgb},0)`]].forEach(([s, v]) => r.addColorStop(s, v));
-      g.fillStyle = r; g.fillRect(0, 0, 512, 512);
-      return new THREE.CanvasTexture(c);
-    };
+    const limbGlow = (color) => window.hzGlowTexture(color, [[0, 0.85], [0.5, 0.85], [0.55, 0.5], [0.65, 0.2], [0.8, 0.06], [1, 0]]);
     // วงโคจร: คำนวณจุดเทียบกับดาวทุกเฟรม (ความละเอียดสูงใกล้ดาว) เส้นจึงนิ่งและผ่านกลางดาวพอดี
     const ORBIT_N = 4096;
     const drawOrbit = (b) => {
@@ -246,7 +248,7 @@
     const move = () => { halt(); watch = false; };
 
     const icon = (name, color = "#fff") => `<i class="fa-solid fa-${name}" style="color:${color};margin-right:7px"></i>`;
-    btn(icon("xmark") + L("ออก", "Exit"), bar, close);
+    btn(icon("xmark") + L("ออก", "Exit"), bar, leave);
     let hzOn = false, hzRange = "";
     function drawHZ() {
       if (hz) { scene.remove(hz); hz.geometry.dispose(); hz.material.dispose(); hz = null; }
@@ -279,12 +281,33 @@
       const near = bodies.filter((b) => b.a).sort((m, n) => pos.distanceTo(m.obj.position) - pos.distanceTo(n.obj.position))[0];
       const pl = target?.a ? target : target?.parent || follow?.parent || (follow?.a ? follow : near);
       if (!pl) return;
-      const half = Math.tan(Math.PI / 6) * Math.min(1, innerWidth / innerHeight), d = (pl.a * (1 + pl.e) * 1.35) / half;
+      const half = Math.tan(Math.PI / 6) * Math.min(1, innerWidth / innerHeight), d = (Math.max(...bodies.filter((b) => b.a).map((b) => b.a * (1 + (b.e || 0)))) * 1.15) / half;
       watch = true; trip = follow = lock = null; target = pl;
       pos.set(0, d * 0.87, d * 0.5); yaw = 0; pitch = -Math.atan2(0.87, 0.5);
     });
     const camIcon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" style="display:inline-block;vertical-align:-4px;margin-right:7px"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
     let shooting = false;
+    let bg = typeof hzBg !== "undefined" && hzBg === "real" ? "real" : typeof hzBg !== "undefined" && !hzBg ? "black" : "stars", realSky = null;
+    const BG = () => ({ real: L("ทางช้างเผือก", "Milky Way"), stars: L("ดาวประปราย", "Sparse stars"), black: L("สีดำ", "Black") });
+    const bgWrap = div("position:relative;margin-left:auto", "", bar);
+    const bgButton = btn("", bgWrap, () => (bgMenu.hidden = !bgMenu.hidden));
+    const bgMenu = div("position:absolute;right:0;top:46px;min-width:180px;background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:6px", "", bgWrap);
+    bgMenu.hidden = true;
+    const bgItems = Object.keys(BG()).map((key) => [key, btn("", bgMenu, () => { bg = key; bgMenu.hidden = true; applyBg(); }, "display:block;width:100%;margin:3px 0;")]);
+    function applyBg() {
+      if (bg === "real" && !realSky && window.buildRealSky && scene) {
+        realSky = window.buildRealSky(); realSky.scale.setScalar(4e4);
+        realSky.traverse((o) => { o.frustumCulled = false; o.renderOrder = -2; if (o.material) { o.material.depthTest = false; o.material.depthWrite = false; } });
+        scene.add(realSky);
+        scene.onBeforeRender = (r, sc, cam) => { realSky.position.copy(cam.position); realSky.updateMatrixWorld(true); };
+      }
+      if (realSky) realSky.visible = bg === "real";
+      if (sky) sky.visible = bg === "stars";
+      bgButton.innerHTML = icon("image") + L("พื้นหลัง", "Background");
+      bgItems.forEach(([key, el]) => (el.textContent = (key === bg ? "✓ " : "") + BG()[key]));
+    }
+    bgButton.innerHTML = icon("image") + L("พื้นหลัง", "Background");
+    setTimeout(applyBg, 0);
     btn(camIcon + L("ถ่ายรูป", "Photo"), bar, () => {
       if (shooting) return; shooting = true; menu.hidden = true;
       shutter();
@@ -332,7 +355,7 @@
       if (trip) trip.free = true; else stop();
     };
     cv.onpointerup = cv.onpointercancel = () => (drag = null);
-    const onKey = (e) => { keys[e.code] = e.type === "keydown"; if (e.code === "Escape") close(); else if (/^(Key[WASDQE])$/.test(e.code)) move(); };
+    const onKey = (e) => { keys[e.code] = e.type === "keydown"; if (e.code === "Escape") leave(); else if (/^(Key[WASDQE])$/.test(e.code)) move(); };
     const onSize = () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
     addEventListener("keydown", onKey); addEventListener("keyup", onKey); addEventListener("resize", onSize);
 
@@ -463,6 +486,15 @@
       info.innerHTML = `${L("ห่างจากดาวฤกษ์", "Distance from star")} ${fmt(pos.length())} AU<br>${L("ความเร็ว", "Speed")} ${fmt(speed)} ${L("AU/วิ", "AU/s")} (≈ ${times} ${L("เท่าแสง", "× light speed")})<br>${L("ลากจอเพื่อหันมุมมอง • แตะชื่อดาวเพื่อบินไป", "Drag to look • Tap a name to fly there")}${orbit}${spin}${hzRange ? "<br>" + hzRange : ""}`;
     }
 
+    function leave() {
+      if (document.getElementById("ff-veil")) return;
+      const veil = document.createElement("div"); veil.id = "ff-veil";
+      veil.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#000"; document.body.appendChild(veil);
+      veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, fill: "forwards" });
+      setTimeout(() => {
+        try { close(); } finally { veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }); setTimeout(() => veil.remove(), 260); }
+      }, 250);
+    }
     function close() {
       cancelAnimationFrame(raf);
       removeEventListener("keydown", onKey); removeEventListener("keyup", onKey); removeEventListener("resize", onSize);
@@ -492,8 +524,8 @@
         }, 250);
       }; document.body.appendChild(b);
     }
-    const label = L("โหมดผู้ชม", "Viewer mode");
-    if (b.textContent !== label) b.textContent = label;
+    const label = '<i class="fa-solid fa-eye" style="margin-right:7px"></i>' + L("โหมดผู้ชม", "Viewer mode");
+    if (b.dataset.label !== label) { b.dataset.label = label; b.innerHTML = label; }
     const s = getComputedStyle(tour), r = tour.getBoundingClientRect();
     b.style.cssText = `position:fixed;z-index:${s.zIndex};bottom:${innerHeight - r.bottom}px;height:${r.height}px;right:${innerWidth - r.left + 10}px;padding:0 18px;background:${s.backgroundColor};color:#fff;border:${s.border};border-radius:${s.borderRadius};font-size:15px;font-weight:700`;
     b.style.visibility = s.visibility; b.hidden = tour.hidden;
