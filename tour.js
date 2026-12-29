@@ -158,34 +158,61 @@
   window.startHZTour = startHZTour;
 
   // ฉากวาร์ป: ผืนผ้าใบแยกต่างหาก จึงเล่นต่อเนื่องได้ระหว่างสลับระบบดาว
-  function createWarp() {
-    warpFx?.remove();
-    const cv = el("canvas", "position:fixed;inset:0;width:100%;height:100%;z-index:299;pointer-events:none;opacity:0;");
-    const g = cv.getContext("2d"), spawn = (s, z) => { const a = Math.random() * Math.PI * 2, r = 0.04 + Math.random() * 0.9; s.x = Math.cos(a) * r; s.y = Math.sin(a) * r; s.z = z; return s; };
-    const list = Array.from({ length: 750 }, () => spawn({}, 0.05 + Math.random() * 0.95));
-    const fx = { speed: 0.02, stretch: 0, cv };
-    let prev = performance.now(), raf = 0;
-    const tick = (now) => {
-      const dt = tour && tour.paused ? 0 : Math.min(0.05, Math.max(0, now - prev) / 1000); prev = now;
-      const w = cv.clientWidth, h = cv.clientHeight;
-      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-      g.fillStyle = "#010309"; g.fillRect(0, 0, w, h);
-      const f = Math.max(w, h) * 0.28; g.lineCap = "round";
-      list.forEach((s) => {
-        s.z -= fx.speed * dt;
-        if (s.z < 0.05) spawn(s, 1);
-        const tail = s.z + 0.004 + fx.stretch * 0.1;
-        g.strokeStyle = `rgba(${s.x > 0 ? "205,225,255" : "255,255,255"},${Math.min(1, 1.15 - s.z)})`;
-        g.lineWidth = Math.min(3, 0.6 + 0.35 / s.z);
-        g.beginPath(); g.moveTo(w / 2 + (s.x / tail) * f, h / 2 + (s.y / tail) * f); g.lineTo(w / 2 + (s.x / s.z) * f, h / 2 + (s.y / s.z) * f); g.stroke();
-      });
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    fx.remove = () => { cancelAnimationFrame(raf); cv.remove(); if (warpFx === fx) warpFx = null; };
-    return (warpFx = fx);
-  }
+  // ดาวพื้นหลังชุดเดียวตลอดการเดินทาง: เป็นจุดตอนหยุด และยืดเป็นเส้นตอนวาร์ป
+  let skyCarry = null;
+  function makeStarField(scene, camera, sky) {
+    const dirs = [], R = 5000, v = new THREE.Vector3();
+    sky.traverse((o) => { // ใช้ดาวของท้องฟ้าเดิมเป็นหลัก
+      if (!o.isPoints) return;
+      const at = o.geometry.getAttribute("position"), step = Math.max(1, Math.floor(at.count / 1200));
+      for (let i = 0; i < at.count; i += step) dirs.push(v.fromBufferAttribute(at, i).applyQuaternion(sky.quaternion).normalize().clone());
+      o.visible = false;
+    });
+    for (let i = 0; i < 1800; i++) { const z = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = Math.sqrt(1 - z * z); dirs.push(new THREE.Vector3(r * Math.cos(a), z, r * Math.sin(a))); }
+    const N = Math.min(dirs.length, 4500), head = new Float32Array(N * 3), line = new Float32Array(N * 6), c1 = new Float32Array(N * 3), c2 = new Float32Array(N * 6);
+    for (let i = 0; i < N; i++) { const b = 0.3 + 0.7 * Math.random() ** 2, col = [b * 0.9, b * 0.95, b]; c1.set(col, i * 3); c2.set([0, 0, 0, ...col], i * 6); }
+    const geo = (p, c) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); return g; };
+    const flat = { vertexColors: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending };
+    const points = new THREE.Points(geo(head, c1), new THREE.PointsMaterial({ ...flat, size: 1.7 * Math.min(devicePixelRatio, 2), sizeAttenuation: false }));
+    const lines = new THREE.LineSegments(geo(line, c2), new THREE.LineBasicMaterial(flat));
+    [points, lines].forEach((o) => { o.frustumCulled = false; o.renderOrder = -9; scene.add(o); });
 
+    const axis = new THREE.Vector3(0, 0, -1), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), w = new Float32Array(N), phi = new Float32Array(N);
+    // w = ln tan(θ/2): เมื่อยานเคลื่อนที่ w เพิ่มสม่ำเสมอ ดาวจึงไหลออกจากจุดข้างหน้าแบบมีมิติ
+    const at = (i, k, out) => { const th = 2 * Math.atan(Math.exp(k)), s = Math.sin(th) * R; return out.copy(axis).multiplyScalar(Math.cos(th) * R).addScaledVector(e1, Math.cos(phi[i]) * s).addScaledVector(e2, Math.sin(phi[i]) * s); };
+    const draw = () => {
+      for (let i = 0; i < N; i++) {
+        at(i, w[i], v); head.set([v.x, v.y, v.z], i * 3); line.set([v.x, v.y, v.z], i * 6 + 3);
+        at(i, w[i] - field.stretch * 0.8, v); line.set([v.x, v.y, v.z], i * 6);
+      }
+      points.geometry.attributes.position.needsUpdate = lines.geometry.attributes.position.needsUpdate = true;
+      lines.visible = field.stretch > 0.001;
+    };
+    let prev = performance.now();
+    const field = {
+      stretch: 0, speed: 0,
+      aim(forward) { // ตั้งทิศเดินทาง โดยดาวยังอยู่ตำแหน่งเดิมบนจอ
+        axis.copy(forward).normalize(); e1.set(0, 1, 0).cross(axis); if (e1.lengthSq() < 1e-6) e1.set(1, 0, 0).cross(axis); e1.normalize(); e2.crossVectors(axis, e1);
+        for (let i = 0; i < N; i++) { const d = dirs[i]; w[i] = Math.max(-4, Math.min(3.999, Math.log(Math.tan(Math.acos(Math.max(-1, Math.min(1, d.dot(axis)))) / 2)))); phi[i] = Math.atan2(d.dot(e2), d.dot(e1)); }
+        draw();
+      },
+      step(paused) {
+        const now = performance.now(), dt = paused ? 0 : Math.min(0.05, (now - prev) / 1000); prev = now;
+        points.position.copy(camera.position); lines.position.copy(camera.position);
+        if (!field.speed && !field.stretch) return;
+        for (let i = 0; i < N; i++) { w[i] += field.speed * dt; if (w[i] >= 4) w[i] -= 8; at(i, w[i], v); dirs[i].copy(v).divideScalar(R); }
+        draw();
+      },
+      save() { const inv = camera.quaternion.clone().invert(); return { d: dirs.slice(0, N).map((d) => d.clone().applyQuaternion(inv)), stretch: field.stretch, speed: field.speed }; },
+      load(data) { // วางดาวตำแหน่งเดิมเทียบกับกล้อง จึงไม่เห็นรอยต่อตอนสลับระบบ
+        for (let i = 0; i < Math.min(N, data.d.length); i++) dirs[i].copy(data.d[i]).applyQuaternion(camera.quaternion);
+        field.stretch = data.stretch; field.speed = data.speed;
+        field.aim(v.set(0, 0, -1).applyQuaternion(camera.quaternion));
+      }
+    };
+    field.aim(axis.clone());
+    return field;
+  }
   // กดปุ่มทัวร์: เฟดดำ 0.25 วิ → สร้างหน้าทัวร์ → ดำจางลง 0.25 วิ → เริ่มทัวร์
   function enterTour(id, hz) {
     const veil = el("div", "position:fixed;inset:0;z-index:100000;background:#000;opacity:0;transition:opacity .25s ease;");
@@ -224,6 +251,7 @@
     const list = [...sys.planets].sort((a, b) => auOf(sys, a) - auOf(sys, b));
     const unit = 1000; // 1 AU = 1000 หน่วย: ระยะและขนาดใช้มาตราส่วนเดียวกัน
     const stars = window.buildRealSky(); stars.scale.setScalar(1000); scene.add(stars);
+    const field = makeStarField(scene, camera, stars);
     const Rs = parseStarSolarRadius(sys) * 0.00465047 * unit;
     scene.add(new THREE.AmbientLight(0xffffff, 0.22), new THREE.PointLight(0xfff4e0, 1.7, 0, 0));
     const starColor = sys.star.color || "#ffd27a", sol = sys.id === "sol";
@@ -383,7 +411,7 @@
         look.copy(camera.position).add(d0.clone().applyQuaternion(turn).multiplyScalar(next.distanceTo(camera.position))); render(); }); };
     tags.forEach((g) => { g.el = el("div", "position:absolute;transform:translateX(-50%);color:#fff;font-size:12px;white-space:nowrap;text-shadow:0 1px 4px #000;", g.name, ui); ui.insertBefore(g.el, caption); });
     const render = () => {
-      camera.lookAt(look); stars.position.copy(camera.position);
+      camera.lookAt(look); stars.position.copy(camera.position); field.step(t.paused);
       const now = performance.now() / 1000; plasma.uniforms.t.value = now; star.rotation.y = now * 0.3;
       if (corona.material && corona.material.uniforms) corona.material.uniforms.t.value = now;
       let gap = camera.position.length() - Rs;
@@ -475,57 +503,90 @@
       sp.position.copy(pos); sp.scale.set(scale, scale, 1); scene.add(sp); return sp;
     };
     const drop = (o) => { scene.remove(o); o.geometry?.type === "BufferGeometry" && o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); };
-    // หลังวาร์ป: ดูทั้งระบบ 5 วิ (ดาวแม่กลางจอ วงโคจร และจุดดาวเคราะห์) คืนรายการของชั่วคราวไว้จางออกตอนบินเข้า
-    const overview = async () => {
-      const marks = [glow(origin, sys.star.color || "#ffd27a", 0.06)];
+    // ---------- มาถึงระบบใหม่: ชะลอ → หันขวาเข้าหาระบบ → ดูทั้งระบบตามขนาดจริง ----------
+    const labelLayer = () => { // วงกลมชี้ตำแหน่ง + เส้นโยง + ชื่อ เพราะดาวขนาดจริงเล็กมาก
+      const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("style", "position:absolute;inset:0;width:100%;height:100%;overflow:visible"); ui.insertBefore(svg, caption);
+      const make = (tag, attrs) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, val]) => e.setAttribute(k, val)); svg.appendChild(e); return e; };
+      const items = [{ pos: origin, name: getDisplayStarName(sys) }, ...planets.map((o) => ({ pos: o.group.position, name: getDisplayPlanetName(o.p) }))].map((it) => ({ ...it,
+        ring: make("circle", { r: 7, fill: "none", stroke: "#93c5fd", "stroke-width": 1.2 }), line: make("path", { fill: "none", stroke: "#93c5fd", "stroke-width": 1 }),
+        text: make("text", { fill: "#fff", "font-size": 13 }) }));
+      items.forEach((it) => (it.text.textContent = window.TR ? TR(it.name) : it.name));
+      return {
+        update() {
+          const used = [];
+          items.forEach((it) => {
+            v.copy(it.pos).project(camera);
+            const on = v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1, x = (v.x + 1) * W / 2, y = (1 - v.y) * H / 2;
+            [it.ring, it.line, it.text].forEach((e) => (e.style.display = on ? "" : "none"));
+            if (!on) return;
+            const width = it.text.getComputedTextLength() + 6; let lx = x + 26, ly = y - 22;
+            while (used.some((r) => lx < r.x + r.w && lx + width > r.x && Math.abs(ly - r.y) < 17)) ly -= 18;
+            used.push({ x: lx, y: ly, w: width });
+            it.ring.setAttribute("cx", x); it.ring.setAttribute("cy", y);
+            it.line.setAttribute("d", `M${x + 5} ${y - 5}L${lx - 3} ${ly - 4}`);
+            it.text.setAttribute("x", lx); it.text.setAttribute("y", ly);
+          });
+        },
+        remove: () => svg.remove()
+      };
+    };
+    const arrivalFlight = async () => {
       let rmax = Rs * 20;
-      planets.forEach((o) => {
+      const marks = planets.map((o) => {
         const p = o.group.position, r = Math.hypot(p.x, p.z); rmax = Math.max(rmax, r);
         const pts = Array.from({ length: 256 }, (_, i) => new THREE.Vector3(Math.cos(i / 256 * Math.PI * 2) * r, p.y, Math.sin(i / 256 * Math.PI * 2) * r));
-        const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.6 }));
-        scene.add(line); marks.push(line, glow(p, "#9cc8ff", 0.022));
+        const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.6 }));
+        scene.add(l); return l;
       });
-      const fx = warpFx, D = (rmax * 2.5) / Math.min(1, camera.aspect);
-      const seat = (a) => { camera.position.set(Math.cos(a) * D * 0.82, D * 0.57, Math.sin(a) * D * 0.82); look.copy(origin); };
-      await animate(t, 5, (k) => { if (fx) { fx.speed = 0.02; fx.stretch = 0; fx.cv.style.opacity = 1 - ease(Math.min(1, k / 0.2)); } seat(1.2 + k * 0.25); render(); }, true);
-      fx?.remove();
+      const D = (rmax * 2.5) / Math.min(1, camera.aspect);
+      const seat = (a) => new THREE.Vector3(Math.cos(a) * D * 0.82, D * 0.57, Math.sin(a) * D * 0.82);
+      const end = seat(1.2), start = end.clone().multiplyScalar(6), len = end.length(), side = 38 * Math.PI / 180;
+      const aimAt = (angle) => { const dir = end.clone().negate().normalize().applyAxisAngle(UP, angle); look.copy(camera.position).addScaledVector(dir, len); };
+      camera.position.copy(start); aimAt(side); camera.lookAt(look); // ระบบอยู่ทางขวานอกจอเล็กน้อย
+      if (skyCarry) { field.load(skyCarry); skyCarry = null; }
+      render(); // วาดเฟรมแรกทันที ไม่ให้มีจอดำคั่น
+      window.HZSound?.warp(7);
+      const speed0 = field.speed, stretch0 = field.stretch;
+      await animate(t, 4.5, (k) => { const s = 1 - Math.pow(1 - k, 3); camera.position.lerpVectors(start, end, s); aimAt(side);
+        field.stretch = stretch0 * (1 - ease(k)); field.speed = speed0 * (1 - k) * (1 - k); render(); }, true);
+      field.stretch = field.speed = 0;
+      await animate(t, 2.8, (k) => { aimAt(side * (1 - ease(k))); render(); }, true);
+      const labels = labelLayer();
+      await animate(t, 7, (k) => { camera.position.copy(seat(1.2 + ease(k) * 0.3)); look.copy(origin); render(); labels.update(); }, true);
+      labels.remove();
       return marks;
     };
-
-    // พุ่งเร็ว 5 วิ → ดาวยืดเป็นเส้น 5 วิ → ชะลอ 5 วิ
-    const warpRun = async () => {
-      const fx = createWarp();
-      window.HZSound?.warp(15);
-      const ahead = look.clone().sub(camera.position), from = camera.position.clone();
-      await animate(t, 5, (k) => { const a = Math.max(0, (k - 0.4) / 0.6); fx.cv.style.opacity = Math.min(1, k * 5); fx.speed = 0.1 + 1.15 * a * a; camera.position.copy(from).addScaledVector(ahead, k * k * 3); render(); }, true);
-      await animate(t, 5, (k) => { fx.stretch = ease(Math.min(1, k * 1.6)); fx.speed = 1.25 + 1.0 * k; }, true);
-      await animate(t, 5, (k) => { const slow = ease(k); fx.stretch = 1 - slow; fx.speed = 2.25 * Math.pow(1 - slow, 2) + 0.02; }, true);
-      return fx;
+    // ออกจากระบบ: ถอยจนระบบเหลือเป็นจุดแสง → หันออก → เร่งความเร็ว ดาวพื้นหลังยืดเป็นเส้น
+    const departSystem = async () => {
+      const c = look.clone(), rel = camera.position.clone().sub(c), dot = glow(c, "#dbeafe", 0.03);
+      window.HZSound?.warp(12);
+      await animate(t, 4, (k) => { camera.position.copy(rel).multiplyScalar(Math.pow(600, ease(k))).add(c); dot.material.opacity = ease(Math.max(0, (k - 0.5) / 0.4)); render(); }, true);
+      const dist = camera.position.distanceTo(c), d0 = look.clone().sub(camera.position).normalize();
+      const q = new THREE.Quaternion().setFromUnitVectors(d0, c.clone().setY(0).normalize());
+      await animate(t, 2.5, (k) => { const turn = new THREE.Quaternion().slerp(q, ease(k)); look.copy(camera.position).add(d0.clone().applyQuaternion(turn).multiplyScalar(dist)); render(); }, true);
+      drop(dot);
+      field.aim(look.clone().sub(camera.position));
+      await animate(t, 3.5, (k) => { field.stretch = ease(k); field.speed = 3 * k * k; render(); }, true);
+      await animate(t, 2, () => render(), true);
+      skyCarry = field.save();
     };
     const warpOut = async () => {
       t.phase = "warp"; t.beacon = null; syncNav();
       await slide(0, 1);
       const next = hz.queue[hz.n + 1];
       say(tx("กำลังเดินทางไปยังระบบ ", "Travelling to ") + systemsData[next].name, systemLine(hz.n + 1) + tx("  •  ภาพวาร์ปเป็นเอฟเฟกต์จำลอง", "  •  The warp is a visual effect"));
-      // ถอยออกจนดาวเคราะห์ที่เพิ่งชมกลายเป็นจุดขาวเรืองแสง
-      const c = look.clone(), rel = camera.position.clone().sub(c), dot = glow(c, "#dbeafe", 0.03);
-      await animate(t, 4, (k) => { camera.position.copy(rel).multiplyScalar(Math.pow(600, ease(k))).add(c); dot.material.opacity = ease(Math.max(0, (k - 0.5) / 0.4)); render(); }, true);
-      // หันหน้าออกจากระบบดาว
-      const dist = camera.position.distanceTo(c), d0 = look.clone().sub(camera.position).normalize();
-      const q = new THREE.Quaternion().setFromUnitVectors(d0, c.clone().setY(0).normalize());
-      await animate(t, 2.5, (k) => { const turn = new THREE.Quaternion().slerp(q, ease(k)); look.copy(camera.position).add(d0.clone().applyQuaternion(turn).multiplyScalar(dist)); render(); }, true);
-      drop(dot);
-      await warpRun();
+      await departSystem();
       startTour(next, 0, { ...hz, n: hz.n + 1, arriving: true });
     };
-    // ชะลอความเร็ว เส้นดาวหดกลับเป็นจุด แล้วเข้าหาดาวดวงแรกของระบบใหม่
+    // ชะลอความเร็ว แล้วเข้าหาดาวดวงแรกของระบบใหม่
     const arrive = async (o) => {
       t.phase = "arrive"; syncNav();
       say(tx("กำลังเข้าสู่ระบบ ", "Arriving at ") + sys.name, systemLine(hz.n));
-      const marks = await overview(), c = o.group.position;
+      const marks = await arrivalFlight(), c = o.group.position;
       say(tx("กำลังเดินทางไปยัง", "Heading to ") + o.p.name, "");
       toPlanet = true;
-      await fly(8, o.view, c, 0, (k) => marks.forEach((m) => (m.material.opacity = 1 - ease(Math.max(0, (k - 0.5) / 0.4)))));
+      await fly(8, o.view, c, 0, (k) => marks.forEach((m) => (m.material.opacity = 0.6 * (1 - ease(Math.max(0, (k - 0.5) / 0.4))))));
       toPlanet = false; marks.forEach(drop);
       t.arriving = false; t.started = true; t.from.copy(c); t.phase = "view"; syncNav();
     };
@@ -608,7 +669,7 @@
         el("button", BTN, "เดินทางไปยังระบบ " + systemsData[k].name, row).onclick = async () => {
           t.locked = true; nav.style.display = "none";
           t.phase = "warp"; caption.style.display = "none";
-          const fx = await warpRun();
+          await departSystem();
           overviewNext = true;
           startTour(k);
         };
@@ -706,7 +767,7 @@
     if (overviewNext) {
       overviewNext = false; t.phase = "arrive"; syncNav();
       say(tx("กำลังเข้าสู่ระบบ ", "Arriving at ") + sys.name, "");
-      (await overview()).forEach(drop);
+      (await arrivalFlight()).forEach(drop);
     }
     while (tour === t) {
       t.index = i; syncNav();
