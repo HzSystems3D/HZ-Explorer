@@ -23,8 +23,16 @@ window.buildRealSky = function () {
     else { v.addScaledVector(pole, -v.dot(pole) * (0.8 + Math.random() * 0.2)); if (Math.random() < 0.35) v.addScaledVector(centre, Math.random() * 0.9); band.push(v.normalize()); }
   }
   points(faint, 1.2, 0.45); points(band, 1, 0.28);
-  [[-9, 1, 5.5, 1], [1, 2.5, 3.5, 0.8], [2.5, 7, 2.4, 0.6]].forEach(([lo, hi, size, shade]) =>
+  [[-9, 1, 2.8, 0.85], [1, 2.5, 2.1, 0.65], [2.5, 7, 1.6, 0.5]].forEach(([lo, hi, size, shade]) =>
     points(window.HZ_BRIGHT.filter((s) => s[3] >= lo && s[3] < hi).map((s) => eq(s[0], s[1])), size, shade));
+  // ดาวกะพริบ: สุ่มตำแหน่ง จังหวะ และความเร็วต่างกัน
+  const tw = faint.filter(() => Math.random() < 0.09), phase = tw.map(() => Math.random() * 100);
+  const tg = new THREE.BufferGeometry(); tg.setFromPoints(tw); tg.setAttribute("phase", new THREE.Float32BufferAttribute(phase, 1));
+  const tm = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: false, blending: THREE.AdditiveBlending,
+    uniforms: { uT: { value: 0 }, uS: { value: 2.2 * Math.min(devicePixelRatio, 2) } },
+    vertexShader: "attribute float phase; uniform float uT, uS; varying float a; void main(){ a = pow(0.5 + 0.5 * sin(uT * (0.8 + fract(phase) * 2.2) + phase), 3.0); gl_PointSize = uS; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: "varying float a; void main(){ float d = 1.0 - smoothstep(0.25, 0.5, length(gl_PointCoord - 0.5)); gl_FragColor = vec4(vec3(0.75) * a * d, 1.0); }" });
+  const blink = new THREE.Points(tg, tm); blink.onBeforeRender = () => { tm.uniforms.uT.value = performance.now() / 1000; }; add(blink);
   add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.ShaderMaterial(Object.assign({ side: THREE.BackSide,
     uniforms: { uPole: { value: pole }, uCentre: { value: centre } },
     vertexShader: "varying vec3 q; void main(){ q = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
