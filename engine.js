@@ -784,6 +784,31 @@ const CONFIRMED_EXOMOON_CANDIDATES = [
   { match: /epsilon\s*eri/i, probability: 74, count: 3, knownEarthRadii: null }
 ];
 
+// รูปพื้นผิวดาวบริวารจากยานอวกาศ ใช้ร่วมกันทั้งหน้าปกติ ทัวร์ และผิวดาว (ดู TEXTURE_CREDITS.txt)
+const HZ_MOON_PHOTOS = ["moon", "phobos", "deimos", "io", "europa", "ganymede", "callisto", "enceladus", "rhea", "titan", "miranda", "titania", "oberon", "triton", "proteus"];
+const hzMoonCache = {};
+function hzMoonMap(moon, onLoad) {
+  const id = String((moon && moon.id) || "").toLowerCase();
+  if (!HZ_MOON_PHOTOS.includes(id)) return;
+  let entry = hzMoonCache[id];
+  if (!entry) {
+    entry = hzMoonCache[id] = { texture: null, waiting: [] };
+    const file = `tex_${id}.jpg?v=3`, loader = new THREE.TextureLoader();
+    const done = (t) => { t.anisotropy = 8; entry.texture = t; entry.waiting.splice(0).forEach((f) => f(t)); };
+    loader.load("textures/" + file, done, undefined, () => loader.load(file, done, undefined, () => {}));
+  }
+  if (!onLoad) return entry.texture;
+  if (entry.texture) onLoad(entry.texture); else entry.waiting.push(onLoad);
+}
+function hzSkinMoon(material, moon) {
+  hzMoonMap(moon, (t) => {
+    material.map = t;
+    // โฟบอสและดีมอสมืดมาก จึงเพิ่มความสว่างให้มองเห็น
+    material.color.setScalar(/^(phobos|deimos)$/.test(moon.id) ? 2.6 : 1);
+    material.needsUpdate = true;
+  });
+}
+
 function getMoonDisplayRadius(planetRadius, planetEarthR, moon) {
   if (moon.hasKnownRadius && moon.realRadiusEarth > 0 && planetEarthR > 0) {
     if (isRealisticScale) return planetRadius * (moon.realRadiusEarth / planetEarthR);
@@ -2819,7 +2844,15 @@ function draw2DPlanetMoons(sx, sy, sizeScreen, p, rawRealRadiusScreen) {
       ctx2D.save(); ctx2D.beginPath(); ctx2D.arc(sx, sy, orbitR, 0, Math.PI * 2);
       ctx2D.strokeStyle = "rgba(203, 213, 225, 0.24)"; ctx2D.lineWidth = 0.7; ctx2D.setLineDash([2, 3]); ctx2D.stroke(); ctx2D.restore();
     }
-    ctx2D.save(); ctx2D.beginPath(); ctx2D.arc(mx, my, mRadius, 0, Math.PI * 2); ctx2D.fillStyle = m.color || "#cbd5e1"; ctx2D.fill(); ctx2D.restore();
+    ctx2D.save(); ctx2D.beginPath(); ctx2D.arc(mx, my, mRadius, 0, Math.PI * 2); ctx2D.fillStyle = m.color || "#cbd5e1"; ctx2D.fill();
+    const photo = mRadius >= 3 && hzMoonMap(m);
+    if (!photo) hzMoonMap(m, () => {});
+    else {
+      const img = photo.image;
+      ctx2D.clip();
+      ctx2D.drawImage(img, img.width / 4, 0, img.width / 2, img.height, mx - mRadius, my - mRadius, mRadius * 2, mRadius * 2);
+    }
+    ctx2D.restore();
     if (showLabels && orbitR >= 22) {
       ctx2D.save(); ctx2D.fillStyle = "rgba(203, 213, 225, 0.78)"; ctx2D.font = "9px Sarabun, sans-serif"; ctx2D.textAlign = "center";
       ctx2D.fillText(m.name, mx, my + mRadius + 10); ctx2D.restore();
@@ -3353,7 +3386,8 @@ function build3DScene() {
       p._moons.forEach(m => {
         const mPivot = new THREE.Group(); mPivot.rotation.z = m.inc || 0;
         const mRadius = Math.max(0.0006, getMoonDisplayRadius(baseSize, p._parsedEarthR || 1, m));
-        const mMesh = new THREE.Mesh(new THREE.SphereGeometry(mRadius, 16, 16), new THREE.MeshStandardMaterial({ color: m.color || "#cbd5e1", roughness: 0.85, metalness: 0.05 }));
+        const mMesh = new THREE.Mesh(new THREE.SphereGeometry(mRadius, 32, 32), new THREE.MeshStandardMaterial({ color: m.color || "#cbd5e1", roughness: 0.85, metalness: 0.05 }));
+        hzSkinMoon(mMesh.material, m);
         const mOrbitR = getMoonOrbitRadius(baseSize, p._parsedEarthR || 1, m, isRealisticScale ? realSize : undefined);
         mMesh.position.set(Math.cos(m.angle) * mOrbitR, 0, Math.sin(m.angle) * mOrbitR);
         mPivot.add(mMesh); pivot.add(mPivot); moonMeshes.push({ data: m, pivot: mPivot, mesh: mMesh, orbitR: mOrbitR });
