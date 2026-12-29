@@ -270,20 +270,61 @@
     dust.geometry.dispose(); owned.push(dust.material);
     return { group, path, dispose: () => { owned.forEach((o) => o.dispose()); kit.dispose(); } };
   };
-  // ทัวร์: หินรอบเส้นทางกล้อง ใช้สเกลเดียวกับฉากดาวเคราะห์ (track(d) = ตำแหน่งบนเส้นทางที่ระยะ d)
-  window.buildBeltPatch = function (track, from, to, rockUnit, count) {
+  // ทัวร์: วงแหวนหินครบรอบ กระจายสม่ำเสมอ (แบ่งช่องมุมเท่า ๆ กันแล้วสุ่มภายในช่อง จึงไม่กระจุก)
+  window.buildBeltRing = function (radius) {
     const kit = createKit(), rand = rng(777), group = new THREE.Group(), owned = [];
     kit.material.uniforms.ambient.value = 0.16;
-    const list = Array.from({ length: count }, (_, i) => {
-      const k = rockUnit * (1 + Math.pow(rand(), 4) * 16), q = rand() * Math.PI * 2, off = 3 + k * 3 + Math.pow(rand(), 0.7) * 30;
-      const pos = track(from + rand() * (to - from)), side = new THREE.Vector3(pos.x, 0, pos.z).normalize();
-      pos.addScaledVector(side, Math.cos(q) * off); pos.y += Math.sin(q) * off * 0.6;
-      return makeRock(rand, pos, k, 2.72, i % 6);
+    kit.material.uniforms.farLimit.value = 1100; // ไกลกว่านี้เห็นเป็นฝุ่นเท่านั้น
+    // count = จำนวนรอบวง, ขนาด min–max, ระยะห่างจากเส้นทางกล้องด้านข้าง near–far
+    [[36, 14, 22, 90, 210, 4], [100, 6, 10, 50, 200, 3], [420, 1.4, 3.4, 22, 200, 2]].forEach(([count, min, max, near, far, level]) => {
+      const list = Array.from({ length: count }, (_, i) => {
+        const a = ((i + rand() * 0.7) / count) * Math.PI * 2, k = min + rand() * (max - min);
+        const r = radius + (rand() < 0.5 ? -1 : 1) * (near + rand() * (far - near));
+        return makeRock(rand, new THREE.Vector3(Math.cos(a) * r, (rand() + rand() - 1) * 75, Math.sin(a) * r), k, 2.72, Math.floor((a / (Math.PI * 2)) * 12) % 12);
+      });
+      addRocks(kit, group, list, level, 2, owned);
     });
-    addRocks(kit, group, list, 2, 3, owned);
     const start = performance.now(), tick = () => (kit.material.uniforms.time.value = (performance.now() - start) / 1000);
     group.children.forEach((m) => (m.onBeforeRender = tick));
-    return { group, dispose: () => { owned.forEach((o) => o.dispose()); kit.dispose(); } };
+    const p = new Float32Array(14000 * 3);
+    for (let i = 0; i < 14000; i++) {
+      const a = rand() * Math.PI * 2, r = radius + (rand() + rand() - 1) * 260;
+      p.set([Math.cos(a) * r, (rand() + rand() - 1) * 60, Math.sin(a) * r], i * 3);
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(p, 3));
+    const dust = new THREE.PointsMaterial({ color: 0xa8998a, size: 1.2, sizeAttenuation: false, transparent: true, opacity: 0.55, depthWrite: false });
+    group.add(new THREE.Points(geo, dust)); owned.push(geo, dust);
+
+    // วาดเฉพาะก้อนที่อยู่ในมุมมอง (เผื่อขอบ 10%) และไม่ไกลเกินระยะที่มองเห็น
+    const sets = group.children.filter((m) => m.isInstancedMesh).map((mesh) => {
+      mesh.frustumCulled = false;
+      const attrs = [mesh.instanceMatrix, ...["tint", "size", "spin"].map((n) => mesh.geometry.getAttribute(n))];
+      return { mesh, attrs, src: attrs.map((a) => a.array.slice()), total: mesh.count, key: "" };
+    });
+    const frustum = new THREE.Frustum(), proj = new THREE.Matrix4(), ball = new THREE.Sphere();
+    const cull = (camera) => {
+      camera.updateMatrixWorld();
+      proj.copy(camera.projectionMatrix); proj.elements[0] /= 1.1; proj.elements[5] /= 1.1;
+      frustum.setFromProjectionMatrix(proj.multiply(camera.matrixWorldInverse));
+      sets.forEach((set) => {
+        const [m, , size] = set.src, seen = [];
+        for (let i = 0; i < set.total; i++) {
+          ball.center.set(m[i * 16 + 12], m[i * 16 + 13], m[i * 16 + 14]);
+          ball.radius = Math.max(size[i * 3], size[i * 3 + 1], size[i * 3 + 2]) * 1.4;
+          if (ball.center.distanceTo(camera.position) < 1100 && frustum.intersectsSphere(ball)) seen.push(i);
+        }
+        const key = seen.join();
+        if (key === set.key) return; // ชุดเดิม ไม่ต้องส่งข้อมูลให้ GPU ใหม่
+        set.key = key;
+        set.attrs.forEach((a, n) => {
+          const w = a.itemSize;
+          seen.forEach((i, at) => a.array.set(set.src[n].subarray(i * w, i * w + w), at * w));
+          a.needsUpdate = true;
+        });
+        set.mesh.count = seen.length;
+      });
+    };
+    return { group, cull, dispose: () => { owned.forEach((o) => o.dispose()); kit.dispose(); } };
   };
   window.buildSystemBelt = buildSystemBelt;
 })();
