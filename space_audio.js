@@ -1,26 +1,67 @@
-// เสียงบรรยากาศอวกาศ เล่นไฟล์ lobby_calm.mp3 วนต่อเนื่องด้วย Web Audio
+// เพลงบรรยากาศ: หน้าหลักเล่น lobby_calm.mp3 โหมดผู้ชมและทัวร์เล่น explore_organ.mp3
 (function () {
   let ctx = null, master = null, on = false;
   const VOLUME = 0.5;
+  // end = จุดวนกลับ (ทุกไฟล์เผื่อหัวท้ายไว้ด้านละ 1 วินาที ให้วนไร้รอยต่อ)
+  const tracks = {
+    lobby: { file: "lobby_calm.mp3", end: 193 },
+    explore: { file: "explore_organ.mp3", end: 181 }, // โหมดผู้ชมและโหมดทัวร์
+  };
+
+  // เลือกเพลงตามหน้าที่กำลังเปิดอยู่
+  const scene = () => (document.body.classList.contains("hz-touring") || document.getElementById("ff-root") ? "explore" : "lobby");
+
+  function load(name) {
+    const track = tracks[name];
+    if (track.gain) return;
+    track.gain = ctx.createGain();
+    track.gain.gain.value = 0;
+    track.gain.connect(master);
+    fetch(track.file)
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((data) => new Promise((ok, fail) => ctx.decodeAudioData(data, ok, fail)))
+      .then((buffer) => {
+        track.buffer = buffer;
+        mix();
+      })
+      .catch((e) => console.warn("โหลดเสียงไม่ได้", e));
+  }
+
+  // เฟดสลับเพลง: เพลงของหน้านั้นดังขึ้น อีกเพลงเบาลงแล้วหยุด เข้าครั้งใหม่จะเริ่มจากต้นเพลง
+  let current = null;
+  function mix() {
+    if (!ctx) return;
+    const name = scene(), t = ctx.currentTime;
+    load(name);
+    Object.entries(tracks).forEach(([key, track]) => {
+      if (!track.gain) return;
+      const active = key === name;
+      if (active && track.buffer && !track.source) {
+        const source = ctx.createBufferSource();
+        source.buffer = track.buffer;
+        source.loop = true;
+        source.loopStart = 1;
+        source.loopEnd = track.end;
+        source.connect(track.gain);
+        source.start(0, 1);
+        track.source = source;
+      }
+      if (current !== name || active) track.gain.gain.setTargetAtTime(active ? 1 : 0, t, 0.7);
+      if (active) { clearTimeout(track.stopping); track.stopping = 0; }
+      else if (track.source && !track.stopping) {
+        track.stopping = setTimeout(() => { track.source.stop(); track.source = null; track.stopping = 0; }, 4000);
+      }
+    });
+    current = name;
+  }
+  setInterval(mix, 300);
 
   function build() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain();
     master.gain.value = 0;
     master.connect(ctx.destination);
-    fetch("lobby_calm.mp3")
-      .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-      .then((data) => new Promise((ok, fail) => ctx.decodeAudioData(data, ok, fail)))
-      .then((buffer) => {
-        const source = ctx.createBufferSource();
-        source.buffer = buffer;
-        source.loop = true;
-        source.loopStart = 1;   // ไฟล์เผื่อหัวท้ายไว้ด้านละ 1 วินาที ให้วนไร้รอยต่อ
-        source.loopEnd = 193;
-        source.connect(master);
-        source.start(0, 1);
-      })
-      .catch((e) => console.warn("โหลดเสียงไม่ได้", e));
+    mix();
   }
 
   function setOn(value, button) {
