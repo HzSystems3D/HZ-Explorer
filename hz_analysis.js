@@ -46,7 +46,7 @@ window.hzListGroup = sys => {
   mode = current;
   return group;
 };
-window.HZA = { THEORY, boundsFor(sys, k) { const old = mode; mode = k; const b = bounds(sys); mode = old; return b; } };
+window.HZA = { THEORY, kind: () => mode, boundsFor(sys, k) { const old = mode; mode = k; const b = bounds(sys); mode = old; return b; } };
 function analyze(sys, p, b) {
   const a = parseFloat(p._resolvedAU || p.realDistAU) || resolvePlanetAU(sys, p);
   const e = Math.min(0.97, p._realEccentricity ?? resolvePlanetOrbitalElements(p).e ?? 0);
@@ -159,7 +159,7 @@ window.addEventListener("load", () => setTimeout(() => {
   document.body.appendChild(list);
   pick.onclick = ev => {
     ev.stopPropagation();
-    list.innerHTML = Object.entries(THEORY).map(([k, v]) => `<button type="button" data-th="${k}" style="display:block;width:100%;text-align:left;margin:3px 0;padding:8px;border-radius:8px;color:#fff;background:${mode === k ? "#047857" : "#0f172a"}">${mode === k ? "✓ " : ""}${v}</button>`).join("") + `<div style="margin-top:8px;padding:6px;border:1px solid #94a3b8;border-radius:10px"><button type="button" data-th="cmp" style="display:block;width:100%;text-align:left;margin:3px 0;padding:8px;border-radius:8px;color:#fff;background:#334155">เปรียบเทียบทั้ง 3 ทฤษฎี</button></div>`;
+    list.innerHTML = Object.entries(THEORY).map(([k, v]) => `<button type="button" data-th="${k}" style="display:block;width:100%;text-align:left;margin:3px 0;padding:8px;border-radius:8px;color:#fff;background:${mode === k ? "#047857" : "#0f172a"}">${mode === k ? "✓ " : ""}${v}</button>`).join("") + `<div style="margin-top:8px;padding:6px;border:1px solid #94a3b8;border-radius:10px"><button type="button" data-th="cmp" style="display:block;width:100%;text-align:center;margin:3px 0;padding:8px;border-radius:8px;color:#fff;background:#334155">เปรียบเทียบทั้ง 3 ทฤษฎี</button><button type="button" data-th="hztour" style="display:block;width:100%;text-align:center;margin:3px 0;padding:8px;border-radius:8px;color:#fff;background:#334155">${window.tx ? tx("ทัวร์เฉพาะดาวใน HZ", "Tour HZ planets only") : "ทัวร์เฉพาะดาวใน HZ"}</button></div>`;
     const r = pick.getBoundingClientRect();
     list.style.top = `${r.bottom + 6}px`; list.style.left = `${Math.max(8, Math.min(r.left - 100, window.innerWidth - 298))}px`;
     list.hidden = !list.hidden;
@@ -169,6 +169,7 @@ window.addEventListener("load", () => setTimeout(() => {
     const k = ev.target.closest("[data-th]")?.dataset.th; if (!k) return;
     list.hidden = true;
     if (k === "cmp") return hzCompare.toggle();
+    if (k === "hztour") return window.startHZTour?.();
     hzCompare.toggle(false); mode = k; applyMode(); render();
   };
   document.addEventListener("click", () => { list.hidden = true; });
