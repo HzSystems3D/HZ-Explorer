@@ -88,7 +88,7 @@ function flash(){
  w.animate([{opacity:1},{opacity:1,offset:0.15},{opacity:0}],{duration:1000,easing:"ease-out",fill:"forwards"});
  setTimeout(()=>w.remove(),1000);
 }
-const cam=document.createElement("button");cam.type="button";cam.title="ถ่ายภาพ";
+const cam=document.createElement("button");cam.type="button";cam.id="btn-shot";cam.title="ถ่ายภาพ";
 cam.innerHTML='<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 cam.style.cssText="position:fixed;right:20px;bottom:28px;z-index:40;width:60px;height:60px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#1e293b;border:1px solid #64748b;color:#fff";
 const capCss=document.createElement("style");
