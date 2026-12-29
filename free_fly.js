@@ -99,6 +99,7 @@
       parent.appendChild(b); return b;
     };
     box = div("position:fixed;inset:0;z-index:9999;background:#000;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden", "", document.body);
+    box.id = "ff-root";
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight); box.appendChild(renderer.domElement);
     const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 1e-6, 1e5); camera.rotation.order = "YXZ";
