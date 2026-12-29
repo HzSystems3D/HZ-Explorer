@@ -1335,8 +1335,8 @@ function exitSurfaceView() {
         uniforms: { uPole: { value: eq(192.86, 27.13) }, uCentre: { value: eq(266.4, -28.94) }, uOp: { value: 0 } },
         vertexShader: "varying vec3 q; void main(){ q = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
         fragmentShader: `uniform vec3 uPole, uCentre; uniform float uOp; varying vec3 q;
-          float h(vec3 p){ return fract(sin(dot(p, vec3(12.99, 78.23, 37.72))) * 43758.55); }
-          float n(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+          float h(vec3 p){ p = fract(p * 0.3183099 + 0.1) * 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+          float n(vec3 p){ vec3 i = floor(p), f = p - i; f = f*f*(3.0-2.0*f);
             return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x), mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x), f.y),
                        mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x), mix(h(i+vec3(0,1,1)),h(i+1.0),f.x), f.y), f.z); }
           float fbm(vec3 p){ return 0.5*n(p) + 0.25*n(p*2.1) + 0.15*n(p*4.3) + 0.1*n(p*9.0); }
@@ -1345,7 +1345,7 @@ function exitSurfaceView() {
             float band = exp(-b*b / (0.012 + 0.03 * pow(c, 4.0)));
             float cloud = pow(fbm(d * 9.0), 2.0) * 2.2, dust = smoothstep(0.42, 0.68, fbm(d * 14.0 + 5.0)) * exp(-b*b / 0.003);
             float v = band * cloud * (0.45 + 1.1 * pow(c, 3.0)) * (1.0 - 0.75 * dust);
-            gl_FragColor = vec4(mix(vec3(0.28, 0.5, 1.0), vec3(0.55, 0.72, 1.0), pow(c, 3.0)), v * uOp * 0.45);
+            gl_FragColor = vec4(mix(vec3(0.28, 0.5, 1.0), vec3(0.55, 0.72, 1.0), pow(c, 3.0)), clamp(v * uOp * 0.45, 0.0, 1.0));
           }`
       }));
       heavens.add(galaxy);
