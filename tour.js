@@ -395,7 +395,9 @@
         const step = (x) => ease(Math.max(0, Math.min(1, x)));
         const sunward = step((s - 6.3) / 1.4) * (1 - step((s - 12.3) / 1.4));
         look.lerp(new THREE.Vector3(0, 0, 0), sunward);
-        camera.position.y += 480 * sunward;
+        camera.position.y += 220 * sunward; // บินต่ำเหนือแถบ หินใกล้ ๆ ไหลผ่านให้เห็นว่ากำลังบิน
+        const rock = belt.group.children.find((m) => m.isInstancedMesh);
+        if (rock) rock.material.uniforms.ambient.value = 0.07 + 0.3 * sunward; // แสงเติมให้เห็นหินที่ย้อนแสง
       };
       t.belt = belt;
       pose(0, 0); render();
