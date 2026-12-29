@@ -160,19 +160,19 @@
   // ฉากวาร์ป: ผืนผ้าใบแยกต่างหาก จึงเล่นต่อเนื่องได้ระหว่างสลับระบบดาว
   // ดาวพื้นหลังชุดเดียวตลอดการเดินทาง: เป็นจุดตอนหยุด และยืดเป็นเส้นตอนวาร์ป
   let skyCarry = null;
-  function makeStarField(scene, camera, sky) {
+  function makeStarField(scene, camera, sky, calm) {
     const pixel = 1;
     const dirs = [], R = 5000, v = new THREE.Vector3();
     sky.visible = false; // ใช้พื้นหลังแบบโหมดอิสระแทน
     for (let i = 0; i < 1800; i++) { const z = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = Math.sqrt(1 - z * z); dirs.push(new THREE.Vector3(r * Math.cos(a), z, r * Math.sin(a))); }
-    const N = dirs.length, head = new Float32Array(N * 3), line = new Float32Array(N * 6), c2 = new Float32Array(N * 6);
+    const N = dirs.length, fresh = new Uint8Array(N), bright = new Float32Array(N * 3).fill(1), head = new Float32Array(N * 3), line = new Float32Array(N * 6), c2 = new Float32Array(N * 6);
     for (let i = 0; i < N; i++) c2.set([0, 0, 0, 0.61, 0.64, 0.69], i * 6);
     const dotCanvas = document.createElement("canvas"); dotCanvas.width = dotCanvas.height = 32;
     const dc = dotCanvas.getContext("2d"); dc.fillStyle = "#fff"; dc.beginPath(); dc.arc(16, 16, 15, 0, 7); dc.fill();
     const geo = (p, c) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); if (c) g.setAttribute("color", new THREE.BufferAttribute(c, 3)); return g; };
     const flat = { depthTest: false, depthWrite: false, transparent: false, blending: THREE.AdditiveBlending };
     const DOT = 1.5; // จุดกลมเล็ก
-    const points = new THREE.Points(geo(head), new THREE.PointsMaterial({ ...flat, color: 0x9ca3af, map: new THREE.CanvasTexture(dotCanvas), alphaTest: 0.5, size: DOT, sizeAttenuation: false }));
+    const points = new THREE.Points(geo(head, bright), new THREE.PointsMaterial({ ...flat, color: 0x9ca3af, vertexColors: true, map: new THREE.CanvasTexture(dotCanvas), alphaTest: 0.5, size: DOT, sizeAttenuation: false }));
     const lines = new THREE.LineSegments(geo(line, c2), new THREE.LineBasicMaterial({ ...flat, vertexColors: true }));
     [points, lines].forEach((o) => { o.frustumCulled = false; o.renderOrder = -10; scene.add(o); });
 
@@ -180,11 +180,13 @@
     // w = ln tan(θ/2): เมื่อยานเคลื่อนที่ w เพิ่มสม่ำเสมอ ดาวจึงไหลออกจากจุดข้างหน้าแบบมีมิติ
     const at = (i, k, out) => { const c = Math.max(-1, Math.min(1, k)), s = Math.sqrt(1 - c * c) * R; return out.copy(axis).multiplyScalar(c * R).addScaledVector(e1, Math.cos(phi[i]) * s).addScaledVector(e2, Math.sin(phi[i]) * s); };
     const draw = () => {
-      const STEP = 14, S = Math.floor(N / STEP); // มีเส้นเฉพาะทุกดวงที่ 14
-      for (let i = 0; i < N; i++) { at(i, w[i], v); head.set([v.x, v.y, v.z], i * 3); }
+      const STEP = calm ? 6 : 14, LEN = calm ? 0.17 : 0.3, S = Math.floor(N / STEP); // มีเส้นเฉพาะบางดวง
+      for (let i = 0; i < N; i++) { at(i, w[i], v); head.set([v.x, v.y, v.z], i * 3); bright.fill(fresh[i] ? shown : 1, i * 3, i * 3 + 3); }
+      points.geometry.attributes.color.needsUpdate = true;
       for (let j = 0; j < S; j++) {
         const i = j * STEP; line.set([head[i * 3], head[i * 3 + 1], head[i * 3 + 2]], j * 6 + 3);
-        at(i, w[i] + field.stretch * 0.3, v); line.set([v.x, v.y, v.z], j * 6);
+        const a = Math.acos(w[i]), tail = !calm ? w[i] + field.stretch * LEN : fresh[i] || a >= 1.25 ? w[i] : Math.cos(a * (1 - 0.24 * Math.min(1, field.stretch)));
+        at(i, tail, v); line.set([v.x, v.y, v.z], j * 6);
       }
       points.geometry.attributes.position.needsUpdate = lines.geometry.attributes.position.needsUpdate = true;
       lines.visible = field.stretch > 0.001;
@@ -192,7 +194,7 @@
       const k = Math.min(1, field.stretch);
       points.material.size = DOT * (1 + 0.9 * k) * pixel;
     };
-    let prev = performance.now();
+    let prev = performance.now(), shown = 0; // shown: ความสว่างของดาวที่เข้ามาแทน (โผล่ตอนใกล้หยุด)
     const field = {
       stretch: 0, speed: 0,
       aim(forward) { // ตั้งทิศเดินทาง โดยดาวยังอยู่ตำแหน่งเดิมบนจอ
@@ -205,13 +207,21 @@
         points.position.copy(camera.position); lines.position.copy(camera.position);
         const reach = Math.max(100, camera.near * 4) / R; points.scale.setScalar(reach); lines.scale.setScalar(reach);
         if (!field.speed && !field.stretch) { if (points.material.size !== DOT) draw(); return; }
-        for (let i = 0; i < N; i++) { w[i] -= field.speed * dt * 0.25; if (w[i] < -1) w[i] += 2; at(i, w[i], v); dirs[i].copy(v).divideScalar(R); }
+        for (let i = 0; i < N; i++) {
+          if (calm) { // ขยับเฉียงออกเล็กน้อย; ดวงที่พ้นจอย้ายไปด้านหน้าแบบซ่อนไว้ ค่อยโผล่ตอนใกล้หยุด
+            const a = Math.acos(w[i]); if (a >= 1.25) continue;
+            const b = a + field.speed * dt * 0.04 * Math.sin(a);
+            if (b >= 1.25) { w[i] = 1 - Math.random() * (1 - Math.cos(1.25)); fresh[i] = 1; } else w[i] = Math.cos(b);
+          } else { w[i] -= field.speed * dt * 0.25; if (w[i] < -1) w[i] += 2; }
+          at(i, w[i], v); dirs[i].copy(v).divideScalar(R);
+        }
         draw();
       },
-      save() { const inv = camera.quaternion.clone().invert(); return { d: dirs.slice(0, N).map((d) => d.clone().applyQuaternion(inv)), stretch: field.stretch, speed: field.speed }; },
+      reveal(k) { shown = k; draw(); if (k >= 1) { fresh.fill(0); shown = 0; } },
+      save() { const inv = camera.quaternion.clone().invert(); return { d: dirs.slice(0, N).map((d) => d.clone().applyQuaternion(inv)), f: fresh.slice(), stretch: field.stretch, speed: field.speed }; },
       load(data) { // วางดาวตำแหน่งเดิมเทียบกับกล้อง จึงไม่เห็นรอยต่อตอนสลับระบบ
         for (let i = 0; i < Math.min(N, data.d.length); i++) dirs[i].copy(data.d[i]).applyQuaternion(camera.quaternion);
-        field.stretch = data.stretch; field.speed = data.speed;
+        fresh.set(data.f); field.stretch = data.stretch; field.speed = data.speed;
         field.aim(v.set(0, 0, -1).applyQuaternion(camera.quaternion));
       }
     };
@@ -256,7 +266,9 @@
     const list = [...sys.planets].sort((a, b) => auOf(sys, a) - auOf(sys, b));
     const unit = 1000; // 1 AU = 1000 หน่วย: ระยะและขนาดใช้มาตราส่วนเดียวกัน
     const stars = window.buildRealSky(); stars.scale.setScalar(1000); scene.add(stars);
-    const field = makeStarField(scene, camera, stars);
+    const calm = !!hz; // ปรับเฉพาะทัวร์ดาวใน HZ
+    const field = makeStarField(scene, camera, stars, calm);
+    let sunGlow = 1; // ความแรงแสงดวงอาทิตย์ตอนมองทั้งระบบ
     const Rs = parseStarSolarRadius(sys) * 0.00465047 * unit;
     scene.add(new THREE.AmbientLight(0xffffff, 0.22), new THREE.PointLight(0xfff4e0, 1.7, 0, 0));
     const starColor = sys.star.color || "#ffd27a", sol = sys.id === "sol";
@@ -437,7 +449,8 @@
           o.dot.material.color.set(0xffffff); o.dot.material.opacity = 1 - near;
           o.dot.scale.setScalar(0.012 + near * 0.02);
         } gap = Math.min(gap, camera.position.distanceTo(o.group.position) - o.size); });
-      halo.visible = !!t.belt || t.phase === "arrive"; // ตอนมาถึง: เห็นแสงดาวแม่ก่อน // แสงจ้าเล็ก ๆ รอบดาวฤกษ์เมื่อมองจากแถบ // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล ยกเว้นตอนชมแถบดาวเคราะห์น้อย
+      if (calm && (t.phase === "warp" || t.phase === "arrive")) halo.material.opacity *= sunGlow;
+      halo.visible = !!t.belt || t.phase === "arrive" || (calm && t.phase === "warp"); // ตอนมาถึง: เห็นแสงดาวแม่ก่อน // แสงจ้าเล็ก ๆ รอบดาวฤกษ์เมื่อมองจากแถบ // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล ยกเว้นตอนชมแถบดาวเคราะห์น้อย
       camera.near = t.belt ? 0.5 : Math.max(1e-5, t.oldBelt ? Math.min(3, gap * 0.3) : gap * 0.3); camera.updateProjectionMatrix(); // ในแถบดาวต้องเห็นหินที่อยู่ใกล้กล้อง
       field.step(t.paused); // หลังตั้งค่า near แล้ว
       ringBelt?.cull(camera);
@@ -463,6 +476,17 @@
       return animate(t, seconds, (k) => { const s = toPlanet ? ease(ease(k)) : ease(k), turn = ease(Math.min(1, k * 1.6)); camera.position.lerpVectors(p0, pos, s); camera.position.y += Math.sin(Math.PI * s) * arc;
         const d1 = target.clone().sub(camera.position), dist = d1.length(), q = new THREE.Quaternion().setFromUnitVectors(d0, d1.normalize());
         look.copy(camera.position).add(d0.clone().applyQuaternion(new THREE.Quaternion().slerp(q, turn)).multiplyScalar(len + (dist - len) * turn)); each?.(s); render(); }, toPlanet);
+    };
+    // ระยะจากดาวลดลงทางเดียว (สเกลลอการิทึม) ความเร็วเป็นศูนย์ทั้งต้นและปลาย จึงไม่ทะลุหรือเลยดาว
+    const approach = (seconds, o, each) => { window.HZSound?.warp(seconds);
+      const c = o.group.position, r0 = camera.position.clone().sub(c), d0 = r0.length(), r1 = o.view.clone().sub(c), d1 = r1.length();
+      const u0 = r0.normalize(), swing = new THREE.Quaternion().setFromUnitVectors(u0, r1.normalize()), f0 = look.clone().sub(camera.position).normalize();
+      return animate(t, seconds, (k) => {
+        const s = k * k * k * (k * (k * 6 - 15) + 10), u = u0.clone().applyQuaternion(new THREE.Quaternion().slerp(swing, ease(Math.min(1, k / 0.65))));
+        camera.position.copy(u).multiplyScalar(Math.exp(Math.log(d0) * (1 - s) + Math.log(d1) * s)).add(c);
+        const to = c.clone().sub(camera.position), dist = to.length(), q = new THREE.Quaternion().setFromUnitVectors(f0, to.normalize());
+        look.copy(camera.position).add(f0.clone().applyQuaternion(new THREE.Quaternion().slerp(q, ease(Math.min(1, k / 0.35)))).multiplyScalar(dist));
+        each?.(k); render(); }, true);
     };
     const around = (a, d) => new THREE.Vector3(Math.sin(a) * d, d * 0.45, Math.cos(a) * d);
 
@@ -519,6 +543,7 @@
     const drop = (o) => { scene.remove(o); o.geometry?.type === "BufferGeometry" && o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); };
     // ---------- มาถึงระบบใหม่: ชะลอ → หันขวาเข้าหาระบบ → ดูทั้งระบบตามขนาดจริง ----------
     const labelLayer = () => { // ◦ ชื่อ แบบโหมดอิสระ; ทับกัน: ดาวใน HZ ก่อน แล้วดวงที่ใกล้กล้องกว่า
+      if (calm) return { update() {}, remove() {} };
       const layer = el("div", "position:absolute;inset:0;overflow:hidden", "", ui); ui.insertBefore(layer, caption);
       const hzSet = new Set(hzPlanets(sys, hzKindNow));
       const items = [{ pos: origin, name: getDisplayStarName(sys), hz: false }, ...planets.map((o) => ({ pos: o.group.position, name: getDisplayPlanetName(o.p), hz: hzSet.has(o.p) }))];
@@ -545,6 +570,8 @@
     const orbitMarks = () => {
       let rmax = Rs * 20;
       const marks = planets.map((o) => {
+        if (calm) { rmax = Math.max(rmax, Math.hypot(o.group.position.x, o.group.position.z));
+          const glint = glow(o.group.position, "#fff1d0", 0.013); glint.material.color.setScalar(1.8); glint.material.opacity = 0; return glint; }
         const p = o.group.position, r = Math.hypot(p.x, p.z); rmax = Math.max(rmax, r);
         const pts = Array.from({ length: 256 }, (_, i) => new THREE.Vector3(Math.cos(i / 256 * Math.PI * 2) * r, p.y, Math.sin(i / 256 * Math.PI * 2) * r));
         const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x4b5563, transparent: true, opacity: 0 }));
@@ -561,6 +588,7 @@
       const place = (a, b, k) => { camera.position.copy(u).multiplyScalar(Math.exp(Math.log(a) * (1 - k) + Math.log(b) * k)); look.copy(origin); };
       const glowSize = (k) => { const size = 0.02 + 0.12 * k; halo.scale.set(size, size, 1); };
       place(far, end.length(), 0); camera.lookAt(look); glowSize(0);
+      sunGlow = 1;
       if (skyCarry) { field.load(skyCarry); skyCarry = null; }
       else { field.aim(origin.clone().sub(camera.position)); field.stretch = 0.7; field.speed = 2; } // ระบบแรก: พุ่งเข้ามาจากอวกาศ
       render(); // วาดเฟรมแรกทันที ไม่ให้มีจอดำคั่น
@@ -569,14 +597,16 @@
       await animate(t, 7, (k) => {
         const slow = ease(Math.min(1, k / 0.55)); // เส้นดาวหดเป็นจุดในช่วงแรก
         field.stretch = stretch0 * (1 - slow); field.speed = speed0 * (1 - slow) * (1 - slow);
+        if (calm) field.reveal(ease(Math.max(0, Math.min(1, (k - 0.5) / 0.4))));
         place(far, end.length(), 1 - Math.pow(1 - k, 2)); glowSize(ease(k));
         marks.forEach((m) => (m.material.opacity = 0.55 * ease(Math.max(0, (k - 0.45) / 0.55)))); // วงโคจรปรากฏเมื่อเข้าใกล้
         render();
       }, true);
       field.stretch = field.speed = 0;
+      if (calm) field.reveal(1);
       const labels = labelLayer();
       say(tx("มาถึงแล้ว: ", "Arrived: ") + getDisplaySystemName(sys), hz ? systemLine(hz.n) : "");
-      await animate(t, 7, (k) => { camera.position.copy(seat(1.2 + ease(k) * 0.3)); look.copy(origin); render(); labels.update(); }, true);
+      await animate(t, calm ? 4 : 7, (k) => { camera.position.copy(seat(1.2 + ease(k) * 0.3)); look.copy(origin); render(); labels.update(); }, true);
       labels.remove();
       return marks;
     };
@@ -589,10 +619,10 @@
       // ระยะเพิ่มแบบลอการิทึม ดาวที่กำลังชมจึงค่อยๆ เล็กลง ไม่หายทันที
       await animate(t, 5, (k) => { const e = ease(k), turn = new THREE.Quaternion().slerp(q, e);
         camera.position.copy(from).applyQuaternion(turn).multiplyScalar(Math.exp(Math.log(d0) * (1 - e) + Math.log(d1) * e)).add(c);
-        look.copy(c).lerp(origin, ease(Math.max(0, (k - 0.5) / 0.5)));
+        look.copy(c).lerp(origin, ease(Math.max(0, (k - 0.5) / 0.5))); sunGlow = ease(k);
         marks.forEach((m) => (m.material.opacity = 0.55 * ease(Math.max(0, (k - 0.5) / 0.5)))); render(); }, true);
       const labels = labelLayer();
-      await animate(t, 5, () => { render(); labels.update(); }, true);
+      await animate(t, calm ? 3 : 5, () => { render(); labels.update(); }, true);
       labels.remove();
       // ถอยไกลออกไป ดาวทุกดวงในระบบเหลือเป็นจุดสว่าง
       const dots = [glow(origin, sys.star.color || "#ffd27a", 0.035), ...planets.map((o) => glow(o.group.position, "#9cc8ff", 0.014))];
@@ -608,7 +638,7 @@
       await animate(t, 3.5, (k) => { const turn = new THREE.Quaternion().slerp(turnQ, ease(k)); look.copy(camera.position).add(f0.clone().applyQuaternion(turn).multiplyScalar(reach)); render(); }, true);
       dots.forEach(drop);
       field.aim(f1);
-      await animate(t, 3.5, (k) => { field.stretch = ease(k); field.speed = 2.4 * k * k; const size = 0.022 + 0.008 * k; beacon.scale.set(size, size, 1); render(); }, true);
+      await animate(t, 3.5, (k) => { sunGlow = 1 - ease(k); field.stretch = ease(k); field.speed = 2.4 * k * k; const size = 0.022 + 0.008 * k; beacon.scale.set(size, size, 1); render(); }, true);
       await animate(t, 2, () => render(), true);
       drop(beacon);
       skyCarry = field.save();
@@ -627,9 +657,9 @@
       say(tx("กำลังเข้าสู่ ", "Approaching ") + getDisplaySystemName(sys), systemLine(hz.n));
       const marks = await arrivalFlight(), c = o.group.position;
       say(tx("กำลังเดินทางไปยัง", "Heading to ") + o.p.name, "");
-      toPlanet = true;
-      await fly(8, o.view, c, 0, (k) => marks.forEach((m) => (m.material.opacity = 0.55 * (1 - ease(Math.max(0, (k - 0.5) / 0.4))))));
-      toPlanet = false; marks.forEach(drop);
+      t.beacon = o;
+      await approach(12, o, (k) => { sunGlow = 1 - ease(Math.max(0, Math.min(1, (k - 0.4) / 0.5))); marks.forEach((m) => (m.material.opacity = 0.55 * (1 - ease(Math.max(0, Math.min(1, (k - 0.3) / 0.4)))))); });
+      t.beacon = null; marks.forEach(drop);
       t.arriving = false; t.started = true; t.from.copy(c); t.phase = "view"; syncNav();
     };
 
@@ -661,9 +691,9 @@
         if (!t.direct) await depart(look.clone(), o.group.position);
         t.direct = false;
         const gap = camera.position.distanceTo(o.view);
-        toPlanet = true;
-        await fly(8, o.view, o.group.position, Math.min(gap * 0.05, 200));
-        toPlanet = false; t.beacon = null; t.started = true; t.from.copy(o.group.position);
+        if (calm) await approach(10, o);
+        else { toPlanet = true; await fly(8, o.view, o.group.position, Math.min(gap * 0.05, 200)); toPlanet = false; }
+        t.beacon = null; t.started = true; t.from.copy(o.group.position);
         clearBelt();
       }
       t.phase = "view";
@@ -954,7 +984,7 @@
     tourMenu = el("div", `position:fixed;z-index:95;right:${Math.max(8, innerWidth - r.right)}px;bottom:${innerHeight - r.top + 8}px;width:${Math.max(220, r.width)}px;padding:8px;border-radius:12px;background:#0d1117;border:1px solid #475569;`);
     const button = ev.currentTarget;
     [["system", tx("ทัวร์ระบบดาวนี้", "Tour this system")], ["hz", tx("ทัวร์ดาวใน HZ", "Tour HZ planets")]].forEach(([kind, name]) => {
-      const b = el("button", BTN + "display:flex;justify-content:space-between;gap:12px;width:100%;margin:3px 0;padding:10px;", "", tourMenu);
+      const b = el("button", BTN + "display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:46px;margin:3px 0;padding:0 12px;line-height:1.6;", "", tourMenu);
       el("span", "", name, b); el("span", "", tourKind === kind ? "✓" : "", b);
       b.type = "button"; b.dataset.hz = "tour-option";
       b.onclick = () => { closeTourMenu(); tourKind = kind; button.innerHTML = tourLabel(); };
