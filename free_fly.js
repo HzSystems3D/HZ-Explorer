@@ -94,7 +94,7 @@
 
     let scene, bodies = [], sys, target = null, trip = null, follow = null, simDays = 0, clock = 0, rate = 0, yaw = 0, pitch = 0, extent = 1, raf, last = performance.now();
     const vel = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), pos = new THREE.Vector3(), tmp = new THREE.Vector3(), prev = new THREE.Vector3(), stick = { x: 0, y: 0 }, keys = {};
-    let lift = 0, watch = false, hz = null, hzKind = "cons", spinRate = 0, sky = null;
+    let lock = null, lockRange = 0, lift = 0, watch = false, hz = null, hzKind = "cons", spinRate = 0, sky = null;
 
     const glare = (color) => {
       const c = document.createElement("canvas"); c.width = c.height = 256;
@@ -114,13 +114,15 @@
       return new THREE.CanvasTexture(c);
     };
     // วงโคจร: คำนวณจุดเทียบกับดาวทุกเฟรม (ความละเอียดสูงใกล้ดาว) เส้นจึงนิ่งและผ่านกลางดาวพอดี
-    const ORBIT_N = 720;
+    const ORBIT_N = 4096;
     const drawOrbit = (b) => {
       const at = b.line.geometry.attributes.position;
-      b.line.position.copy(b.obj.position);
+      b.line.position.copy(pos);
+    const cw = Math.cos(b.w), sw = Math.sin(b.w), px = pos.x * cw - pos.z * sw, pz = -pos.x * sw - pos.z * cw;
+    const near = Math.atan2(pz / (b.a * Math.sqrt(1 - b.e * b.e)), px / b.a + b.e); // จุดบนวงโคจรที่ใกล้กล้อง
       for (let n = 0; n <= ORBIT_N; n++) {
         const u = (2 * n) / ORBIT_N - 1;
-        orbitPoint(b, b.E + Math.PI * u * u * u, tmp).sub(b.obj.position);
+        orbitPoint(b, near + Math.PI * (0.4 * u + 0.6 * u * u * u), tmp).sub(pos);
         at.setXYZ(n, tmp.x, tmp.y, tmp.z);
       }
       at.needsUpdate = true;
@@ -151,7 +153,7 @@
 
     function load(id) {
       scene?.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
-      scene = new THREE.Scene(); bodies = []; labels.innerHTML = ""; follow = trip = target = null; watch = false; vel.set(0, 0, 0); hz = null;
+      scene = new THREE.Scene(); bodies = []; labels.innerHTML = ""; follow = trip = target = lock = null; watch = false; vel.set(0, 0, 0); hz = null;
       sys = systemsData[id];
       const color = sys.star.color || "#ffd27d", R = (num(sys.star.realRadiusSolar) || 1) * RS, M = num(sys.star.mass) || 1;
       const sol = id === "sol";
@@ -235,11 +237,12 @@
     // เดินทางอัตโนมัติ: ถึงเป้าหมายใน 10 วินาทีไม่ว่าใกล้หรือไกล
     function go(b) {
       const d0 = pos.distanceTo(b.obj.position), end = b.radius * (b.a || b.parent ? 2.8 : 5);
-      target = b; follow = null; watch = false;
+      target = b; follow = lock = null; watch = false;
       trip = { t: 0, d0: Math.max(d0, end), end, dir: pos.clone().sub(b.obj.position).normalize() };
     }
-    const stop = () => { trip = null; };
-    const move = () => { trip = null; watch = false; };
+    const halt = () => { if (trip) { lock = target; lockRange = Math.max(pos.distanceTo(target.obj.position) * 3, target.radius * 60); vel.set(0, 0, 0); trip = null; } };
+  const stop = halt;
+    const move = () => { halt(); watch = false; };
 
     const icon = (name, color = "#fff") => `<i class="fa-solid fa-${name}" style="color:${color};margin-right:7px"></i>`;
     btn(icon("xmark") + L("ออก", "Exit"), bar, close);
@@ -276,7 +279,7 @@
       const pl = target?.a ? target : target?.parent || follow?.parent || (follow?.a ? follow : near);
       if (!pl) return;
       const half = Math.tan(Math.PI / 6) * Math.min(1, innerWidth / innerHeight), d = (pl.a * (1 + pl.e) * 1.35) / half;
-      watch = true; trip = follow = null; target = pl;
+      watch = true; trip = follow = lock = null; target = pl;
       pos.set(0, d * 0.87, d * 0.5); yaw = 0; pitch = -Math.atan2(0.87, 0.5);
     });
     const camIcon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" style="display:inline-block;vertical-align:-4px;margin-right:7px"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
@@ -333,18 +336,21 @@
 
     // ความเร็วบินตามระยะ: ใกล้ผิว (ไม่เกิน 4 รัศมี) = 1 รัศมีต่อวินาที • ในระบบดาวบริวารช้าลง 2 เท่า • เขตรอบนอกช้าลง 1.5 เท่า • อวกาศไกลคงเดิม
     function flySpeed(starDist) {
-      let gap = Infinity, cap = Infinity, floor = 0, slow = 1;
+      let gap = Infinity, cap = Infinity, floor = 0, slow = 1, boost = 1;
+    const ramp = (a, b, x) => Math.max(0, Math.min(1, (x - a) / (b - a)));
       const mix = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
       bodies.forEach((b) => {
         const d = pos.distanceTo(b.obj.position), c = b.radius * (1 + 0.8 * Math.max(0, d / b.radius - 4));
         gap = Math.min(gap, Math.max(0, d - b.radius));
         if (c < cap) { cap = c; floor = b.radius; }
         if (b.parent) return;
+      const n = d / b.radius;
+      boost = Math.max(boost, 1 + 0.5 * ramp(4, 7, n) * (1 - ramp(60, 90, n)));
         const k = d / (b.zone || b.radius * 200);
         slow = Math.min(slow, k < 1 ? mix(0.5, 2 / 3, (k - 0.4) / 0.6) : mix(2 / 3, 1, (k - 2) / 6));
       });
       const cruise = Math.max(Math.min(0.1, extent / 10), starDist / 10);
-      return Math.max(floor, Math.min(cap, 2 * Math.min(cruise, gap * 1.2) * slow));
+      return boost * Math.max(floor, Math.min(cap, 2 * Math.min(cruise, gap * 1.2) * slow));
     }
 
     function frame(now) {
@@ -402,7 +408,8 @@
       // เข้าใกล้ดาวดวงไหน กล้องจะเกาะไปกับดวงนั้น (ดาวบริวารมาก่อนดาวเคราะห์)
       if (!trip && !watch) {
         const closest = (list, range) => list.reduce((best, b) => { const k = pos.distanceTo(b.obj.position) / (b.radius * range); return k < best.k ? { k, b } : best; }, { k: 1, b: null }).b;
-        follow = closest(bodies.filter((b) => b.parent), 60) || closest(bodies.filter((b) => b.a), 1500);
+        if (lock && pos.distanceTo(lock.obj.position) > lockRange) lock = null;
+      follow = lock || closest(bodies.filter((b) => b.parent), 60) || closest(bodies.filter((b) => b.a), 1500);
       }
       camera.position.copy(pos);
       sky.position.copy(pos);
