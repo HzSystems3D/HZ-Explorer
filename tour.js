@@ -215,15 +215,10 @@
       });
       return { p, group, mesh, size, view, dot, moonReach };
     });
-    // แถบดาวเคราะห์น้อยอยู่ในฉากเดียวกับดาวเคราะห์ตั้งแต่เริ่ม ระยะจริง สเกลหินแบบเดียวกับโหมดสมจริง (สองชุด = หนาแน่นกว่า)
-    const beltData = (sys._belts || []).find((b) => !b.isKuiper);
-    const rings = !solar || !window.buildSystemBelt ? [] : [0, 0.01].map((d) => {
-      const ring = window.buildSystemBelt({ minAU: (beltData?.minAU || 2.06) + d, maxAU: (beltData?.maxAU || 3.28) - d, radius: (au) => au * unit, speed: 0, gaps: true, rockUnit: Rs * 0.01 });
-      ring.group.children.filter((c) => c.isPoints).forEach((c) => { // ฝุ่นอีกฟากของวงไกลเกินกว่าจะเห็น
-        c.material.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <logdepthbuf_vertex>", "if (-mvPosition.z > 1400.0 + fract(sin(dot(position.xz, vec2(12.9898, 78.233))) * 437.5) * 2600.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n#include <logdepthbuf_vertex>"); };
-      });
-      scene.add(ring.group); return ring;
-    });
+    // วงแถบดาวเคราะห์น้อยอยู่ในฉากเดียวกับดาวเคราะห์ตั้งแต่เริ่มทัวร์ รัศมี 2.72 AU
+    const beltR = 2.72 * unit;
+    const ringBelt = solar && window.buildBeltRing ? window.buildBeltRing(beltR) : null;
+    if (ringBelt) scene.add(ringBelt.group);
     const edge = Math.max(...planets.map((o) => o.group.position.length()));
     const v = new THREE.Vector3(), look = new THREE.Vector3();
     const tags = []; // ไม่แสดงป้ายชื่อในทัวร์
@@ -354,8 +349,8 @@
           o.dot.scale.setScalar(0.012 + near * 0.02);
         } gap = Math.min(gap, camera.position.distanceTo(o.group.position) - o.size); });
       halo.visible = !!t.belt; // แสงจ้าเล็ก ๆ รอบดาวฤกษ์เมื่อมองจากแถบ // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล ยกเว้นตอนชมแถบดาวเคราะห์น้อย
-      rings.forEach((b) => b.step(0.008, true, camera.position.length()));
-      camera.near = t.belt ? 0.05 : Math.max(1e-5, t.oldBelt ? Math.min(3, gap * 0.3) : gap * 0.3); camera.updateProjectionMatrix(); // ในแถบดาวต้องเห็นหินที่อยู่ใกล้กล้อง
+      camera.near = t.belt ? 0.5 : Math.max(1e-5, t.oldBelt ? Math.min(3, gap * 0.3) : gap * 0.3); camera.updateProjectionMatrix(); // ในแถบดาวต้องเห็นหินที่อยู่ใกล้กล้อง
+      ringBelt?.cull(camera);
       renderer.render(scene, camera);
       planets.forEach((o) => o.group.children.forEach((c) => {
         const m = c.userData.moon; if (!m) return;
@@ -390,27 +385,27 @@
     const beltTour = async () => {
       t.phase = "travel"; t.beacon = null;
       await slide(0, 1);
-      clearBelt();
-      const r = 2.72 * unit, a0 = Math.atan2(camera.position.z, camera.position.x);
+      const r = beltR, a0 = Math.atan2(camera.position.z, camera.position.x);
       const track = (d) => new THREE.Vector3(Math.cos(a0 - d / r) * r, 0, Math.sin(a0 - d / r) * r);
-      const belt = window.buildBeltPatch(track, -30, 160, Rs * 0.01, 1500);
-      scene.add(belt.group); t.oldBelt = belt;
       const step = (x) => ease(Math.max(0, Math.min(1, x)));
       const pose = (k, lift) => {
-        const s = k * 20, d = s * 6;
-        camera.position.copy(track(d));
-        look.copy(track(d + 30)); look.y = Math.sin(s * 0.9) * 3;
+        const s = k * 20, d = k * Math.PI * r; // 20 วินาที = ครึ่งวง
+        camera.position.copy(track(d)); camera.position.y = 12;
+        look.copy(track(d + 300)); look.y = Math.sin(s * 0.9) * 8;
         const sunward = step((s - 6.3) / 1.4) * (1 - step((s - 12.3) / 1.4));
         look.lerp(origin, sunward);
-        camera.position.y += 5 * sunward + lift;
+        camera.position.y += 30 * sunward + lift;
       };
-      const entry = track(0), leg = camera.position.distanceTo(entry) / unit;
+      const p0 = camera.position.clone(), l0 = look.clone();
+      pose(0, 0); const entry = camera.position.clone(), aim = look.clone();
+      camera.position.copy(p0); look.copy(l0);
+      const leg = camera.position.distanceTo(entry) / unit;
       say(tx("กำลังเดินทางไปยังแถบดาวเคราะห์น้อย", "Heading to the Asteroid Belt"), tx(`ระยะทาง ${leg.toFixed(3)} AU (ประมาณ ${(leg * 149.6).toFixed(1)} ล้านกิโลเมตร)`, `Distance ${leg.toFixed(3)} AU (about ${(leg * 149.6).toFixed(1)} million km)`));
       if (!t.direct) await depart(look.clone(), entry);
       t.direct = false;
       // ยกขึ้นเหนือระนาบวงโคจร เห็นแถบอยู่ข้างหน้า แล้วค่อยลดระดับเข้าไป
-      toPlanet = true; await fly(10, entry, track(30), Math.min(250, leg * 180)); toPlanet = false;
-      t.started = true; t.phase = "belt"; t.belt = belt;
+      toPlanet = true; await fly(10, entry, aim, 900); toPlanet = false;
+      t.started = true; t.phase = "belt"; t.belt = true;
       pose(0, 0); render();
       showSide({ name: tx("แถบดาวเคราะห์น้อย", "Asteroid Belt") }, BELT()); await slide(1, 0.6);
       window.HZSound?.warp(20);
