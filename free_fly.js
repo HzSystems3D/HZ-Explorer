@@ -1,6 +1,6 @@
 // โหมดบินอิสระ: ฉาก 3 มิติแยก หน่วยในฉาก = AU ขนาดดาวและระยะตามสัดส่วนจริง
 (() => {
-  const RS = 0.00465047, RE = 4.2635e-5, TRIP = 10; // รัศมีดวงอาทิตย์/โลก (AU), เวลาเดินทางอัตโนมัติ (วินาที)
+  const RS = 0.00465047, RE = 4.2635e-5, TRIP = 10, LAP = 180; // LAP = เวลาจริง (วินาที) ที่ดาวเคราะห์วงในสุดใช้โคจร 1 รอบ // รัศมีดวงอาทิตย์/โลก (AU), เวลาเดินทางอัตโนมัติ (วินาที)
   const num = (v) => parseFloat(String(v ?? "").replace(/,/g, "")) || 0;
   const en = () => typeof currentLang !== "undefined" && currentLang === "en";
   const L = (th, eng) => (en() ? eng : th);
@@ -23,7 +23,7 @@
     const bar = div("position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap", "", box);
     const info = div("position:absolute;bottom:14px;left:50%;transform:translateX(-50%);color:#c9d1d9;font-size:12px;text-align:center;white-space:nowrap;pointer-events:none;text-shadow:0 0 4px #000", "", box);
 
-    let scene, bodies = [], sys, target = null, trip = null, follow = null, simDays = 0, rate = 1 / 24, mult = 1, yaw = 0, pitch = 0, extent = 1, raf, last = performance.now();
+    let scene, bodies = [], sys, target = null, trip = null, follow = null, simDays = 0, rate = 0, yaw = 0, pitch = 0, extent = 1, raf, last = performance.now();
     const pos = new THREE.Vector3(), tmp = new THREE.Vector3(), prev = new THREE.Vector3(), stick = { x: 0, y: 0 }, keys = {};
     let lift = 0;
 
@@ -88,6 +88,9 @@
         place(b); extent = Math.max(extent, a * (1 + e));
       });
       extent = extent || R * 40;
+      // ทุกดวงใช้ตัวคูณเวลาเดียวกัน จึงคงสัดส่วนคาบจริง (บัญญัติไตรยางศ์)
+      const periods = bodies.filter((b) => b.a).map((b) => b.period);
+      rate = periods.length ? Math.min(...periods) / LAP : 0; // วันจำลองต่อ 1 วินาที
 
       const lo = num(sys.hzMinAU), hi = num(sys.hzMaxAU);
       if (hi > lo && lo > 0) {
@@ -95,12 +98,11 @@
         hz.rotation.x = -Math.PI / 2; scene.add(hz);
       }
       const stars = new Float32Array(9000);
-      for (let n = 0; n < 9000; n += 3) { tmp.randomDirection().multiplyScalar(5e4); stars.set([tmp.x, tmp.y, tmp.z], n); }
+      for (let n = 0; n < 9000; n += 3) { tmp.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).setLength(5e4); stars.set([tmp.x, tmp.y, tmp.z], n); }
       const sky = new THREE.BufferGeometry(); sky.setAttribute("position", new THREE.BufferAttribute(stars, 3));
       scene.add(new THREE.Points(sky, new THREE.PointsMaterial({ color: 0x9ca3af, size: 1.2, sizeAttenuation: false })));
 
       pos.set(0, extent * 0.6, extent * 1.6); yaw = 0; pitch = -Math.atan2(0.6, 1.6);
-      pick.innerHTML = ""; bodies.forEach((b, i) => pick.add(new Option(tr(b.name), i)));
     }
 
     // เดินทางอัตโนมัติ: ถึงเป้าหมายใน 10 วินาทีไม่ว่าใกล้หรือไกล
@@ -111,18 +113,7 @@
     }
     const stop = () => { trip = null; };
 
-    const sel = "background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:10px;padding:9px;font-size:14px;max-width:190px";
     btn("✕ " + L("ออก", "Exit"), bar, close);
-    const sysPick = document.createElement("select"); sysPick.style.cssText = sel; bar.appendChild(sysPick);
-    Object.keys(systemsData).forEach((k) => sysPick.add(new Option(tr(getDisplaySystemName(systemsData[k]) || k), k)));
-    const pick = document.createElement("select"); pick.style.cssText = sel; bar.appendChild(pick);
-    btn(L("บินไป (10 วิ)", "Fly there (10 s)"), bar, () => go(bodies[pick.value]), "background:#1f6feb;");
-    const speedBtn = btn(L("ความเร็ว", "Speed") + " ×1", bar, () => { mult = mult >= 4 ? 0.25 : mult * 2; speedBtn.textContent = L("ความเร็ว", "Speed") + " ×" + mult; });
-    const timeBtn = btn(L("เวลา: 1 วิ = 1 ชม.", "Time: 1 s = 1 hour"), bar, () => {
-      rate = rate === 0 ? 1 / 24 : rate < 1 ? 1 : 0;
-      timeBtn.textContent = rate === 0 ? L("เวลา: หยุด", "Time: paused") : rate < 1 ? L("เวลา: 1 วิ = 1 ชม.", "Time: 1 s = 1 hour") : L("เวลา: 1 วิ = 1 วัน", "Time: 1 s = 1 day");
-    });
-    sysPick.onchange = () => { load(sysPick.value); go(bodies[0]); };
 
     // จอยสติ๊ก (ซ้ายล่าง) และปุ่มขึ้น/ลง (ขวาล่าง)
     const pad = div("position:absolute;left:24px;bottom:max(40px,env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:#ffffff14;border:1px solid #ffffff40;touch-action:none", "", box);
@@ -183,7 +174,7 @@
       if (!trip && (fwd || side || up)) {
         // ระยะเปิด: ประมาณ 0.1 AU/วิ (ดวงอาทิตย์ถึงโลกราว 10 วิ) เร็วขึ้นเมื่ออยู่ไกล ช้าลงเมื่อเข้าใกล้ดาว
         const cruise = Math.max(Math.min(0.1, extent / 10), starDist / 10);
-        speed = Math.max(1e-6, Math.min(cruise, nearest)) * mult;
+        speed = Math.max(1e-6, Math.min(cruise, nearest));
         tmp.set(side, 0, -fwd).applyQuaternion(camera.quaternion); tmp.y += up;
         if (tmp.lengthSq() > 1) tmp.normalize();
         pos.addScaledVector(tmp, speed * dt); speed *= tmp.length();
@@ -194,6 +185,8 @@
         if (d < min) pos.sub(b.obj.position).setLength(min).add(b.obj.position);
       });
 
+      // เข้าใกล้ดาวเคราะห์ดวงไหน กล้องจะเกาะไปกับดวงนั้น ไม่ให้ดาววิ่งหนี
+      if (!trip && !follow) follow = bodies.find((b) => b.a && pos.distanceTo(b.obj.position) < b.radius * 60) || null;
       camera.position.copy(pos);
       nearest = Infinity; bodies.forEach((b) => (nearest = Math.min(nearest, pos.distanceTo(b.obj.position) - b.radius)));
       camera.near = Math.max(1e-7, nearest * 0.2); camera.far = 2e5; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
@@ -211,8 +204,11 @@
         if (show) b.tag.style.transform = `translate(${(tmp.x + 1) * innerWidth / 2 - 4}px,${(1 - tmp.y) * innerHeight / 2 - 8}px)`;
       });
       const c = speed * 499.005, fmt = (v) => (v >= 0.01 ? v.toFixed(3) : v.toExponential(1));
+      const body = (follow || target), days = (v) => +v.toFixed(v < 10 ? 2 : 0);
+      const lap = (v) => { const sec = v / rate; return sec < 3600 ? `${(sec / 60).toFixed(1)} ${L("นาที", "min")}` : `${(sec / 3600).toFixed(1)} ${L("ชั่วโมง", "h")}`; };
+      const orbit = body?.a && rate ? `<br>${tr(body.name)}: ${L("คาบจริง", "real period")} ${days(body.period)} ${L("วัน", "days")} → ${L("ในแบบจำลอง", "in this view")} ${lap(body.period)}` : "";
       const times = c >= 1 ? c.toFixed(0) : c.toFixed(2);
-      info.innerHTML = `${L("ห่างจากดาวฤกษ์", "Distance from star")} ${fmt(pos.length())} AU<br>${L("ความเร็ว", "Speed")} ${fmt(speed)} ${L("AU/วิ", "AU/s")} (≈ ${times} ${L("เท่าแสง", "× light speed")})`;
+      info.innerHTML = `${L("ห่างจากดาวฤกษ์", "Distance from star")} ${fmt(pos.length())} AU<br>${L("ความเร็ว", "Speed")} ${fmt(speed)} ${L("AU/วิ", "AU/s")} (≈ ${times} ${L("เท่าแสง", "× light speed")})<br>${L("ลากจอเพื่อหันมุมมอง • แตะชื่อดาวเพื่อบินไป", "Drag to look • Tap a name to fly there")}${orbit}`;
     }
 
     function close() {
@@ -222,7 +218,7 @@
       renderer.dispose(); renderer.forceContextLoss(); box.remove(); box = null;
     }
 
-    sysPick.value = systemsData[startId] ? startId : "sol"; load(sysPick.value); raf = requestAnimationFrame(frame);
+    load(systemsData[startId] ? startId : "sol"); raf = requestAnimationFrame(frame);
   }
   window.enterFreeFly = open;
 
