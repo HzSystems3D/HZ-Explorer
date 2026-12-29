@@ -15,7 +15,7 @@
     const lum = Math.pow(parseStarSolarRadius(sys), 2) * Math.pow(starT(sys) / 5772, 4), flux = lum / (a * a);
     return join([year && "ค้นพบปี " + year, method && "วิธีค้นพบ " + method, p.temp && "อุณหภูมิ " + p.temp, p.mass && "มวล " + p.mass,
       p.realRadiusEarth && "รัศมี " + p.realRadiusEarth + " เท่าโลก", p.periodDays && "คาบ " + p.periodDays + " วัน", a && "ห่างดาว " + a.toFixed(3) + " AU",
-      a && "รับแสง " + flux.toFixed(2) + " เท่าโลก (คำนวณ)", a && (((b) => a >= b.min && a <= b.max)(window.HZA.boundsFor(sys, hzKindNow)) ? "อยู่ในเขตเอื้อชีวิต" : "อยู่นอกเขตเอื้อชีวิต"),
+      a && "รับแสง " + flux.toFixed(2) + " เท่าโลก (คำนวณ)", a && hzText(sys, a),
       a && "โอกาสเห็นผ่านหน้าดาว " + (parseStarSolarRadius(sys) / (a * 215.03) * 100).toFixed(2) + "% (คำนวณ)", ...moreInfo(sys, p), ...more(sys, p), p.desc]);
   };
 
@@ -141,6 +141,14 @@
     scene.add(pts); return pts;
   }
 
+  // บอกว่าอยู่ในเขตตามเกณฑ์ใด (ทัวร์ HZ นับดาวที่เข้าเกณฑ์ใดเกณฑ์หนึ่ง ป้ายจึงต้องตรงกัน)
+  const hzText = (sys, a) => {
+    const names = { cons: "Conservative", opt: "Optimistic", kas: "Kasting 1993" }, inside = [], outside = [];
+    Object.keys(window.HZA.THEORY).forEach((k) => { const b = window.HZA.boundsFor(sys, k); (a >= b.min && a <= b.max ? inside : outside).push(names[k] || k); });
+    if (!outside.length) return tx("อยู่ในเขตเอื้อชีวิต", "Inside the habitable zone");
+    if (!inside.length) return tx("อยู่นอกเขตเอื้อชีวิต", "Outside the habitable zone");
+    return tx(`อยู่ในเขตเอื้อชีวิตตามเกณฑ์ ${inside.join(", ")} (อยู่นอกเกณฑ์ ${outside.join(", ")})`, `Inside the habitable zone by ${inside.join(", ")} (outside by ${outside.join(", ")})`);
+  };
   // ---------- ทัวร์เฉพาะดาวในเขตเอื้อชีวิต (ข้ามระบบ) ----------
   // นับดาวที่อยู่ในเขตตามทฤษฎีใดทฤษฎีหนึ่งใน 3 ทฤษฎีของ hz_analysis.js
   const hzPlanets = (sys) => { const zones = Object.keys(window.HZA.THEORY).map((k) => window.HZA.boundsFor(sys, k));
@@ -643,13 +651,13 @@
       drop(beacon);
       skyCarry = field.save();
     };
-    const warpOut = async () => {
+    const warpOut = async (step = 1) => {
       t.phase = "warp"; t.beacon = null; syncNav();
       await slide(0, 1);
-      const next = hz.queue[hz.n + 1];
+      const next = hz.queue[hz.n + step];
       say(tx("กำลังออกจาก ", "Leaving ") + getDisplaySystemName(sys), "");
-      await departSystem(systemsData[next].star.color, () => say(tx("กำลังเดินทางไปยังระบบ ", "Travelling to ") + getDisplaySystemName(systemsData[next]), systemLine(hz.n + 1) + tx("  •  ภาพวาร์ปเป็นเอฟเฟกต์จำลอง", "  •  The warp is a visual effect")));
-      startTour(next, 0, { ...hz, n: hz.n + 1, arriving: true });
+      await departSystem(systemsData[next].star.color, () => say((step < 0 ? tx("กำลังย้อนกลับไปยังระบบ ", "Returning to ") : tx("กำลังเดินทางไปยังระบบ ", "Travelling to ")) + getDisplaySystemName(systemsData[next]).replace(/^ระบบ(?=สุริยะ)/, ""), systemLine(hz.n + step) + tx("  •  ภาพวาร์ปเป็นเอฟเฟกต์จำลอง", "  •  The warp is a visual effect")));
+      startTour(next, 0, { ...hz, n: hz.n + step, arriving: true, atEnd: step < 0 });
     };
     // ชะลอความเร็ว แล้วเข้าหาดาวดวงแรกของระบบใหม่
     const arrive = async (o) => {
@@ -791,7 +799,7 @@
     const syncNav = () => { const first = t.index + t.jump <= 0 && !(hz && hz.n > 0), off = warping();
       back.disabled = first || off; back.style.opacity = back.disabled ? 0.4 : 1; next.disabled = off; next.style.opacity = off ? 0.4 : 1; };
     back.onclick = () => { if ((t.locked && t.phase === "finale") || warping()) return;
-      if (hz && hz.n > 0 && t.index + t.jump <= 0) { t.locked = true; return enterTour(hz.queue[hz.n - 1], { ...hz, n: hz.n - 1, arriving: false }); } // กลับระบบก่อนหน้า
+      if (hz && hz.n > 0 && t.index + t.jump <= 0) { t.jump = -1 - t.index; setPaused(false); return syncNav(); } // ดวงแรก: เดินทางกลับระบบก่อนหน้า
       if (t.index + t.jump > 0) { t.jump--; setPaused(false); } syncNav(); };
     next.onclick = () => {
       if (warping()) return;
@@ -834,7 +842,7 @@
     };
 
     // ---------- ลำดับการนำชม ----------
-    let i = 0;
+    let i = hz?.atEnd ? Math.max(0, stops.length - 1) : 0; // ย้อนกลับมา: ไปที่ดาวดวงสุดท้ายของระบบ
     if (intro && !t.arriving) await animate(t, intro, () => render()); // รอให้ดำจางหมดก่อนเริ่ม
     if (overviewNext) {
       overviewNext = false; t.phase = "arrive"; syncNav();
@@ -844,7 +852,8 @@
     while (tour === t) {
       t.index = i; syncNav();
       try {
-        if (i >= stops.length) await (hz && hz.n + 1 < hz.queue.length ? warpOut() : finale());
+        if (i < 0) await warpOut(-1);
+        else if (i >= stops.length) await (hz && hz.n + 1 < hz.queue.length ? warpOut() : finale());
         else if (stops[i].belt) await beltTour();
         else if (stops[i].star) await starStop();
         else await planetStop(stops[i]);
@@ -852,7 +861,7 @@
       } catch (e) {
         if (e !== SKIP) throw e;
         t.locked = true; await leave(); t.locked = false;
-        i = Math.max(0, Math.min(lastStop(), i + t.jump)); t.jump = 0;
+        i = Math.max(hz && hz.n > 0 ? -1 : 0, Math.min(lastStop(), i + t.jump)); t.jump = 0;
       }
     }
   }
