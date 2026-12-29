@@ -246,14 +246,14 @@
       return place(a, au * unit, (rand() + rand() - 1) * height, min + Math.pow(rand(), 3) * (max - min));
     });
     // ก้อนยักษ์เรียงข้างเส้นทาง ให้กล้องบินลอดผ่าน
-    const heroes = Array.from({ length: 80 }, (_, i) => {
-      const a = ((i + rand() * 0.6) / 80) * Math.PI * 2, c = path(a), k = 13 + Math.pow(rand(), 2) * 22, side = i % 2 ? 1 : -1;
+    const heroes = Array.from({ length: 50 }, (_, i) => {
+      const a = ((i + rand() * 0.6) / 50) * Math.PI * 2, c = path(a), k = 13 + Math.pow(rand(), 2) * 22, side = i % 2 ? 1 : -1;
       return place(a, c.r + side * (k * 2 + rand() * 75), c.y + (rand() - 0.62) * (k * 2 + 45), k);
     });
     addRocks(kit, group, heroes, 5, 4, owned);
-    addRocks(kit, group, scatter(850, 5, 16, 0.38, 165), 3, 3, owned);
-    addRocks(kit, group, scatter(4000, 1.2, 5.5, 0.42, 170), 2, 2, owned);
-    const dust = dustCloud(rand, 52000, 2.06, 3.28, (au) => au * unit, 165, true, 3, 0.6);
+    addRocks(kit, group, scatter(400, 5, 16, 0.38, 165), 3, 3, owned);
+    addRocks(kit, group, scatter(1700, 1.2, 5.5, 0.42, 170), 2, 2, owned);
+    const dust = dustCloud(rand, 16000, 2.06, 3.28, (au) => au * unit, 165, true, 3, 0.6);
     dust.material.sizeAttenuation = true;
     // จำกัดขนาดจุดใกล้กล้อง ไม่ให้กลายเป็นสี่เหลี่ยมใหญ่
     dust.material.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <logdepthbuf_vertex>", "gl_PointSize = min(gl_PointSize, 2.5);\n#include <logdepthbuf_vertex>"); };
