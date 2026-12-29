@@ -164,25 +164,25 @@
     const pixel = 1;
     const dirs = [], R = 5000, v = new THREE.Vector3();
     sky.visible = false; // ใช้พื้นหลังแบบโหมดอิสระแทน
-    for (let i = 0; i < 3000; i++) { const z = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = Math.sqrt(1 - z * z); dirs.push(new THREE.Vector3(r * Math.cos(a), z, r * Math.sin(a))); }
+    for (let i = 0; i < 1800; i++) { const z = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = Math.sqrt(1 - z * z); dirs.push(new THREE.Vector3(r * Math.cos(a), z, r * Math.sin(a))); }
     const N = dirs.length, head = new Float32Array(N * 3), line = new Float32Array(N * 6), c2 = new Float32Array(N * 6);
     for (let i = 0; i < N; i++) c2.set([0, 0, 0, 0.61, 0.64, 0.69], i * 6);
     const dotCanvas = document.createElement("canvas"); dotCanvas.width = dotCanvas.height = 32;
     const dc = dotCanvas.getContext("2d"); dc.fillStyle = "#fff"; dc.beginPath(); dc.arc(16, 16, 15, 0, 7); dc.fill();
     const geo = (p, c) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); if (c) g.setAttribute("color", new THREE.BufferAttribute(c, 3)); return g; };
     const flat = { depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending };
-    const DOT = 1.8; // จุดกลมเล็ก
+    const DOT = 1.5; // จุดกลมเล็ก
     const points = new THREE.Points(geo(head), new THREE.PointsMaterial({ ...flat, color: 0x9ca3af, map: new THREE.CanvasTexture(dotCanvas), transparent: true, size: DOT, sizeAttenuation: false }));
     const lines = new THREE.LineSegments(geo(line, c2), new THREE.LineBasicMaterial({ ...flat, vertexColors: true }));
     [points, lines].forEach((o) => { o.frustumCulled = false; o.renderOrder = -9; scene.add(o); });
 
     const axis = new THREE.Vector3(0, 0, -1), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), w = new Float32Array(N), phi = new Float32Array(N);
     // w = ln tan(θ/2): เมื่อยานเคลื่อนที่ w เพิ่มสม่ำเสมอ ดาวจึงไหลออกจากจุดข้างหน้าแบบมีมิติ
-    const at = (i, k, out) => { const th = 2 * Math.atan(Math.exp(k)), s = Math.sin(th) * R; return out.copy(axis).multiplyScalar(Math.cos(th) * R).addScaledVector(e1, Math.cos(phi[i]) * s).addScaledVector(e2, Math.sin(phi[i]) * s); };
+    const at = (i, k, out) => { const c = Math.max(-1, Math.min(1, k)), s = Math.sqrt(1 - c * c) * R; return out.copy(axis).multiplyScalar(c * R).addScaledVector(e1, Math.cos(phi[i]) * s).addScaledVector(e2, Math.sin(phi[i]) * s); };
     const draw = () => {
       for (let i = 0; i < N; i++) {
         at(i, w[i], v); head.set([v.x, v.y, v.z], i * 3); line.set([v.x, v.y, v.z], i * 6 + 3);
-        at(i, w[i] - field.stretch * 0.8, v); line.set([v.x, v.y, v.z], i * 6);
+        at(i, w[i] + field.stretch * 0.12, v); line.set([v.x, v.y, v.z], i * 6);
       }
       points.geometry.attributes.position.needsUpdate = lines.geometry.attributes.position.needsUpdate = true;
       lines.visible = field.stretch > 0.001;
@@ -196,14 +196,15 @@
       stretch: 0, speed: 0,
       aim(forward) { // ตั้งทิศเดินทาง โดยดาวยังอยู่ตำแหน่งเดิมบนจอ
         axis.copy(forward).normalize(); e1.set(0, 1, 0).cross(axis); if (e1.lengthSq() < 1e-6) e1.set(1, 0, 0).cross(axis); e1.normalize(); e2.crossVectors(axis, e1);
-        for (let i = 0; i < N; i++) { const d = dirs[i]; w[i] = Math.max(-4, Math.min(3.999, Math.log(Math.tan(Math.acos(Math.max(-1, Math.min(1, d.dot(axis)))) / 2)))); phi[i] = Math.atan2(d.dot(e2), d.dot(e1)); }
+        for (let i = 0; i < N; i++) { const d = dirs[i]; w[i] = Math.max(-1, Math.min(1, d.dot(axis))); phi[i] = Math.atan2(d.dot(e2), d.dot(e1)); }
         draw();
       },
       step(paused) {
         const now = performance.now(), dt = paused ? 0 : Math.min(0.05, (now - prev) / 1000); prev = now;
         points.position.copy(camera.position); lines.position.copy(camera.position);
+        const reach = Math.max(100, camera.near * 4) / R; points.scale.setScalar(reach); lines.scale.setScalar(reach);
         if (!field.speed && !field.stretch) { if (points.material.size !== DOT) draw(); return; }
-        for (let i = 0; i < N; i++) { w[i] += field.speed * dt; if (w[i] >= 4) w[i] -= 8; at(i, w[i], v); dirs[i].copy(v).divideScalar(R); }
+        for (let i = 0; i < N; i++) { w[i] -= field.speed * dt * 0.25; if (w[i] < -1) w[i] += 2; at(i, w[i], v); dirs[i].copy(v).divideScalar(R); }
         draw();
       },
       save() { const inv = camera.quaternion.clone().invert(); return { d: dirs.slice(0, N).map((d) => d.clone().applyQuaternion(inv)), stretch: field.stretch, speed: field.speed }; },
@@ -247,7 +248,7 @@
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(W, H); root.appendChild(renderer.domElement);
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, W / H, 0.001, 1e7);
-    const t = (tour = { root, ui, renderer, raf: 0, jump: 0, locked: false, index: 0, phase: "", direct: false, started: false, from: new THREE.Vector3(), arriving: !!hz?.arriving });
+    const t = (tour = { root, ui, renderer, raf: 0, jump: 0, locked: false, index: 0, phase: "", direct: false, started: false, from: new THREE.Vector3(), arriving: !!hz && hz.arriving !== false });
     document.body.classList.add("hz-touring");
 
     if (sys.planets.some((p) => !p._moons)) window.populatePlanetaryMoons?.(sys);
@@ -421,7 +422,7 @@
         look.copy(camera.position).add(d0.clone().applyQuaternion(turn).multiplyScalar(next.distanceTo(camera.position))); render(); }); };
     tags.forEach((g) => { g.el = el("div", "position:absolute;transform:translateX(-50%);color:#fff;font-size:12px;white-space:nowrap;text-shadow:0 1px 4px #000;", g.name, ui); ui.insertBefore(g.el, caption); });
     const render = () => {
-      camera.lookAt(look); stars.position.copy(camera.position); field.step(t.paused);
+      camera.lookAt(look); stars.position.copy(camera.position); 
       const now = performance.now() / 1000; plasma.uniforms.t.value = now; star.rotation.y = now * 0.3;
       if (corona.material && corona.material.uniforms) corona.material.uniforms.t.value = now;
       let gap = camera.position.length() - Rs;
@@ -437,6 +438,7 @@
         } gap = Math.min(gap, camera.position.distanceTo(o.group.position) - o.size); });
       halo.visible = !!t.belt || t.phase === "arrive"; // ตอนมาถึง: เห็นแสงดาวแม่ก่อน // แสงจ้าเล็ก ๆ รอบดาวฤกษ์เมื่อมองจากแถบ // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล ยกเว้นตอนชมแถบดาวเคราะห์น้อย
       camera.near = t.belt ? 0.5 : Math.max(1e-5, t.oldBelt ? Math.min(3, gap * 0.3) : gap * 0.3); camera.updateProjectionMatrix(); // ในแถบดาวต้องเห็นหินที่อยู่ใกล้กล้อง
+      field.step(t.paused); // หลังตั้งค่า near แล้ว
       ringBelt?.cull(camera);
       renderer.render(scene, camera);
       planets.forEach((o) => o.group.children.forEach((c) => {
@@ -547,27 +549,29 @@
         const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x4b5563, transparent: true, opacity: 0 }));
         scene.add(l); return l;
       });
-      const D = (rmax * 2.5) / Math.min(1, camera.aspect);
+      const D = (rmax * 3.4) / Math.min(1, camera.aspect); // ให้เห็นถึงวงโคจรดวงนอกสุดเหนือกล่องข้อความ
       const seat = (a) => new THREE.Vector3(Math.cos(a) * D * 0.55, D * 0.835, Math.sin(a) * D * 0.55); // มองจากด้านบนเฉียง
-      // ชะลอ: ดาวแม่เป็นจุดกลางจอ → เข้าใกล้จนเป็นดวง → ถอยขึ้นดูระบบ วงโคจรและชื่อจึงปรากฏ
+      // พุ่งมาจากอวกาศ: ดาวแม่เป็นจุดกลางจอ → ชะลอมาหยุดตรงมุมที่เห็นทั้งระบบ → ชื่อดาวปรากฏ
       const end = seat(1.2), u = end.clone().normalize();
-      const far = end.length() * 8, ball = Rs / Math.sin(Math.atan(0.414 * 0.2));
+      const far = end.length() * 8;
       const place = (a, b, k) => { camera.position.copy(u).multiplyScalar(Math.exp(Math.log(a) * (1 - k) + Math.log(b) * k)); look.copy(origin); };
       const glowSize = (k) => { const size = 0.02 + 0.12 * k; halo.scale.set(size, size, 1); };
-      place(far, ball, 0); camera.lookAt(look); glowSize(0);
+      place(far, end.length(), 0); camera.lookAt(look); glowSize(0);
       if (skyCarry) { field.load(skyCarry); skyCarry = null; }
+      else { field.aim(origin.clone().sub(camera.position)); field.stretch = 0.7; field.speed = 2; } // ระบบแรก: พุ่งเข้ามาจากอวกาศ
       render(); // วาดเฟรมแรกทันที ไม่ให้มีจอดำคั่น
       window.HZSound?.warp(8);
       const speed0 = field.speed, stretch0 = field.stretch;
-      await animate(t, 8, (k) => {
+      await animate(t, 7, (k) => {
         const slow = ease(Math.min(1, k / 0.55)); // เส้นดาวหดเป็นจุดในช่วงแรก
         field.stretch = stretch0 * (1 - slow); field.speed = speed0 * (1 - slow) * (1 - slow);
-        place(far, ball, 1 - Math.pow(1 - k, 2)); glowSize(ease(k)); render();
+        place(far, end.length(), 1 - Math.pow(1 - k, 2)); glowSize(ease(k));
+        marks.forEach((m) => (m.material.opacity = 0.55 * ease(Math.max(0, (k - 0.45) / 0.55)))); // วงโคจรปรากฏเมื่อเข้าใกล้
+        render();
       }, true);
       field.stretch = field.speed = 0;
-      await animate(t, 1.5, () => render(), true); // ค้างให้เห็นดาวแม่
       const labels = labelLayer();
-      await animate(t, 4, (k) => { place(ball, end.length(), ease(k)); marks.forEach((m) => (m.material.opacity = 0.55 * ease(k))); render(); labels.update(); }, true);
+      say(tx("มาถึงแล้ว: ", "Arrived: ") + getDisplaySystemName(sys), hz ? systemLine(hz.n) : "");
       await animate(t, 7, (k) => { camera.position.copy(seat(1.2 + ease(k) * 0.3)); look.copy(origin); render(); labels.update(); }, true);
       labels.remove();
       return marks;
@@ -597,7 +601,7 @@
     // ชะลอความเร็ว แล้วเข้าหาดาวดวงแรกของระบบใหม่
     const arrive = async (o) => {
       t.phase = "arrive"; syncNav();
-      say(tx("กำลังเข้าสู่ระบบ ", "Arriving at ") + sys.name, systemLine(hz.n));
+      say(tx("กำลังเข้าสู่ ", "Approaching ") + getDisplaySystemName(sys), systemLine(hz.n));
       const marks = await arrivalFlight(), c = o.group.position;
       say(tx("กำลังเดินทางไปยัง", "Heading to ") + o.p.name, "");
       toPlanet = true;
@@ -778,7 +782,7 @@
 
     // ---------- ลำดับการนำชม ----------
     let i = 0;
-    if (intro) await animate(t, intro, () => render()); // รอให้ดำจางหมดก่อนเริ่ม
+    if (intro && !t.arriving) await animate(t, intro, () => render()); // รอให้ดำจางหมดก่อนเริ่ม
     if (overviewNext) {
       overviewNext = false; t.phase = "arrive"; syncNav();
       say(tx("กำลังเข้าสู่ระบบ ", "Arriving at ") + sys.name, "");
