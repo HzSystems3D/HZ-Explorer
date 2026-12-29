@@ -245,7 +245,7 @@
       target = b; follow = lock = null; watch = false;
       trip = { t: 0, d0: Math.max(d0, end), end, dir: pos.clone().sub(b.obj.position).normalize() };
     }
-    const halt = () => { if (trip) { lock = target; lockRange = Math.max(pos.distanceTo(target.obj.position) * 3, target.radius * 60); vel.set(0, 0, 0); trip = null; } };
+    const halt = () => { if (trip) { follow = lock = target; lockRange = Math.max(pos.distanceTo(target.obj.position) * 3, target.radius * 60); vel.set(0, 0, 0); trip = null; } };
   const stop = halt;
     const move = () => { halt(); watch = false; };
 
