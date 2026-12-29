@@ -14,3 +14,7 @@ triton    A. Anpilogov; NASA/JPL-Caltech, ASI, USGS - CC BY 3.0
 saturn    A. Anpilogov; NASA/JPL-Caltech/B. Jonsson - CC BY 3.0
 saturn-rings  after Bjorn Jonsson
 callisto  from Celestia Content (see repository)
+
+Modified: ariel, miranda, oberon, titania, umbriel, triton
+  Areas not imaged in these maps are SIMULATED cratered terrain (generated). Not observational data.
+proteus   fully SIMULATED cratered terrain (generated). Not observational data.
