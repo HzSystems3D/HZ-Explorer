@@ -270,5 +270,20 @@
     dust.geometry.dispose(); owned.push(dust.material);
     return { group, path, dispose: () => { owned.forEach((o) => o.dispose()); kit.dispose(); } };
   };
+  // ทัวร์: หินรอบเส้นทางกล้อง ใช้สเกลเดียวกับฉากดาวเคราะห์ (track(d) = ตำแหน่งบนเส้นทางที่ระยะ d)
+  window.buildBeltPatch = function (track, from, to, rockUnit, count) {
+    const kit = createKit(), rand = rng(777), group = new THREE.Group(), owned = [];
+    kit.material.uniforms.ambient.value = 0.16;
+    const list = Array.from({ length: count }, (_, i) => {
+      const k = rockUnit * (1 + Math.pow(rand(), 4) * 16), q = rand() * Math.PI * 2, off = 3 + k * 3 + Math.pow(rand(), 0.7) * 30;
+      const pos = track(from + rand() * (to - from)), side = new THREE.Vector3(pos.x, 0, pos.z).normalize();
+      pos.addScaledVector(side, Math.cos(q) * off); pos.y += Math.sin(q) * off * 0.6;
+      return makeRock(rand, pos, k, 2.72, i % 6);
+    });
+    addRocks(kit, group, list, 2, 3, owned);
+    const start = performance.now(), tick = () => (kit.material.uniforms.time.value = (performance.now() - start) / 1000);
+    group.children.forEach((m) => (m.onBeforeRender = tick));
+    return { group, dispose: () => { owned.forEach((o) => o.dispose()); kit.dispose(); } };
+  };
   window.buildSystemBelt = buildSystemBelt;
 })();
