@@ -251,9 +251,12 @@
       return place(a, c.r + side * (k * 2 + rand() * 75), c.y + (rand() - 0.62) * (k * 2 + 45), k);
     });
     addRocks(kit, group, heroes, 5, 4, owned);
-    addRocks(kit, group, scatter(600, 5, 16, 0.3, 125), 3, 3, owned);
-    addRocks(kit, group, scatter(2800, 1.2, 5.5, 0.34, 130), 2, 2, owned);
-    const dust = dustCloud(rand, 32000, 2.06, 3.28, (au) => au * unit, 130, true, 1.5, 0.5);
+    addRocks(kit, group, scatter(850, 5, 16, 0.38, 165), 3, 3, owned);
+    addRocks(kit, group, scatter(4000, 1.2, 5.5, 0.42, 170), 2, 2, owned);
+    const dust = dustCloud(rand, 52000, 2.06, 3.28, (au) => au * unit, 165, true, 3, 0.6);
+    dust.material.sizeAttenuation = true;
+    // จำกัดขนาดจุดใกล้กล้อง ไม่ให้กลายเป็นสี่เหลี่ยมใหญ่
+    dust.material.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <logdepthbuf_vertex>", "gl_PointSize = min(gl_PointSize, 2.5);\n#include <logdepthbuf_vertex>"); };
     const start = performance.now(), tick = () => (kit.material.uniforms.time.value = (performance.now() - start) / 1000);
     const all = dust.geometry.getAttribute("position"), parts = Array.from({ length: 16 }, () => []);
     for (let i = 0; i < all.count; i += 2) { const x = all.getX(i), z = all.getZ(i); parts[Math.min(15, Math.floor((Math.atan2(z, x) / (Math.PI * 2) + 0.5) * 16))].push(x, all.getY(i), z); }
