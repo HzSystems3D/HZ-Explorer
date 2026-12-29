@@ -592,7 +592,7 @@
       const seat = (a) => new THREE.Vector3(Math.cos(a) * D * 0.55, D * 0.835, Math.sin(a) * D * 0.55); // มองจากด้านบนเฉียง
       // พุ่งมาจากอวกาศ: ดาวแม่เป็นจุดกลางจอ → ชะลอมาหยุดตรงมุมที่เห็นทั้งระบบ → ชื่อดาวปรากฏ
       const end = seat(1.2), u = end.clone().normalize();
-      const far = end.length() * 8;
+      const far = calm ? Math.max(end.length(), Math.min(end.length() * 14, 3e6)) : end.length() * 8; // HZ: เริ่มไกลกว่า ดาวเคราะห์จึงเกาะกลุ่มก่อน
       const place = (a, b, k) => { camera.position.copy(u).multiplyScalar(Math.exp(Math.log(a) * (1 - k) + Math.log(b) * k)); look.copy(origin); };
       const glowSize = (k) => { const size = 0.02 + 0.12 * k; halo.scale.set(size, size, 1); };
       place(far, end.length(), 0); camera.lookAt(look); glowSize(0);
@@ -602,12 +602,12 @@
       render(); // วาดเฟรมแรกทันที ไม่ให้มีจอดำคั่น
       window.HZSound?.warp(8);
       const speed0 = field.speed, stretch0 = field.stretch;
-      await animate(t, 7, (k) => {
+      await animate(t, calm ? 9 : 7, (k) => {
         const slow = ease(Math.min(1, k / 0.55)); // เส้นดาวหดเป็นจุดในช่วงแรก
         field.stretch = stretch0 * (1 - slow); field.speed = speed0 * (1 - slow) * (1 - slow);
         if (calm) field.reveal(ease(Math.max(0, Math.min(1, (k - 0.5) / 0.4))));
-        place(far, end.length(), 1 - Math.pow(1 - k, 2)); glowSize(ease(k));
-        marks.forEach((m) => (m.material.opacity = 0.55 * ease(Math.max(0, (k - 0.45) / 0.55)))); // วงโคจรปรากฏเมื่อเข้าใกล้
+        place(far, end.length(), calm ? ease(k) : 1 - Math.pow(1 - k, 2)); glowSize(ease(k));
+        marks.forEach((m) => (m.material.opacity = 0.55 * (calm ? ease(Math.min(1, k / 0.15)) : ease(Math.max(0, (k - 0.45) / 0.55))))); // โหมดปกติ: วงโคจรปรากฏเมื่อเข้าใกล้ / HZ: เห็นจุดดาวตั้งแต่ไกล
         render();
       }, true);
       field.stretch = field.speed = 0;
