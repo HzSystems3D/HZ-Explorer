@@ -8,13 +8,27 @@
   // ดาวบริวารหลักของระบบสุริยะ: [ไทย, อังกฤษ, รัศมี (กม.), ระยะจากดาวแม่ (กม.), คาบ (วัน; ลบ = โคจรสวนทาง), สี]
   const KM = 1 / 149597870.7, ZONE = 3; // ZONE: โซนชะลอ = ระยะจากศูนย์กลางไม่เกิน 3 เท่ารัศมี (สูงจากผิว 2 เท่า)
   const MOONS = [
-    [/Earth|โลก/, 0, [["ดวงจันทร์", "Moon", 1737.4, 384400, 27.322, 0xb8b8b8]]],
-    [/Mars|อังคาร/, -0.44, [["โฟบอส", "Phobos", 11.3, 9376, 0.319, 0x8a7a6d], ["ดีมอส", "Deimos", 6.2, 23463, 1.263, 0x9a8b7c]]],
-    [/Jupiter|พฤหัส/, 0, [["ไอโอ", "Io", 1821.6, 421800, 1.769, 0xe6d36a], ["ยูโรปา", "Europa", 1560.8, 671100, 3.551, 0xd9d2c3], ["แกนีมีด", "Ganymede", 2631.2, 1070400, 7.155, 0x9d9488], ["คัลลิสโต", "Callisto", 2410.3, 1882700, 16.689, 0x6f665c]]],
-    [/Saturn|เสาร์/, -0.4665, [["ไมมัส", "Mimas", 198.2, 185540, 0.942, 0xc9c9c9], ["เอนเซลาดัส", "Enceladus", 252.1, 238040, 1.370, 0xf4f7fa], ["เททิส", "Tethys", 531.1, 294670, 1.888, 0xdcdcdc], ["ไดโอนี", "Dione", 561.4, 377420, 2.737, 0xcfcfcf], ["เรีย", "Rhea", 763.8, 527070, 4.518, 0xbdbdbd], ["ไททัน", "Titan", 2574.7, 1221870, 15.945, 0xd8a54a], ["ไอแอพิตัส", "Iapetus", 734.5, 3560840, 79.32, 0x8d7f6e]]],
-    [/Uranus|ยูเรนัส/, -1.706, [["มิแรนดา", "Miranda", 235.8, 129900, 1.413, 0xb5b5b5], ["แอเรียล", "Ariel", 578.9, 190900, 2.520, 0xc4c4c4], ["อัมเบรียล", "Umbriel", 584.7, 266000, 4.144, 0x777777], ["ไททาเนีย", "Titania", 788.4, 436300, 8.706, 0xada49c], ["โอเบอรอน", "Oberon", 761.4, 583500, 13.463, 0x968a82]]],
-    [/Neptune|เนปจูน/, 0, [["ไทรทัน", "Triton", 1353.4, 354759, -5.877, 0xc8bcb4]]]
+    [/Earth|โลก/, [["ดวงจันทร์", "Moon", 1737.4, 384400, 27.322, 0xb8b8b8]]],
+    [/Mars|อังคาร/, [["โฟบอส", "Phobos", 11.3, 9376, 0.319, 0x8a7a6d], ["ดีมอส", "Deimos", 6.2, 23463, 1.263, 0x9a8b7c]]],
+    [/Jupiter|พฤหัส/, [["ไอโอ", "Io", 1821.6, 421800, 1.769, 0xe6d36a], ["ยูโรปา", "Europa", 1560.8, 671100, 3.551, 0xd9d2c3], ["แกนีมีด", "Ganymede", 2631.2, 1070400, 7.155, 0x9d9488], ["คัลลิสโต", "Callisto", 2410.3, 1882700, 16.689, 0x6f665c]]],
+    [/Saturn|เสาร์/, [["ไมมัส", "Mimas", 198.2, 185540, 0.942, 0xc9c9c9], ["เอนเซลาดัส", "Enceladus", 252.1, 238040, 1.370, 0xf4f7fa], ["เททิส", "Tethys", 531.1, 294670, 1.888, 0xdcdcdc], ["ไดโอนี", "Dione", 561.4, 377420, 2.737, 0xcfcfcf], ["เรีย", "Rhea", 763.8, 527070, 4.518, 0xbdbdbd], ["ไททัน", "Titan", 2574.7, 1221870, 15.945, 0xd8a54a], ["ไอแอพิตัส", "Iapetus", 734.5, 3560840, 79.32, 0x8d7f6e]]],
+    [/Uranus|ยูเรนัส/, [["มิแรนดา", "Miranda", 235.8, 129900, 1.413, 0xb5b5b5], ["แอเรียล", "Ariel", 578.9, 190900, 2.520, 0xc4c4c4], ["อัมเบรียล", "Umbriel", 584.7, 266000, 4.144, 0x777777], ["ไททาเนีย", "Titania", 788.4, 436300, 8.706, 0xada49c], ["โอเบอรอน", "Oberon", 761.4, 583500, 13.463, 0x968a82]]],
+    [/Neptune|เนปจูน/, [["ไทรทัน", "Triton", 1353.4, 354759, 5.877, 0xc8bcb4]]]
   ];
+  // ความเอียงระนาบวงโคจร (องศา) จาก NASA/JPL: เทียบเส้นศูนย์สูตรของดาวแม่ ยกเว้นดวงจันทร์ของโลกที่เทียบสุริยวิถี • เกิน 90 = โคจรสวนทาง
+  const INC = { Moon: 5.16, Phobos: 1.08, Deimos: 1.79, Io: 0.04, Europa: 0.47, Ganymede: 0.18, Callisto: 0.3, Mimas: 1.57, Enceladus: 0.01, Tethys: 1.09, Dione: 0.03, Rhea: 0.33, Titan: 0.31, Iapetus: 15.47, Miranda: 4.4, Ariel: 0.04, Umbriel: 0.13, Titania: 0.08, Oberon: 0.07, Triton: 157.3 };
+  const SHAPE = { Phobos: [1.15, 0.81, 1.01], Deimos: [1.26, 0.82, 0.97] }; // รูปร่างไม่กลม (แกน x, y, z)
+  const OBLATE = { Jupiter: 0.0649, Saturn: 0.0980, Uranus: 0.0229, Neptune: 0.0171 }; // ความแป้นที่ขั้ว
+  // แผนที่พื้นผิวจากข้อมูลยานอวกาศ (ดูที่มาใน TEXTURE_CREDITS.txt) โหลดไม่ได้จะใช้ภาพที่สร้างด้วยโค้ดแทน
+  const texCache = {};
+  const photo = (file, onLoad) => {
+    if (texCache[file]) return onLoad(texCache[file]);
+    new THREE.TextureLoader().load(file + "?v=1", (t) => { t.anisotropy = 8; texCache[file] = t; onLoad(t); }, undefined, () => {});
+  };
+  const usePhoto = (mat, file) => photo(file, (t) => { mat.map = t; mat.needsUpdate = true; });
+  const rad = Math.PI / 180, AXIS_X = new THREE.Vector3(1, 0, 0), AXIS_Y = new THREE.Vector3(0, 1, 0);
+  const THEORY_NAMES = { cons: ["อนุรักษ์ (Kopparapu 2014)", "Conservative (Kopparapu 2014)"], opt: ["มองแง่ดี (Kopparapu 2014)", "Optimistic (Kopparapu 2014)"], kas: ["Kasting 1993", "Kasting 1993"] };
+  const FAST_SPIN = 30; // ดาวที่หมุนรอบตัวเองเร็วที่สุด ใช้ 30 วินาทีต่อรอบ
   // ลายพื้นผิวดาวบริวาร สร้างด้วยโค้ด (ภาพจำลองตามลักษณะเด่น ไม่ใช่แผนที่ถ่ายจริง)
   function moonTexture(name, hex) {
     const W = 1024, H = 512, c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -66,9 +80,11 @@
     const bar = div("position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap", "", box);
     const info = div("position:absolute;bottom:14px;left:50%;transform:translateX(-50%);color:#c9d1d9;font-size:12px;text-align:center;white-space:nowrap;pointer-events:none;text-shadow:0 0 4px #000", "", box);
 
+    if (innerWidth < 600) { info.style.bottom = "185px"; info.style.whiteSpace = "normal"; info.style.width = "94vw"; } // จอมือถือ: ไม่ให้ข้อความทับจอยสติ๊ก
+
     let scene, bodies = [], sys, target = null, trip = null, follow = null, simDays = 0, clock = 0, rate = 0, yaw = 0, pitch = 0, extent = 1, raf, last = performance.now();
-    const pos = new THREE.Vector3(), tmp = new THREE.Vector3(), prev = new THREE.Vector3(), stick = { x: 0, y: 0 }, keys = {};
-    let lift = 0;
+    const tmpQ = new THREE.Quaternion(), pos = new THREE.Vector3(), tmp = new THREE.Vector3(), prev = new THREE.Vector3(), stick = { x: 0, y: 0 }, keys = {};
+    let lift = 0, watch = false, hz = null, hzKind = "cons", spinRate = 0, sky = null;
 
     const glare = (color) => {
       const c = document.createElement("canvas"); c.width = c.height = 256;
@@ -79,21 +95,42 @@
       return new THREE.CanvasTexture(c);
     };
 
+    const limbGlow = (color) => {
+      const c = document.createElement("canvas"); c.width = c.height = 512;
+      const g = c.getContext("2d"), col = new THREE.Color(color), rgb = [col.r, col.g, col.b].map((v) => Math.round(v * 255)).join(",");
+      const r = g.createRadialGradient(256, 256, 0, 256, 256, 256); // ขอบดาวอยู่ที่ 0.5 ของรัศมีภาพ
+      [[0, `rgba(${rgb},.85)`], [0.5, `rgba(${rgb},.85)`], [0.55, `rgba(${rgb},.5)`], [0.65, `rgba(${rgb},.2)`], [0.8, `rgba(${rgb},.06)`], [1, `rgba(${rgb},0)`]].forEach(([s, v]) => r.addColorStop(s, v));
+      g.fillStyle = r; g.fillRect(0, 0, 512, 512);
+      return new THREE.CanvasTexture(c);
+    };
+    // วงโคจร: คำนวณจุดเทียบกับดาวทุกเฟรม (ความละเอียดสูงใกล้ดาว) เส้นจึงนิ่งและผ่านกลางดาวพอดี
+    const ORBIT_N = 720;
+    const drawOrbit = (b) => {
+      const at = b.line.geometry.attributes.position;
+      b.line.position.copy(b.obj.position);
+      for (let n = 0; n <= ORBIT_N; n++) {
+        const u = (2 * n) / ORBIT_N - 1;
+        orbitPoint(b, b.E + Math.PI * u * u * u, tmp).sub(b.obj.position);
+        at.setXYZ(n, tmp.x, tmp.y, tmp.z);
+      }
+      at.needsUpdate = true;
+    };
     const orbitPoint = (b, E, out) => {
       const x = b.a * (Math.cos(E) - b.e), z = b.a * Math.sqrt(1 - b.e * b.e) * Math.sin(E);
       return out.set(x * Math.cos(b.w) - z * Math.sin(b.w), 0, -(x * Math.sin(b.w) + z * Math.cos(b.w)));
     };
     const place = (b) => {
       if (b.parent) { // ดาวบริวาร: วงโคจรกลมรอบดาวแม่
-        const th = b.phase + (2 * Math.PI * clock) / b.lapSec, z = -b.am * Math.sin(th);
-        b.obj.rotation.y = th; // หันด้านเดิมเข้าหาดาวแม่
-        b.obj.position.set(b.am * Math.cos(th), -z * Math.sin(b.tilt), z * Math.cos(b.tilt)).add(b.parent.obj.position);
+        const th = b.phase + (2 * Math.PI * clock) / b.lapSec;
+        b.obj.quaternion.copy(b.plane).multiply(tmpQ.setFromAxisAngle(AXIS_Y, th)); // หันด้านเดิมเข้าหาดาวแม่
+        b.obj.position.set(b.am, 0, 0).applyQuaternion(b.obj.quaternion).add(b.parent.obj.position);
+        b.obj.quaternion.multiply(tmpQ.setFromAxisAngle(AXIS_Y, Math.PI)); // ลองจิจูด 0° ของแผนที่หันเข้าหาดาวแม่
         return;
       }
       if (!b.a) return;
       const M = b.phase + (2 * Math.PI * simDays) / b.period; let E = M;
       for (let i = 0; i < 8; i++) E -= (E - b.e * Math.sin(E) - M) / (1 - b.e * Math.cos(E));
-      orbitPoint(b, E, b.obj.position);
+      b.E = E; orbitPoint(b, E, b.obj.position);
     };
 
     function addBody(name, radius, obj, extra) {
@@ -104,18 +141,19 @@
 
     function load(id) {
       scene?.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
-      scene = new THREE.Scene(); bodies = []; labels.innerHTML = ""; follow = trip = target = null;
+      scene = new THREE.Scene(); bodies = []; labels.innerHTML = ""; follow = trip = target = null; watch = false; hz = null;
       sys = systemsData[id];
       const color = sys.star.color || "#ffd27d", R = (num(sys.star.realRadiusSolar) || 1) * RS, M = num(sys.star.mass) || 1;
       const sol = id === "sol";
       const star = new THREE.Group();
       const plasma = createSolarSurfaceMaterial3D(color, sol);
       star.add(new THREE.Mesh(new THREE.SphereGeometry(R, 96, 96), plasma.material));
-      const corona = createSolarCoronaMesh3D(R, color, sol); star.add(corona);
+      const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: limbGlow(color), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      corona.scale.set(R * 4, R * 4, 1); star.add(corona);
       const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glare(color), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, sizeAttenuation: false }));
       halo.scale.set(0.16, 0.16, 1); star.add(halo);
       addBody(sol ? L("ดวงอาทิตย์", "Sun") : getDisplayStarName(sys), R, star, { plasma, corona, halo, spin: star.children[0], rot: sol ? 25.38 : 0 });
-      scene.add(new THREE.PointLight(0xffffff, 1.15, 0, 0), new THREE.AmbientLight(0xffffff, 0.1));
+      scene.add(new THREE.PointLight(0xffffff, 1.02, 0, 0), new THREE.AmbientLight(0xffffff, 0.14));
 
       extent = 0;
       (sys.planets || []).forEach((p, i) => {
@@ -128,26 +166,42 @@
         const axis = new THREE.Group(); axis.rotation.x = (-spinData[2] * Math.PI) / 180; group.add(axis);
         const globe = new THREE.Mesh(new THREE.SphereGeometry(size, 64, 64), new THREE.MeshStandardMaterial({ map: get3DPlanetTexture(p), roughness: 0.95 }));
         axis.add(globe);
+        const pname = sol ? Object.keys(OBLATE).find((k) => SPIN.find(([re]) => re.test(k))[0].test(`${p.name} ${p.nameEn || ""}`)) : null;
+        if (pname) globe.scale.y = 1 - OBLATE[pname];
+        const saturn = pname === "Saturn";
+        if (saturn) usePhoto(globe.material, "tex_saturn.jpg");
         if (p.hasRing) {
-          const geo = new THREE.RingGeometry(size * 1.24, size * 2.28, 96), at = geo.attributes.position, uv = geo.attributes.uv;
-          for (let n = 0; n < at.count; n++) uv.setXY(n, (Math.hypot(at.getX(n), at.getY(n)) / size - 1.24) / 1.04, 0.5);
+          const inner = saturn ? 74510 / 60268 : 1.24, outer = saturn ? 140245 / 60268 : 2.28; // รัศมีวงแหวนเสาร์จริง
+          const geo = new THREE.RingGeometry(size * inner, size * outer, 256), at = geo.attributes.position, uv = geo.attributes.uv;
+          for (let n = 0; n < at.count; n++) uv.setXY(n, (Math.hypot(at.getX(n), at.getY(n)) / size - inner) / (outer - inner), 0.5);
           const ring = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: get3DPlanetaryRingTexture(p), transparent: true, side: THREE.DoubleSide, depthWrite: false }));
-          ring.rotation.x = Math.PI / 2; axis.add(ring);
+          if (saturn) photo("tex_saturn-rings.png", (t) => { ring.material.map = t; ring.material.color.set(0xf0dcb4); ring.material.needsUpdate = true; });
+          ring.rotation.x = -Math.PI / 2; axis.add(ring);
         }
         const b = addBody(getDisplayPlanetName(p), size, group, { spin: globe, rot: spinData[1], a, e, w: i * 1.7, phase: i * 2.4, period: num(p.periodDays) || 365.25 * Math.sqrt(a ** 3 / M) });
-        const pts = []; for (let n = 0; n <= 512; n++) pts.push(orbitPoint(b, (n / 512) * Math.PI * 2, new THREE.Vector3()));
-        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x4b5563, transparent: true, opacity: 0.55 })));
+        const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.BufferAttribute(new Float32Array((ORBIT_N + 1) * 3), 3));
+        b.line = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0x4b5563, transparent: true, opacity: 0.55 }));
+        b.line.frustumCulled = false; scene.add(b.line);
+        b.dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: glare("#9ecbff"), transparent: true, depthWrite: false, sizeAttenuation: false }));
+        b.dot.scale.set(0.03, 0.03, 1); b.dot.visible = false; group.add(b.dot);
         place(b); extent = Math.max(extent, a * (1 + e));
         const moons = sol && MOONS.find(([re]) => re.test(`${p.name} ${p.nameEn || ""}`));
         if (!moons) return;
-        const [, tilt, list] = moons, first = Math.min(...list.map((m) => Math.abs(m[4])));
+        const [, list] = moons, first = Math.min(...list.map((m) => Math.abs(m[4])));
         list.forEach(([th, eng, r, dist, period, hex], n) => {
-          const am = dist * KM, moon = new THREE.Mesh(new THREE.SphereGeometry(r * KM, 32, 32), new THREE.MeshStandardMaterial({ map: moonTexture(eng, hex), roughness: 1 }));
+          const am = dist * KM, moon = new THREE.Mesh(new THREE.SphereGeometry(r * KM, 64, 64), new THREE.MeshStandardMaterial({ map: moonTexture(eng, hex), roughness: 1 }));
+          if (SHAPE[eng]) moon.scale.set(...SHAPE[eng]);
+          usePhoto(moon.material, `tex_${eng.toLowerCase()}.jpg`);
+          if (eng === "Phobos" || eng === "Deimos") moon.material.color.setScalar(2.6); // ผิวจริงมืดมาก จึงเพิ่มความสว่างให้มองเห็น
+          // ระนาบวงโคจร = ระนาบศูนย์สูตรดาวแม่ (ดวงจันทร์ใช้สุริยวิถี) แล้วเอียงตามค่าจริง
+          const plane = new THREE.Quaternion();
+          if (eng !== "Moon") plane.copy(axis.quaternion);
+          plane.multiply(tmpQ.setFromAxisAngle(AXIS_Y, n * 1.3)).multiply(tmpQ.setFromAxisAngle(AXIS_X, INC[eng] * rad));
           // ดวงในสุดของแต่ละดาวแม่ใช้ 3 นาทีต่อรอบ ดวงอื่นเทียบตามคาบจริง
-          place(addBody(L(th, eng), r * KM, moon, { parent: b, am, tilt, phase: n * 2.1, days: Math.abs(period), lapSec: (LAP * period) / first }));
-          const ring = []; for (let k = 0; k <= 256; k++) ring.push(new THREE.Vector3(am * Math.cos((k / 256) * Math.PI * 2), 0, am * Math.sin((k / 256) * Math.PI * 2)));
+          place(addBody(L(th, eng), r * KM, moon, { parent: b, am, plane, phase: n * 2.1, days: Math.abs(period), lapSec: (LAP * period) / first }));
+          const ring = []; for (let k = 0; k <= 512; k++) ring.push(new THREE.Vector3(am * Math.cos((k / 512) * Math.PI * 2), 0, -am * Math.sin((k / 512) * Math.PI * 2)));
           const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ring), new THREE.LineBasicMaterial({ color: 0x4b5563, transparent: true, opacity: 0.4 }));
-          line.rotation.x = tilt; group.add(line);
+          line.quaternion.copy(plane); group.add(line);
         });
       });
       extent = extent || R * 40;
@@ -155,10 +209,14 @@
       const periods = bodies.filter((b) => b.a).map((b) => b.period);
       rate = periods.length ? Math.min(...periods) / LAP : 0; // วันจำลองต่อ 1 วินาที
 
+      const spins = bodies.filter((b) => b.a && b.rot).map((b) => b.rot);
+      spinRate = spins.length ? Math.min(...spins) / FAST_SPIN : 0;
+      drawHZ();
+
       const stars = new Float32Array(9000);
       for (let n = 0; n < 9000; n += 3) { tmp.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).setLength(5e4); stars.set([tmp.x, tmp.y, tmp.z], n); }
-      const sky = new THREE.BufferGeometry(); sky.setAttribute("position", new THREE.BufferAttribute(stars, 3));
-      scene.add(new THREE.Points(sky, new THREE.PointsMaterial({ color: 0x9ca3af, size: 1.2, sizeAttenuation: false })));
+      const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(stars, 3));
+      scene.add(sky = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0x9ca3af, size: 1.2, sizeAttenuation: false })));
 
       pos.set(0, extent * 0.6, extent * 1.6); yaw = 0; pitch = -Math.atan2(0.6, 1.6);
     }
@@ -166,12 +224,45 @@
     // เดินทางอัตโนมัติ: ถึงเป้าหมายใน 10 วินาทีไม่ว่าใกล้หรือไกล
     function go(b) {
       const d0 = pos.distanceTo(b.obj.position), end = b.radius * (b.a || b.parent ? 2.8 : 5);
-      target = b; follow = null;
+      target = b; follow = null; watch = false;
       trip = { t: 0, d0: Math.max(d0, end), end, dir: pos.clone().sub(b.obj.position).normalize() };
     }
     const stop = () => { trip = null; };
+    const move = () => { trip = null; watch = false; };
 
     btn("✕ " + L("ออก", "Exit"), bar, close);
+    let hzOn = false, hzRange = "";
+    function drawHZ() {
+      if (hz) { scene.remove(hz); hz.geometry.dispose(); hz.material.dispose(); hz = null; }
+      hzRange = "";
+      if (!hzOn || !window.HZA) return;
+      const { min, max, outRange } = window.HZA.boundsFor(sys, hzKind);
+      hz = new THREE.Mesh(new THREE.RingGeometry(min, max, 720, 1), new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
+      hz.rotation.x = -Math.PI / 2; scene.add(hz);
+      hzRange = `${L("เขตเอื้อชีวิต", "Habitable zone")} ${min.toFixed(3)}–${max.toFixed(3)} AU${outRange ? L(" (อุณหภูมิดาวอยู่นอกช่วงของสูตร)", " (star temperature outside model range)") : ""}`;
+    }
+    const hzBtn = btn("◎ HZ", bar, () => { hzOn = !hzOn; pick.hidden = !hzOn; hzBtn.style.borderColor = hzOn ? "#22c55e" : "#30363d"; drawHZ(); });
+    const pick = document.createElement("select");
+    pick.style.cssText = "background:#161b22;color:#e6edf3;border:1px solid #22c55e;border-radius:10px;padding:9px 10px;font-size:14px;";
+    Object.entries(THEORY_NAMES).forEach(([k, n]) => pick.add(new Option(L(...n), k)));
+    pick.hidden = true; pick.onchange = () => { hzKind = pick.value; drawHZ(); }; bar.appendChild(pick);
+    // ดูการโคจร: กล้องลอยนิ่งเหนือดาวฤกษ์ ดาวเคราะห์จึงเป็นฝ่ายเคลื่อนที่
+    btn("🛰 " + L("ดูการโคจร", "Watch orbit"), bar, () => {
+      const near = bodies.filter((b) => b.a).sort((m, n) => pos.distanceTo(m.obj.position) - pos.distanceTo(n.obj.position))[0];
+      const pl = target?.a ? target : target?.parent || follow?.parent || (follow?.a ? follow : near);
+      if (!pl) return;
+      const half = Math.tan(Math.PI / 6) * Math.min(1, innerWidth / innerHeight), d = (pl.a * (1 + pl.e) * 1.35) / half;
+      watch = true; trip = follow = null; target = pl;
+      pos.set(0, d * 0.87, d * 0.5); yaw = 0; pitch = -Math.atan2(0.87, 0.5);
+    });
+    btn("📷 " + L("ถ่ายรูป", "Photo"), bar, () => {
+      renderer.render(scene, camera);
+      const data = atob(renderer.domElement.toDataURL("image/png").split(",")[1]), bytes = Uint8Array.from(data, (c) => c.charCodeAt(0));
+      const file = new File([bytes], `hz-explorer-${Date.now()}.png`, { type: "image/png" });
+      const save = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+      if (navigator.maxTouchPoints > 1 && navigator.canShare?.({ files: [file] })) navigator.share({ files: [file] }).catch((e) => { if (e.name !== "AbortError") save(); });
+      else save();
+    });
 
     // จอยสติ๊ก (ซ้ายล่าง) และปุ่มขึ้น/ลง (ขวาล่าง)
     const pad = div("position:absolute;left:24px;bottom:max(40px,env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:#ffffff14;border:1px solid #ffffff40;touch-action:none", "", box);
@@ -179,7 +270,7 @@
     const moveStick = (e) => {
       const r = pad.getBoundingClientRect(); let x = (e.clientX - r.left - 65) / 50, y = (e.clientY - r.top - 65) / 50;
       const len = Math.max(1, Math.hypot(x, y)); stick.x = x / len; stick.y = y / len;
-      knob.style.transform = `translate(${stick.x * 38}px,${stick.y * 38}px)`; stop();
+      knob.style.transform = `translate(${stick.x * 38}px,${stick.y * 38}px)`; move();
     };
     const freeStick = () => { stick.x = stick.y = 0; knob.style.transform = ""; };
     pad.onpointerdown = (e) => { pad.setPointerCapture(e.pointerId); moveStick(e); };
@@ -187,7 +278,7 @@
     pad.onpointerup = pad.onpointercancel = pad.onlostpointercapture = freeStick;
     [["▲", 1, 112], ["▼", -1, 48]].forEach(([text, v, bottom]) => {
       const b = btn(text, box, null, `position:absolute;right:24px;bottom:${bottom}px;width:58px;height:54px;touch-action:none;`);
-      b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); lift = v; stop(); };
+      b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); lift = v; move(); };
       b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => (lift = 0);
     });
 
@@ -200,7 +291,7 @@
       drag.x = e.clientX; drag.y = e.clientY; stop();
     };
     cv.onpointerup = cv.onpointercancel = () => (drag = null);
-    const onKey = (e) => { keys[e.code] = e.type === "keydown"; if (e.code === "Escape") close(); else if (/^(Key[WASDQE])$/.test(e.code)) stop(); };
+    const onKey = (e) => { keys[e.code] = e.type === "keydown"; if (e.code === "Escape") close(); else if (/^(Key[WASDQE])$/.test(e.code)) move(); };
     const onSize = () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
     addEventListener("keydown", onKey); addEventListener("keyup", onKey); addEventListener("resize", onSize);
 
@@ -210,7 +301,7 @@
       if (follow) prev.copy(follow.obj.position);
       simDays += dt * rate; clock += dt; bodies.forEach(place);
       if (follow) pos.add(tmp.copy(follow.obj.position).sub(prev));
-      bodies.forEach((b) => { if (b.rot) b.spin.rotation.y = (2 * Math.PI * simDays) / b.rot; });
+      bodies.forEach((b) => { if (b.rot) b.spin.rotation.y = (2 * Math.PI * clock * spinRate) / b.rot; });
 
       let nearest = Infinity, starDist = pos.length(), speed = 0;
       bodies.forEach((b) => (nearest = Math.min(nearest, pos.distanceTo(b.obj.position) - b.radius)));
@@ -220,7 +311,12 @@
         const s = trip.t ** 3 * (trip.t * (trip.t * 6 - 15) + 10);
         // ย่อระยะที่เหลือแบบลอการิทึม จึงเห็นเป้าหมายค่อยๆ ใหญ่ขึ้นทั้งใกล้และไกล
         const d = Math.exp(Math.log(trip.d0) * (1 - s) + Math.log(trip.end) * s);
-        tmp.copy(pos); pos.copy(trip.dir).multiplyScalar(d).add(target.obj.position);
+        tmp.copy(pos); const dir = trip.dir.clone();
+        if (target.a || target.parent) { // หันเส้นทางไปจบฝั่งกลางวัน จะได้เห็นพื้นผิว
+          const day = target.obj.position.clone().negate().normalize().applyAxisAngle(AXIS_Y, 0.6);
+          dir.applyQuaternion(new THREE.Quaternion().slerp(tmpQ.setFromUnitVectors(trip.dir, day), s));
+        }
+        pos.copy(dir).multiplyScalar(d).add(target.obj.position);
         speed = tmp.distanceTo(pos) / dt;
         const look = tmp.copy(target.obj.position).sub(pos).normalize();
         const wantYaw = Math.atan2(-look.x, -look.z), turn = Math.atan2(Math.sin(wantYaw - yaw), Math.cos(wantYaw - yaw)), k = Math.min(1, dt * 4);
@@ -259,17 +355,19 @@
       });
 
       // เข้าใกล้ดาวดวงไหน กล้องจะเกาะไปกับดวงนั้น (ดาวบริวารมาก่อนดาวเคราะห์)
-      if (!trip) {
+      if (!trip && !watch) {
         const closest = (list, range) => list.reduce((best, b) => { const k = pos.distanceTo(b.obj.position) / (b.radius * range); return k < best.k ? { k, b } : best; }, { k: 1, b: null }).b;
         follow = closest(bodies.filter((b) => b.parent), 60) || closest(bodies.filter((b) => b.a), 1500);
       }
       camera.position.copy(pos);
+      sky.position.copy(pos);
+      const pxPer = innerHeight / 2 / Math.tan(Math.PI / 6); // พิกเซลต่อแทนเจนต์ของมุมมอง
+      bodies.forEach((b) => { if (!b.a) return; drawOrbit(b); b.dot.visible = (b.radius / pos.distanceTo(b.obj.position)) * pxPer < 2; });
       nearest = Infinity; bodies.forEach((b) => (nearest = Math.min(nearest, pos.distanceTo(b.obj.position) - b.radius)));
       camera.near = Math.max(1e-7, nearest * 0.2); camera.far = 2e5; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
 
       const star = bodies[0], t = now / 1000;
       star.plasma.uniforms.t.value = t;
-      if (star.corona.material?.uniforms) star.corona.material.uniforms.t.value = t;
       star.halo.material.opacity = Math.max(0, Math.min(1, (pos.length() / star.radius - 4) / 30)); // ใกล้ดาวใช้โคโรนาแทน
       renderer.render(scene, camera);
 
@@ -278,7 +376,11 @@
       bodies.map((b) => ({ b, d: pos.distanceTo(b.obj.position) })).sort((m, n) => m.d - n.d).forEach(({ b, d }) => {
         tmp.copy(b.obj.position).project(camera);
         let show = (!b.parent || pos.distanceTo(b.parent.obj.position) < b.am * 6) && tmp.z > -1 && tmp.z < 1 && Math.abs(tmp.x) < 1 && Math.abs(tmp.y) < 1;
-        const x = (tmp.x + 1) * innerWidth / 2 - 4, y = (1 - tmp.y) * innerHeight / 2 - 8;
+        const cx = (tmp.x + 1) * innerWidth / 2, cy = (1 - tmp.y) * innerHeight / 2;
+        let x = cx - 4, y = cy - 8;
+        const rpx = (b.radius / Math.sqrt(Math.max(d * d - b.radius * b.radius, 1e-20))) * pxPer;
+        const big = rpx > 8 && tmp.z > -1 && tmp.z < 1 && cx + rpx > 0 && cx - rpx < innerWidth && cy - rpx < innerHeight && cy + rpx > 0;
+        if (big) show = true;
         if (show) show = !bodies.some((o) => { // ดวง o บังอยู่หน้า b หรือไม่
           if (o === b) return false;
           const ax = b.obj.position.x - pos.x, ay = b.obj.position.y - pos.y, az = b.obj.position.z - pos.z;
@@ -289,6 +391,7 @@
         if (show) {
           b.tag.style.display = "block";
           const w = b.tw || (b.tw = b.tag.offsetWidth), h = 18;
+          if (big) { x = Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2)); y = Math.min(innerHeight - info.offsetHeight - 40, cy + rpx + 8); }
           show = !shown.some((r) => x < r.x + r.w && x + w > r.x && y < r.y + h && y + h > r.y);
           if (show) shown.push({ x, y, w });
         }
@@ -299,9 +402,9 @@
       const body = (follow || target), days = (v) => +v.toFixed(v < 10 ? 2 : 0);
       const lap = (v) => { const sec = v / rate; return sec < 3600 ? `${(sec / 60).toFixed(1)} ${L("นาที", "min")}` : `${(sec / 3600).toFixed(1)} ${L("ชั่วโมง", "h")}`; };
       const orbit = (body?.a && rate) || body?.parent ? `<br>${tr(body.name)}: ${L("คาบจริง", "real period")} ${days(body.parent ? body.days : body.period)} ${L("วัน", "days")} → ${L("ในแบบจำลอง", "in this view")} ${lap(body.parent ? Math.abs(body.lapSec) * rate : body.period)}` : "";
-      const spin = body?.rot && rate ? `<br>${L("หมุนรอบตัวเอง", "Rotation")} ${days(body.rot)} ${L("วัน", "days")} → ${(body.rot / rate).toFixed(1)} ${L("วิ", "s")}` : "";
+      const spin = body?.rot && spinRate ? `<br>${L("หมุนรอบตัวเอง", "Rotation")} ${days(body.rot)} ${L("วัน", "days")} → ${(body.rot / spinRate).toFixed(0)} ${L("วิ", "s")}` : "";
       const times = c >= 1 ? c.toFixed(0) : c.toFixed(2);
-      info.innerHTML = `${L("ห่างจากดาวฤกษ์", "Distance from star")} ${fmt(pos.length())} AU<br>${L("ความเร็ว", "Speed")} ${fmt(speed)} ${L("AU/วิ", "AU/s")} (≈ ${times} ${L("เท่าแสง", "× light speed")})<br>${L("ลากจอเพื่อหันมุมมอง • แตะชื่อดาวเพื่อบินไป", "Drag to look • Tap a name to fly there")}${orbit}${spin}`;
+      info.innerHTML = `${L("ห่างจากดาวฤกษ์", "Distance from star")} ${fmt(pos.length())} AU<br>${L("ความเร็ว", "Speed")} ${fmt(speed)} ${L("AU/วิ", "AU/s")} (≈ ${times} ${L("เท่าแสง", "× light speed")})<br>${L("ลากจอเพื่อหันมุมมอง • แตะชื่อดาวเพื่อบินไป", "Drag to look • Tap a name to fly there")}${orbit}${spin}${hzRange ? "<br>" + hzRange : ""}`;
     }
 
     function close() {
