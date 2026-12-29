@@ -101,12 +101,13 @@
     #include <common>
     #include <logdepthbuf_pars_vertex>
     attribute float shade; attribute vec3 tint; attribute vec3 size; attribute vec4 spin;
-    uniform float time;
+    uniform float time, farLimit;
     varying vec3 vObj, vN, vB0, vB1, vB2, vWorld, vColor;
     vec3 turn(vec3 p) { float a = spin.w * time, c = cos(a), s = sin(a); return p * c + cross(spin.xyz, p) * s + spin.xyz * dot(spin.xyz, p) * (1.0 - c); }
     void main() {
       mat4 m = modelMatrix * instanceMatrix; mat3 m3 = mat3(m);
-      vec4 world = m * vec4(turn(position * size), 1.0);
+      float fade = 1.0 - smoothstep(farLimit * 0.5, farLimit, distance((m * vec4(0.0, 0.0, 0.0, 1.0)).xyz, cameraPosition));
+      vec4 world = m * vec4(turn(position * size * fade), 1.0);
       vWorld = world.xyz; vObj = position; vN = normal; vColor = tint * shade;
       vB0 = m3 * turn(vec3(1.0 / size.x, 0.0, 0.0)); vB1 = m3 * turn(vec3(0.0, 1.0 / size.y, 0.0)); vB2 = m3 * turn(vec3(0.0, 0.0, 1.0 / size.z));
       gl_Position = projectionMatrix * viewMatrix * world;
@@ -144,7 +145,7 @@
 
   function createKit() {
     const detail = detailTexture();
-    const material = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { detail: { value: detail }, time: { value: 0 }, ambient: { value: 0.07 }, sunPower: { value: 1.55 } } });
+    const material = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { detail: { value: detail }, time: { value: 0 }, ambient: { value: 0.07 }, sunPower: { value: 1.55 }, farLimit: { value: 1e9 } } });
     const cache = {}, geometry = (level, variant) => cache[level + "_" + variant] || (cache[level + "_" + variant] = rockGeometry(911 + variant * 131 + level * 17, level));
     return { material, geometry, dispose: () => { detail.dispose(); material.dispose(); Object.values(cache).forEach((g) => g.dispose()); } };
   }
@@ -232,6 +233,7 @@
   // ---------- ทัวร์: บินเหนือแถบเล็กน้อย แล้วเลาะขึ้นลงผ่านระหว่างก้อนหิน ----------
   window.buildAsteroidBelt = function (unit) {
     const kit = createKit(), rand = rng(2026), group = new THREE.Group(), owned = [];
+    kit.material.uniforms.farLimit.value = 4200;
     // เส้นทางกล้องตามมุมรอบดวงอาทิตย์ (ครบรอบแล้วต่อกันพอดี)
     const path = (a) => ({ r: 2.72 * unit + 95 * Math.sin(a * 5) + 35 * Math.sin(a * 11), y: 62 + 42 * Math.sin(a * 7) + 16 * Math.sin(a * 13 + 1) });
     const place = (a, r, y, k) => {
@@ -256,7 +258,7 @@
     const dust = dustCloud(rand, 16000, 2.06, 3.28, (au) => au * unit, 165, true, 3, 0.6);
     dust.material.sizeAttenuation = true;
     // จำกัดขนาดจุดใกล้กล้อง ไม่ให้กลายเป็นสี่เหลี่ยมใหญ่
-    dust.material.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <logdepthbuf_vertex>", "gl_PointSize = min(gl_PointSize, 2.5);\n#include <logdepthbuf_vertex>"); };
+    dust.material.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <logdepthbuf_vertex>", "gl_PointSize = min(gl_PointSize, 2.5);\nif (-mvPosition.z > 1600.0 + fract(sin(dot(position.xz, vec2(12.9898, 78.233))) * 437.5) * 2400.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n#include <logdepthbuf_vertex>"); };
     const start = performance.now(), tick = () => (kit.material.uniforms.time.value = (performance.now() - start) / 1000);
     const all = dust.geometry.getAttribute("position"), parts = Array.from({ length: 16 }, () => []);
     for (let i = 0; i < all.count; i += 2) { const x = all.getX(i), z = all.getZ(i); parts[Math.min(15, Math.floor((Math.atan2(z, x) / (Math.PI * 2) + 0.5) * 16))].push(x, all.getY(i), z); }
