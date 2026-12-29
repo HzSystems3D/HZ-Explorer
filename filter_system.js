@@ -420,6 +420,25 @@ const FAME_ORDER = [
   "L 98-59", "HD 10180", "HD 20794", "GJ 887", "16 Cyg B", "HD 69830", "GJ 163", "GJ 180", "K2-3", "K2-72"
 ];
 
+// ลำดับรายการระบบดาว (ทัวร์ HZ ใช้ลำดับเดียวกัน)
+window.hzSortSystems = function (keys) {
+  const group = {};
+  keys.forEach(k => {
+    const sys = systemsData[k];
+    group[k] = k === "sol" ? 0 : sys._featured ? 1 : window.hzListGroup ? window.hzListGroup(sys) : 5;
+  });
+  const fame = k => {
+    const i = FAME_ORDER.indexOf(String(systemsData[k].name || "").trim());
+    return i < 0 ? FAME_ORDER.length : i;
+  };
+  keys.sort((a, b) =>
+    group[a] - group[b] ||
+    (group[a] === 1 ? systemsData[a]._featured.rank - systemsData[b]._featured.rank : 0) ||
+    fame(a) - fame(b) ||
+    String(systemsData[a].name).localeCompare(String(systemsData[b].name), "en", { numeric: true }));
+  return keys;
+};
+
 function renderSystemList() {
   const container = document.getElementById("system-list");
   if (!container) return;
@@ -448,20 +467,7 @@ function renderSystemList() {
   });
 
   // ลำดับ: สุริยะ > ระบบเด่น > ใน HZ ตลอด > บางช่วง > เฉพาะทฤษฎีอื่น ; ในกลุ่มเดียวกันเรียงตามความดัง
-  const group = {};
-  filteredKeys.forEach(k => {
-    const sys = systemsData[k];
-    group[k] = k === "sol" ? 0 : sys._featured ? 1 : window.hzListGroup ? window.hzListGroup(sys) : 5;
-  });
-  const fame = k => {
-    const i = FAME_ORDER.indexOf(String(systemsData[k].name || "").trim());
-    return i < 0 ? FAME_ORDER.length : i;
-  };
-  filteredKeys.sort((a, b) =>
-    group[a] - group[b] ||
-    (group[a] === 1 ? systemsData[a]._featured.rank - systemsData[b]._featured.rank : 0) ||
-    fame(a) - fame(b) ||
-    String(systemsData[a].name).localeCompare(String(systemsData[b].name), "en", { numeric: true }));
+  window.hzSortSystems(filteredKeys);
 
   const isFiltering = Boolean(q || activeFilterCount > 0);
   const countBadge = document.getElementById("system-count-badge");
