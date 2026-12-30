@@ -279,7 +279,7 @@
     let sunGlow = 1; // ความแรงแสงดวงอาทิตย์ตอนมองทั้งระบบ
     const Rs = parseStarSolarRadius(sys) * 0.00465047 * unit;
     scene.add(new THREE.AmbientLight(0xffffff, 0.22), new THREE.PointLight(0xfff4e0, 1.7, 0, 0));
-    window.HZFlare?.(scene);
+    window.HZFlare?.(scene, () => Rs);
     const starColor = sys.star.color || "#ffd27a", sol = sys.id === "sol";
     const plasma = createSolarSurfaceMaterial3D(sys.star.color, sol);
     const star = new THREE.Mesh(new THREE.SphereGeometry(Rs, 96, 96), plasma.material);
