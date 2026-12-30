@@ -227,6 +227,31 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
     return out;
   };
 
+  // โลกตอนกลางคืน: ฝั่งที่หันหนีดาวฤกษ์ (อยู่ที่จุดกำเนิดของฉาก) มืดลง และเห็นแสงไฟเมืองจากภาพถ่ายดาวเทียม
+  let lightsTex = null;
+  window.HZNight = function (mesh, p, clouds) {
+    if (![p?.name, p?.id].some((t) => /\bearth\b|^โลก( |$)/i.test(String(t || "").trim()))) return;
+    const m = mesh.material;
+    if (!clouds) {
+      if (!lightsTex) lightsTex = new THREE.TextureLoader().load(CDN + "earth_lights_2048.png");
+      m.emissiveMap = lightsTex;
+      m.emissive.set(0xffd7a0);
+      m.emissiveIntensity = 1.7;
+    }
+    m.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader
+        .replace("#include <aomap_fragment>", `#include <aomap_fragment>
+          float hzSun = dot(normal, normalize((viewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz + vViewPosition));
+          float hzDay = smoothstep(-0.18, 0.18, hzSun);
+          reflectedLight.directDiffuse *= mix(0.07, 1.0, hzDay);
+          reflectedLight.indirectDiffuse *= mix(0.07, 1.0, hzDay);
+          reflectedLight.directSpecular *= hzDay;
+          totalEmissiveRadiance *= 1.0 - smoothstep(-0.2, 0.08, hzSun);`);
+    };
+    m.customProgramCacheKey = () => "hz-night";
+    m.needsUpdate = true;
+  };
+
   const original = window.get3DPlanetTexture;
   window.get3DPlanetTexture = function (p) {
     const tex = original.apply(this, arguments);
