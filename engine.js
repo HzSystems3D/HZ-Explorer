@@ -3118,14 +3118,16 @@ function select2DAtScreenPos(clientX, clientY) {
   const rect = canvas2D.getBoundingClientRect(), mx = clientX - rect.left, my = clientY - rect.top;
   const centerX = canvas2D.width / 2 + panX, centerY = canvas2D.height / 2 + panY;
   const starR = Math.max(4, isRealisticScale ? getStarBaseRadius(sys) * zoom2D : Math.min(24, Math.max(16, getStarBaseRadius(sys))) * zoom2D);
-  if (Math.hypot(mx - centerX, my - centerY) <= Math.max(18, starR + 10)) { toggleInfoDrawer(sys.star, "star"); return; }
+  let best = null, bestD = Infinity;
+  const test = (data, type, x, y, size) => { const d = Math.hypot(mx - x, my - y); if (d <= Math.max(32, size + 18) && d < bestD) { best = [data, type]; bestD = d; } };
+  test(sys.star, "star", centerX, centerY, starR);
   for (const p of sys.planets) {
-    const dist = getPlanetDist(sys, p) * zoom2D, px = centerX + Math.cos(p.angle) * dist, py = centerY + Math.sin(p.angle) * dist;
+    const dist = getPlanetDist(sys, p) * zoom2D;
     const pSize = isRealisticScale ? Math.max(getPlanetRealRadius(p, sys) * zoom2D, 2.2) : Math.max(getPlanetSchematicSize(p) * zoom2D, 2.4);
-    if (Math.hypot(mx - px, my - py) <= Math.max(14, pSize + 8)) { toggleInfoDrawer(p, "planet"); return; }
+    test(p, "planet", centerX + Math.cos(p.angle) * dist, centerY + Math.sin(p.angle) * dist, pSize);
   }
+  if (best) toggleInfoDrawer(best[0], best[1]);
 }
-
 function handle2DClick(e) { if (dragMovedDist > 6) return; select2DAtScreenPos(e.clientX, e.clientY); }
 
 // --- Soft Circular Star, Nebula & Galaxy Sprite Textures for 3D Background ---
@@ -3260,7 +3262,14 @@ function init3D() {
   galaxyGroup3D.visible = showStarfield; scene3D.add(galaxyGroup3D);
 
   raycaster3D = new THREE.Raycaster(); mouse3D = new THREE.Vector2();
-  renderer3D.domElement.addEventListener("click", on3DClick);
+  let tapStart = null, tapFingers = 0;
+  renderer3D.domElement.addEventListener("pointerdown", e => { tapStart = ++tapFingers === 1 ? [e.clientX, e.clientY] : null; });
+  renderer3D.domElement.addEventListener("pointercancel", () => { tapFingers = 0; tapStart = null; });
+  window.addEventListener("pointerup", e => {
+    tapFingers = Math.max(0, tapFingers - 1);
+    if (tapStart && e.target === renderer3D.domElement && Math.hypot(e.clientX - tapStart[0], e.clientY - tapStart[1]) < 10) on3DClick(e);
+    tapStart = null;
+  }, true);
   window.addEventListener("resize", () => {
     if (!renderer3D || !camera3D) return;
     camera3D.aspect = Math.max(1, window.innerWidth) / Math.max(1, window.innerHeight);
@@ -3552,18 +3561,22 @@ function render3D(dt) {
 }
 
 function on3DClick(event) {
-  if (!raycaster3D || !camera3D || !renderer3D) return;
-  const rect = renderer3D.domElement.getBoundingClientRect();
-  mouse3D.x = ((event.clientX - rect.left) / rect.width) * 2 - 1; mouse3D.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-  raycaster3D.setFromCamera(mouse3D, camera3D);
-  const targets = [];
-  if (starMesh3D) targets.push(starMesh3D);
-  planetMeshes3D.forEach(item => targets.push(item.mesh));
-  const hits = raycaster3D.intersectObjects(targets, false);
-  if (hits.length > 0) { const hitObj = hits[0].object.userData; if (hitObj?.data) toggleInfoDrawer(hitObj.data, hitObj.type); }
+  if (!camera3D || !renderer3D) return;
+  const rect = renderer3D.domElement.getBoundingClientRect(), mx = event.clientX - rect.left, my = event.clientY - rect.top;
+  const v = new THREE.Vector3(), scale = rect.height / 2 / Math.tan((camera3D.fov * Math.PI) / 360);
+  let best = null, bestD = Infinity;
+  [starMesh3D, ...planetMeshes3D.map(item => item.mesh)].forEach(mesh => {
+    if (!mesh?.userData?.data) return;
+    mesh.getWorldPosition(v);
+    const size = ((mesh.geometry.parameters?.radius || 0) * mesh.getWorldScale(new THREE.Vector3()).x * scale) / Math.max(1e-9, camera3D.position.distanceTo(v));
+    v.project(camera3D);
+    if (v.z > 1) return;
+    const d = Math.hypot(mx - (v.x + 1) / 2 * rect.width, my - (1 - v.y) / 2 * rect.height);
+    if (d <= Math.max(32, size + 18) && d < bestD) { best = mesh.userData; bestD = d; }
+  });
+  if (best) toggleInfoDrawer(best.data, best.type);
 }
 
-// --- Animation Loop ---
 function animate(now) {
   // ระหว่างนำชม ฉากหลักถูกบังอยู่ จึงหยุดวาดเพื่อลดการกระตุก
   if (document.body.classList.contains("hz-touring")) { lastFrameTime = now; requestAnimationFrame(animate); return; }
