@@ -427,22 +427,34 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
   // [สีชั้นนอก, สีชั้นล่าง, สีตอนแสงเฉียงช่วงรุ่ง/พลบ, ความหนา (เท่าของรัศมี), ความเข้ม]
   const AIR = {
     earth: [0x4f9dff, 0xbfe0ff, 0xff6a2a, 0.014, 1.0], venus: [0xf0d9a0, 0xfff1cc, 0xffa24a, 0.022, 0.95],
-    mars: [0xc98a66, 0xe8b896, 0x6f9cff, 0.009, 0.6], jupiter: [0x9fb8d8, 0xe6cda6, 0xff9050, 0.012, 0.8],
-    saturn: [0xb9c4d6, 0xf0dcae, 0xff9a55, 0.014, 0.75], uranus: [0x7fe0ea, 0xc8f4f6, 0x9fd8c8, 0.016, 0.85],
-    neptune: [0x4f86ff, 0x9cc4ff, 0x8a9cff, 0.016, 0.9], hot: [0xff5a30, 0xffb070, 0xff3010, 0.014, 0.85],
+    mars: [0xc98a66, 0xe8b896, 0x6f9cff, 0.009, 0.6], jupiter: [0x6f9cf0, 0xc9dcfb, 0x7f9ad8, 0.012, 0.8],
+    saturn: [0x78a4f2, 0xd2e2fb, 0x88a4d8, 0.014, 0.75], uranus: [0x7fe0ea, 0xc8f4f6, 0x9fd8c8, 0.016, 0.85],
+    neptune: [0x4f86ff, 0x9cc4ff, 0x8a9cff, 0.016, 0.9],
+    // ดาวนอกระบบ: สีประมาณจากชนิดและอุณหภูมิ (ภาพจำลอง ไม่ใช่สีที่ถ่ายได้จริง)
+    gasClear: [0x3f74d8, 0x8fb4ee, 0x6f86c8, 0.016, 0.85],   // 350-900 K ไม่มีเมฆหนา กระเจิงแสงได้สีน้ำเงิน
+    gasHot: [0x52648c, 0x8d93a8, 0x6a6880, 0.014, 0.7],      // 900-1400 K โซเดียม/โพแทสเซียมดูดกลืนแสง โทนเทาเข้ม
+    gasUltra: [0x9a9ca6, 0xd8d6d2, 0x8f7f74, 0.016, 0.65],   // 1400 K ขึ้นไป เมฆแร่ซิลิเกต โทนเทาขาว
+    haze: [0xc9c4ae, 0xe6e0cc, 0xa89c84, 0.014, 0.7],        // มินิเนปจูนร้อน หมอกควันขาวอมเหลือง
+    methane: [0x5fc2d8, 0xc2ecee, 0x8fc4c0, 0.016, 0.85],    // เย็นพอให้มีมีเทน ฟ้าอมเขียว
+    rockVapor: [0x8a6a55, 0xb89478, 0x5c4a42, 0.006, 0.45],  // ดาวลาวา ไอหินบางมาก
+    carbon: [0x8c5f42, 0xb98a5e, 0x4a3a34, 0.011, 0.65],     // บรรยากาศคาร์บอนสูง ส้มน้ำตาลทองแดง
   };
+  // ดาวที่มีผลตรวจองค์ประกอบจากงานวิจัย (55 Cnc e ยังไม่เป็นข้อยุติ)
+  const KNOWN = [[/^k2-18 b$/i, "methane"], [/^55 cnc e$/i, "carbon"]];
   const kind = (p) => {
     const n = `${p?.name || ""}`.trim();
     const solar = [["earth", /^(earth|โลก)( |$)/i], ["venus", /^(venus|ดาวศุกร์)/i], ["mars", /^(mars|ดาวอังคาร)/i], ["jupiter", /^(jupiter|ดาวพฤหัส)/i],
       ["saturn", /^(saturn|ดาวเสาร์)/i], ["uranus", /^(uranus|ดาวยูเรนัส)/i], ["neptune", /^(neptune|ดาวเนปจูน)/i]].find(([, re]) => re.test(n));
     if (solar) return solar[0];
     if (/^(mercury|ดาวพุธ|moon|ดวงจันทร์)/i.test(n)) return null;
+    const known = KNOWN.find(([re]) => re.test(n));
+    if (known) return known[1];
     const c = window.analyzePlanetComposition?.(p);
     if (!c) return null;
-    if (/lava/.test(c.biome)) return "hot";
-    if (/gas|jupiter/.test(c.biome)) return c.tempK > 900 ? "hot" : c.tempK < 200 ? "saturn" : "jupiter";
+    if (/lava/.test(c.biome)) return "rockVapor";
+    if (/gas|jupiter/.test(c.biome)) return c.tempK < 200 ? "saturn" : c.tempK < 350 ? "jupiter" : c.tempK < 900 ? "gasClear" : c.tempK < 1400 ? "gasHot" : "gasUltra";
+    if (/ice_giant/.test(c.biome)) return c.tempK < 90 ? "uranus" : c.tempK < 260 ? "neptune" : c.tempK < 800 ? "methane" : "haze";
     if (/saturn|uranus|neptune|venus/.test(c.biome)) return c.biome;
-    if (/ice_giant/.test(c.biome)) return "uranus";
     return null; // ดาวหินที่ไม่มีข้อมูลบรรยากาศ ไม่ใส่
   };
 
@@ -455,11 +467,12 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
       cOut: { value: new THREE.Color(outer) }, cIn: { value: new THREE.Color(inner) }, cDusk: { value: new THREE.Color(dusk) }, hzP: { value: power } };
     const shell = new THREE.Mesh(new THREE.SphereGeometry(R * (1 + thick * 5), 64, 48), new THREE.ShaderMaterial({
       uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: "varying vec3 w; void main(){ w = (modelMatrix * vec4(position, 1.0)).xyz - (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      // คำนวณในพิกัดของตัวดาวเอง ชั้นบรรยากาศจึงแป้นและเอียงตามดาวพอดี
+      vertexShader: "varying vec3 w; void main(){ w = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader: `uniform vec3 hzCam, hzSun, cOut, cIn, cDusk; uniform float hzR, hzH, hzP; varying vec3 w;
         void main(){
           vec3 d = normalize(w - hzCam);
-          vec3 q = hzCam - d * dot(hzCam, d);          // จุดบนแนวมองที่ใกล้ศูนย์กลางดาวที่สุด
+          vec3 q = w - d * dot(w, d);                  // จุดบนแนวมองที่ใกล้ศูนย์กลางดาวที่สุด (คิดจาก w เพื่อไม่ให้สั่นเมื่อกล้องอยู่ไกล)
           float h = (length(q) - hzR) / hzH;           // ความสูงเหนือผิว หน่วยเป็นความหนาชั้นบรรยากาศ
           float a = h > 0.0 ? exp(-h * 1.1) : pow(clamp(1.0 + h * hzH / hzR, 0.0, 1.0), 14.0);
           vec3 n = h > 0.0 ? normalize(q) : normalize(q - d * sqrt(max(0.0, hzR * hzR - dot(q, q))));
@@ -471,14 +484,12 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
         }`,
     }));
     shell.raycast = () => {};
-    const c = new THREE.Vector3(), s = new THREE.Vector3();
+    const inv = new THREE.Matrix4();
     shell.onBeforeRender = (r, scene, camera) => {
-      c.setFromMatrixPosition(shell.matrixWorld);
-      const k = s.setFromMatrixScale(shell.matrixWorld).x;
-      u.hzR.value = R * k; u.hzH.value = R * thick * k;
-      u.hzCam.value.setFromMatrixPosition(camera.matrixWorld).sub(c);
+      inv.copy(shell.matrixWorld).invert();
+      u.hzCam.value.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(inv);
       const l = lightOf(scene);
-      if (l) u.hzSun.value.setFromMatrixPosition(l.matrixWorld).sub(c).normalize();
+      if (l) u.hzSun.value.setFromMatrixPosition(l.matrixWorld).applyMatrix4(inv).normalize();
     };
     mesh.add(shell);
   }
