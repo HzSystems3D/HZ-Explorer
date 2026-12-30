@@ -238,6 +238,7 @@
       const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(stars, 3));
       scene.add(sky = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0x9ca3af, size: 1.2, sizeAttenuation: false, depthTest: false, depthWrite: false })));
       sky.renderOrder = -1;
+      sky.renderOrder = -1;
 
       pos.set(0, extent * 0.6, extent * 1.6); yaw = 0; pitch = -Math.atan2(0.6, 1.6);
     }
@@ -474,8 +475,15 @@
       const star = bodies[0], t = now / 1000;
       star.plasma.uniforms.t.value = t;
       star.halo.material.opacity = Math.max(0, Math.min(1, (pos.length() / star.radius - 4) / 30)); // ใกล้ดาวใช้โคโรนาแทน
-      renderer.render(scene, camera);
-
+      const sun = bodies[0].obj.position, sx = sun.x - pos.x, sy = sun.y - pos.y, sz = sun.z - pos.z, far2 = sx * sx + sy * sy + sz * sz;
+    const eclipsed = bodies.some((o, i) => { // มีดาวเคราะห์หรือบริวารขวางแนวสายตาไปดาวฤกษ์
+      if (!i) return false;
+      const ox = o.obj.position.x - pos.x, oy = o.obj.position.y - pos.y, oz = o.obj.position.z - pos.z;
+      const k = (sx * ox + sy * oy + sz * oz) / far2;
+      return k > 0 && k < 1 && Math.hypot(ox - sx * k, oy - sy * k, oz - sz * k) < o.radius;
+    });
+    if (eclipsed) star.halo.material.opacity = 0;
+    renderer.render(scene, camera);
       // ป้ายชื่อ: เรียงจากใกล้ไปไกล ถ้าทับกันหรือถูกดาวอื่นบัง ให้ซ่อนของดวงที่ไกลกว่า
       const shown = [];
       bodies.map((b) => ({ b, d: pos.distanceTo(b.obj.position) })).sort((m, n) => (n.b === bodies[0]) - (m.b === bodies[0]) || m.d - n.d).forEach(({ b, d }) => {
@@ -486,7 +494,7 @@
         const rpx = (b.radius / Math.sqrt(Math.max(d * d - b.radius * b.radius, 1e-20))) * pxPer;
         const big = rpx > 8 && tmp.z > -1 && tmp.z < 1 && cx + rpx > 0 && cx - rpx < innerWidth && cy - rpx < innerHeight && cy + rpx > 0;
         if (big) show = true;
-        if (show && b !== bodies[0]) show = !bodies.some((o) => { // ดวง o บังอยู่หน้า b หรือไม่
+        if (show) show = !bodies.some((o) => { // ดวง o บังอยู่หน้า b หรือไม่
           if (o === b) return false;
           const ax = b.obj.position.x - pos.x, ay = b.obj.position.y - pos.y, az = b.obj.position.z - pos.z;
           const ox = o.obj.position.x - pos.x, oy = o.obj.position.y - pos.y, oz = o.obj.position.z - pos.z;
