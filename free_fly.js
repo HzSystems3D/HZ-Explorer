@@ -121,8 +121,8 @@
     const drawOrbit = (b) => {
       const at = b.line.geometry.attributes.position;
       b.line.position.copy(pos);
-    const cw = Math.cos(b.w), sw = Math.sin(b.w), px = pos.x * cw - pos.z * sw, pz = -pos.x * sw - pos.z * cw;
-    const near = Math.atan2(pz / (b.a * Math.sqrt(1 - b.e * b.e)), px / b.a + b.e); // จุดบนวงโคจรที่ใกล้กล้อง
+    const nu = Math.atan2(pos.z / (Math.cos(b.inc || 0) || 1), pos.x) - b.w; // มุมของกล้องบนระนาบวงโคจร
+      const near = 2 * Math.atan(Math.sqrt((1 - b.e) / (1 + b.e)) * Math.tan(nu / 2));
       for (let n = 0; n <= ORBIT_N; n++) {
         const u = (2 * n) / ORBIT_N - 1;
         orbitPoint(b, near + Math.PI * (0.4 * u + 0.6 * u * u * u), tmp).sub(pos);
@@ -132,7 +132,8 @@
     };
     const orbitPoint = (b, E, out) => {
       const x = b.a * (Math.cos(E) - b.e), z = b.a * Math.sqrt(1 - b.e * b.e) * Math.sin(E);
-      return out.set(x * Math.cos(b.w) - z * Math.sin(b.w), 0, -(x * Math.sin(b.w) + z * Math.cos(b.w)));
+      const r = Math.hypot(x, z), th = Math.atan2(z, x) + b.w, inc = b.inc || 0;
+      return out.set(r * Math.cos(th), r * Math.sin(th - b.w) * Math.sin(inc), r * Math.sin(th) * Math.cos(inc));
     };
     const place = (b) => {
       if (b.parent) { // ดาวบริวาร: วงโคจรกลมรอบดาวแม่
@@ -194,7 +195,7 @@
           if (saturn) photo("tex_saturn-rings.png", (t) => { ring.material.map = t; ring.material.color.set(0xf0dcb4); ring.material.needsUpdate = true; });
           ring.rotation.x = -Math.PI / 2; axis.add(ring);
         }
-        const b = addBody(getDisplayPlanetName(p), size, group, { spin: globe, rot: spinData[1], a, e, w: i * 1.7, phase: i * 2.4, period: num(p.periodDays) || 365.25 * Math.sqrt(a ** 3 / M) });
+        const b = addBody(getDisplayPlanetName(p), size, group, { spin: globe, rot: spinData[1], a, e, w: p._omegaRad || 0, inc: p._incRad || 0, phase: i * 2.4, period: num(p.periodDays) || 365.25 * Math.sqrt(a ** 3 / M) });
         const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.BufferAttribute(new Float32Array((ORBIT_N + 1) * 3), 3));
         b.line = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0x4b5563, transparent: true, opacity: 0.55 }));
         b.line.frustumCulled = false; scene.add(b.line);
