@@ -171,6 +171,7 @@
       halo.scale.set(0.16, 0.16, 1); star.add(halo);
       addBody(sol ? L("ดวงอาทิตย์", "Sun") : getDisplayStarName(sys), R, star, { plasma, corona, halo, spin: star.children[0], rot: sol ? 25.38 : 0 });
       scene.add(new THREE.PointLight(0xffffff, 1.02, 0, 0), new THREE.AmbientLight(0xffffff, 0.14));
+      window.HZFlare?.(scene);
 
       extent = 0;
       (sys.planets || []).forEach((p, i) => {
@@ -194,6 +195,7 @@
           for (let n = 0; n < at.count; n++) uv.setXY(n, (Math.hypot(at.getX(n), at.getY(n)) / size - inner) / (outer - inner), 0.5);
           const ring = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: get3DPlanetaryRingTexture(p), transparent: true, side: THREE.DoubleSide, depthWrite: false }));
           if (saturn) photo("tex_saturn-rings.png", (t) => { ring.material.map = t; ring.material.color.set(0xf0dcb4); ring.material.needsUpdate = true; });
+          window.HZRing?.(ring);
           ring.rotation.x = -Math.PI / 2; axis.add(ring);
         }
         const b = addBody(getDisplayPlanetName(p), size, group, { spin: globe, rot: spinData[1], a, e, w: p._omegaRad || 0, inc: p._incRad || 0, phase: i * 2.4, period: num(p.periodDays) || 365.25 * Math.sqrt(a ** 3 / M) });
