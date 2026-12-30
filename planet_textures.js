@@ -396,7 +396,7 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
   };
 
   // แสงแฟลร์เมื่อกล้องส่องเห็นดาวฤกษ์ (ใช้ในโหมดผู้ชมและทัวร์)
-  window.HZFlare = function (scene) {
+  window.HZFlare = function (scene, starRadius) {
     const u = { sun: { value: new THREE.Vector2() }, asp: { value: 1 }, k: { value: 0 } };
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
       uniforms: u, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
@@ -406,11 +406,11 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
         void main(){
           vec2 p = v * vec2(asp, 1.0), q = p - sun * vec2(asp, 1.0);
           float d = length(q), a = atan(q.y, q.x);
-          vec3 c = vec3(1.0, 0.85, 0.6) * (0.22 * exp(-d * 7.0) + 0.07 * exp(-d * 1.8));
-          c += vec3(1.0, 0.92, 0.8) * pow(abs(cos(a * 3.0 + 0.3)), 90.0) * exp(-d * 4.5) * 0.35;   // แฉกแสง
-          c += vec3(0.45, 0.65, 1.0) * exp(-abs(q.y) * 160.0) * exp(-abs(q.x) * 1.6) * 0.3;         // เส้นแสงแนวนอน
-          c += vec3(0.3, 0.6, 1.0) * spot(p, 0.45, 0.05) * 0.09 + vec3(0.4, 1.0, 0.6) * spot(p, -0.2, 0.09) * 0.06;
-          c += vec3(1.0, 0.55, 0.25) * spot(p, -0.55, 0.035) * 0.14 + vec3(0.7, 0.45, 1.0) * spot(p, -0.95, 0.16) * 0.05;
+          vec3 c = vec3(1.0, 0.86, 0.66) * (0.12 * exp(-d * 9.0) + 0.04 * exp(-d * 2.5));
+          c += vec3(1.0, 0.94, 0.85) * pow(abs(cos(a * 2.0)), 400.0) * exp(-d * 14.0) * 0.18;   // แฉกสั้นบาง ๆ
+          c += vec3(0.3, 0.6, 1.0) * spot(p, 0.45, 0.05) * 0.05 + vec3(0.4, 1.0, 0.6) * spot(p, -0.2, 0.09) * 0.035;
+          c += vec3(1.0, 0.55, 0.25) * spot(p, -0.55, 0.035) * 0.07 + vec3(0.7, 0.45, 1.0) * spot(p, -0.95, 0.16) * 0.05;
+          c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
           gl_FragColor = vec4(c * k, 1.0);
         }`,
     }));
@@ -428,6 +428,8 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
           want = Math.max(0, Math.min(1, (1.35 - Math.max(Math.abs(ndc.x), Math.abs(ndc.y))) / 0.45));
           const dist = dir.copy(sun).sub(cam).length();
           dir.divideScalar(dist || 1);
+          const R = starRadius ? starRadius() : 0; // ใกล้ดาวมากแล้วไม่ต้องมีแสงสะท้อน
+          if (R > 0) want *= Math.max(0, Math.min(1, (dist / R - 12) / 30));
           planets.forEach((m) => {
             let root = m; while (root.parent) root = root.parent;
             if (root !== sc) return;
