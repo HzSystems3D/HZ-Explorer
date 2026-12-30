@@ -40,6 +40,8 @@ window.hzListGroup = sys => {
     const b = bounds(sys);
     return getSystemHZStatus({ hzMinAU: b.min, hzMaxAU: b.max, planets: sys.planets.map(p => ({ ...p })) });
   };
+  mode = "cons";
+  if (bounds(sys).outRange) { mode = current; return 5; }
   const base = status("cons");
   let group = base.hasPermanent ? 2 : base.hasPartial ? 3 : 5;
   if (group === 5 && ["opt", "kas"].some(m => { const s = status(m); return s.hasPermanent || s.hasPartial; })) group = 4;
@@ -59,17 +61,18 @@ function analyze(sys, p, b) {
     if (r >= b.min && r <= b.max) inside++;
   }
   const R = p._parsedEarthR ?? parsePlanetEarthRadius(p);
-  return { a, e, q: a * (1 - e), Q: a * (1 + e), pct: inside / N * 100, R, rocky: R <= 1.6 };
+  return { a, e, q: a * (1 - e), Q: a * (1 + e), pct: b.outRange ? 0 : inside / N * 100, oor: b.outRange, R, rocky: R <= 1.6 };
 }
 function applyMode() {
   Object.values(systemsData).forEach(sys => {
     if (!sys.star || !sys.planets) return;
     const b = bounds(sys);
     sys.hzMinAU = +b.min.toFixed(4); sys.hzMaxAU = +b.max.toFixed(4);
-    if (sys.star.desc) sys.star.desc = sys.star.desc.replace(/วงแหวน HZ:.*$/, `วงแหวน HZ: ${sys.hzMinAU} – ${sys.hzMaxAU} AU`);
+    sys.hzInvalid = b.outRange; // ดาวอยู่นอกช่วง 2,600–7,200 K ของสูตร
+    if (sys.star.desc) sys.star.desc = sys.star.desc.replace(/วงแหวน HZ:.*$/, b.outRange ? "วงแหวน HZ: Out of Model Validity Range" : `วงแหวน HZ: ${sys.hzMinAU} – ${sys.hzMaxAU} AU`);
     sys.planets.forEach(p => {
       const a = parseFloat(p._resolvedAU || p.realDistAU) || resolvePlanetAU(sys, p);
-      p.habitable = a >= sys.hzMinAU && a <= sys.hzMaxAU;
+      p.habitable = !b.outRange && a >= sys.hzMinAU && a <= sys.hzMaxAU;
     });
   });
   Object.values(systemsData).forEach(sys => {
@@ -101,7 +104,7 @@ function exportCSV() {
   const head = "system,planet,hz_theory,L_Lsun,Teff_K,HZ_in_AU,HZ_out_AU,a_AU,e,periastron_AU,apastron_AU,time_in_HZ_pct,radius_Rearth,radius_le_1.6,teff_out_of_range";
   const tr = window.TR || (s => s); // แปลชื่อไทยในไฟล์ CSV เมื่ออยู่โหมด English
   const cell = v => `"${tr(String(v)).replace(/"/g, '""')}"`;
-  const lines = tableRows().map(r => [r.sys.name, r.p.name, THEORY[mode], r.b.L.toPrecision(4), r.b.teff, r.b.min.toFixed(4), r.b.max.toFixed(4), r.a.toFixed(4), r.e.toFixed(3), r.q.toFixed(4), r.Q.toFixed(4), r.pct.toFixed(1), r.R.toFixed(2), r.rocky, r.b.outRange].map(cell).join(","));
+  const lines = tableRows().map(r => [r.sys.name, r.p.name, THEORY[mode], r.b.L.toPrecision(4), r.b.teff, r.b.min.toFixed(4), r.b.max.toFixed(4), r.a.toFixed(4), r.e.toFixed(3), r.q.toFixed(4), r.Q.toFixed(4), r.oor ? "" : r.pct.toFixed(1), r.R.toFixed(2), r.rocky, r.b.outRange].map(cell).join(","));
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob(["\ufeff" + [head, ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" }));
   link.download = `hz_${view}_${mode}.csv`; link.click();
@@ -115,12 +118,12 @@ function render() {
   let last = null;
   const rows = list.map(r => {
     const first = r.id !== last; last = r.id;
-    return `<tr data-sys="${esc(r.id)}" style="cursor:pointer">${first ? `<td rowspan="${count.get(r.id)}" style="${td}font-weight:700;vertical-align:top">${esc(sysName(r.id, r.sys))}</td>` : ""}<td style="${td}${r.pct > 0 ? "color:#6ee7b7" : ""}">${esc(r.p.name)}</td><td style="${td}text-align:center">${r.a.toFixed(3)}</td><td style="${td}text-align:center">${r.pct.toFixed(0)}</td><td style="${td}text-align:center">${r.R.toFixed(1)}</td></tr>`;
+    return `<tr data-sys="${esc(r.id)}" style="cursor:pointer">${first ? `<td rowspan="${count.get(r.id)}" style="${td}font-weight:700;vertical-align:top">${esc(sysName(r.id, r.sys))}</td>` : ""}<td style="${td}${r.pct > 0 ? "color:#6ee7b7" : ""}">${esc(r.p.name)}</td><td style="${td}text-align:center">${r.a.toFixed(3)}</td><td style="${td}text-align:center">${r.oor ? "Out of Model Validity Range" : r.pct.toFixed(0)}</td><td style="${td}text-align:center">${r.R.toFixed(1)}</td></tr>`;
   }).join("");
   const head = ["ระบบ", "ดาวเคราะห์", "ระยะ (AU)", "เวลาใน HZ (%)", "รัศมี (R⊕)"].map(h => `<th style="${td}background:#064e3b">${h}</th>`).join("");
   const b = bounds(cur);
   const items = menu ? `<div style="border:1px solid #10b981;border-radius:10px;padding:6px;margin-bottom:6px">${Object.entries(THEORY).map(([k, v]) => `<div>${btn("th-" + k, v, mode === k)}</div>`).join("")}</div>` : "";
-  const info = view === "sys" ? `<p>ขอบ HZ ${b.min.toFixed(3)} – ${b.max.toFixed(3)} AU • L ${b.L.toPrecision(3)} L☉ • Teff ${b.teff} K${b.outRange ? " (นอกช่วงสูตร)" : ""}</p>` : `<p>${btn("hab", "ดาวเคราะห์ที่อาจอาศัยได้", habOnly)} พบ ${list.length} ดวง</p>`;
+  const info = view === "sys" ? `<p>${b.outRange ? "Out of Model Validity Range (สูตร Kopparapu ใช้ได้ 2,600–7,200 K)" : `ขอบ HZ ${b.min.toFixed(3)} – ${b.max.toFixed(3)} AU`} • L ${b.L.toPrecision(3)} L☉ • Teff ${b.teff} K</p>` : `<p>${btn("hab", "ดาวเคราะห์ที่อาจอาศัยได้", habOnly)} พบ ${list.length} ดวง</p>`;
   const top = panel.scrollTop;
   panel.innerHTML = `<div>${btn("menu", `HZ: ${THEORY[mode]} ▼`, menu)}${btn("close", "✕", false)}</div>${items}<div>${btn("sys", `ระบบ | ${esc(sysName(currentSystemId, cur))}`, view === "sys")}${btn("all", `ทุกระบบ (${Object.keys(systemsData).length})`, view === "all")}${btn("csv", "ส่งออก CSV", false)}</div>${info}<table style="width:100%;border-collapse:collapse"><tr>${head}</tr>${rows}</table>`;
   panel.scrollTop = top;
