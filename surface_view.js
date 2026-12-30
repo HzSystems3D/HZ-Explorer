@@ -33,7 +33,6 @@
   let currentProfile = null;
   let dayTick = null;
   let currentGroundMesh = null;
-  let villageLights = null;
   let boundLookCleanup = null;
 
   // --------------------------------------------------------------------------
@@ -558,6 +557,9 @@
       h += (valueNoise(x * 0.35, z * 0.35) - 0.5) * 1.1 + (valueNoise(x * 0.9, z * 0.9) - 0.5) * 0.45;
     }
     if (profile.isEarth) {
+      // เทือกเขาไกลล้อมรอบ เปิดเป็นหุบตามแนวแม่น้ำ
+      const rise = Math.min(1, Math.max(0, (dist - 190) / 190)), valley = Math.min(1, Math.max(0, (riverOffset(x, z) - 20) / 90));
+      h += 30 * rise * rise * (3 - 2 * rise) * valley * (0.35 + Math.pow(ridge(0.011), 2) * 0.8 + Math.pow(ridge(0.033), 2) * 0.22);
       const k = Math.min(1, Math.max(0, (riverOffset(x, z) - 9) / 12));
       h = -1.6 + (Math.max(h, 1.1) + 1.6) * k * k * (3 - 2 * k);
     }
@@ -571,7 +573,8 @@
     for (let i = 0; i < pos.count; i++) {
       const h = pos.getZ(i);
       let v = Math.max(0.55, Math.min(1.18, 0.95 + h * 0.012)), b = v;
-      if (snowy && h > 14) { const k = Math.min(1, (h - 14) / 12); v += k * 0.9; b += k * 1.2; }
+      const snowLine = profile.biome === "earth" ? 36 : 14;
+      if (snowy && h > snowLine) { const k = Math.min(1, (h - snowLine) / 12); v += k * 0.9; b += k * 1.2; }
       if (profile.biome === "cratered") { // ก้นหลุมเข้ม ขอบและเศษดินกระเด็นสว่าง
         const x = pos.getX(i), z = -pos.getY(i);
         for (const c of getTerrainFeatures(profile).craters) {
@@ -700,39 +703,38 @@
     geo.computeVertexNormals(); return geo;
   }
   const leafGeo = lumpy(1), pineGeo = new THREE.ConeGeometry(1, 1, 11, 3), trunkGeo = new THREE.CylinderGeometry(0.6, 1, 1, 7);
-  // บ้านคนริมแม่น้ำ (เฉพาะโลก): หน้าต่างและแสงไฟติดตอนกลางคืน
-  function createVillages(profile) {
-    const rand = seededRandom("village");
-    const wall = new THREE.MeshStandardMaterial({ color: 0xb9a58c, roughness: 0.9 });
-    const roof = new THREE.MeshStandardMaterial({ color: 0x6e3b2e, roughness: 0.85 });
-    const pane = new THREE.MeshBasicMaterial({ color: 0xffc978, transparent: true, opacity: 0 });
-    const c = document.createElement("canvas"); c.width = c.height = 64;
-    const g = c.getContext("2d"), fill = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    fill.addColorStop(0, "rgba(255,205,130,0.9)"); fill.addColorStop(0.3, "rgba(255,180,90,0.28)"); fill.addColorStop(1, "rgba(255,160,60,0)");
-    g.fillStyle = fill; g.fillRect(0, 0, 64, 64);
-    const halo = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
-    const body = new THREE.BoxGeometry(3.2, 2, 2.6), top = new THREE.ConeGeometry(2.45, 1.4, 4), win = new THREE.PlaneGeometry(0.55, 0.65);
-    // กลุ่มบ้าน 8 กลุ่ม กระจายรอบจุดยืน ไม่อยู่ในแม่น้ำ
-    for (let v = 0; v < 8; v++) {
-      const a = (v / 8) * Math.PI * 2 + rand() * 0.5, r = 40 + rand() * 150;
-      for (let n = 0, made = 0; n < 40 && made < 6; n++) {
-        const x = Math.cos(a) * r + (rand() - 0.5) * 44, z = Math.sin(a) * r + (rand() - 0.5) * 44;
-        if (Math.hypot(x, z) < 22 || riverOffset(x, z) < 24) continue;
-        made++;
-        const house = new THREE.Group();
-        const walls = new THREE.Mesh(body, wall); walls.position.y = 1;
-        const cap = new THREE.Mesh(top, roof); cap.position.y = 2.7; cap.rotation.y = Math.PI / 4;
-        house.add(walls, cap);
-        [-0.8, 0.8].forEach((wx) => [1, -1].forEach((side) => {
-          const w = new THREE.Mesh(win, pane); w.position.set(wx, 1.05, side * 1.32); w.rotation.y = side > 0 ? 0 : Math.PI; house.add(w);
-        }));
-        const light = new THREE.Sprite(halo); light.position.set(0, 1.3, 0); light.scale.set(7, 7, 1); house.add(light);
-        house.position.set(x, sampleTerrainHeight(x, z, profile) - 0.15, z);
-        house.rotation.y = Math.atan2(-x, -z) + (rand() - 0.5) * 1.2;
-        surfaceScene.add(house);
-      }
+  // แนวป่าสนบนเนินและเชิงเขา (เฉพาะโลก) ใช้ InstancedMesh จึงมีต้นไม้ได้มากโดยไม่หน่วง
+  function createForest(profile) {
+    const rand = seededRandom("forest"), MAX = 7000;
+    const parts = [
+      [new THREE.CylinderGeometry(0.16, 0.24, 1.6, 5), 0x4a3526, 0.8],
+      [new THREE.ConeGeometry(1.5, 2.8, 7), 0x2c5230, 2.6],
+      [new THREE.ConeGeometry(1.05, 2.4, 7), 0x35603a, 4.0]
+    ].map(([geo, color, y]) => {
+      geo.translate(0, y, 0);
+      const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true }), MAX);
+      mesh.frustumCulled = false;
+      surfaceScene.add(mesh);
+      return mesh;
+    });
+    const o = new THREE.Object3D();
+    let n = 0;
+    for (let i = 0; i < 60000 && n < MAX; i++) {
+      const a = rand() * Math.PI * 2, r = 42 + rand() * 540;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      // จับกลุ่มเป็นผืนป่า เว้นที่โล่งและริมแม่น้ำ
+      if (riverOffset(x, z) < 22 || valueNoise(x * 0.018 + 7, z * 0.018 + 3) < 0.52) continue;
+      const y = sampleTerrainHeight(x, z, profile);
+      if (y > 30) continue; // สูงเกินแนวต้นไม้
+      o.position.set(x, y - 0.3, z);
+      o.rotation.y = rand() * 6.28;
+      const size = 0.7 + rand() * 0.9;
+      o.scale.set(size, size * (0.85 + rand() * 0.4), size);
+      o.updateMatrix();
+      parts.forEach((mesh) => mesh.setMatrixAt(n, o.matrix));
+      n++;
     }
-    return (night) => { pane.opacity = night; halo.opacity = night * 0.85; };
+    parts.forEach((mesh) => (mesh.count = n));
   }
 
   function createTree() {
@@ -1139,7 +1141,7 @@ function exitSurfaceView() {
       }
     }
 
-    villageLights = profile.isEarth ? createVillages(profile) : null;
+    if (profile.isEarth) createForest(profile);
 
     // === ROCKS (Solid non-ocean, non-Earth) ===
     if (profile.solid && !profile.oceanOnly && !profile.isEarth) {
@@ -1484,7 +1486,6 @@ function exitSurfaceView() {
         if (waveMesh) waveMesh.material.emissiveIntensity = 0.05 + 0.95 * day;
         ambient.intensity = base.amb * (0.3 + 0.7 * day);
         clouds.forEach(c => { c.material.color.setScalar(0.08 + 0.92 * day); });
-        villageLights?.(1 - day);
       };
     }
 
