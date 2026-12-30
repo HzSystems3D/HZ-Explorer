@@ -213,6 +213,11 @@
         axis.add(globe);
         globe.userData.hzReal = true; // โหมดบินอิสระใช้แสงจริงเสมอ (กลางวัน-กลางคืนและไฟเมือง)
         window.HZNight?.(globe, p);
+        if (sol && /\bearth\b|^โลก( |$)/i.test(String(p.name).trim())) { // ชั้นเมฆของโลก
+          const cloud = new THREE.Mesh(new THREE.SphereGeometry(size * 1.006, 96, 96), new THREE.MeshStandardMaterial({ map: window.get3DEarthCloudTexture(), transparent: true, opacity: 0.88, depthWrite: false, roughness: 1 }));
+          cloud.userData.hzReal = true; cloud.raycast = () => {};
+          globe.add(cloud); window.HZNight?.(cloud, p, true);
+        }
         const pname = sol ? Object.keys(OBLATE).find((k) => SPIN.find(([re]) => re.test(k))[0].test(`${p.name} ${p.nameEn || ""}`)) : null;
         if (pname) globe.scale.y = 1 - OBLATE[pname];
         const saturn = pname === "Saturn";
