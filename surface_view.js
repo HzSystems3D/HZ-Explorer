@@ -213,9 +213,10 @@
     // ดาวนอกระบบสุริยะ: ใช้สีเฉลี่ยจากพื้นผิวเดียวกับที่เห็นจากอวกาศ
     const solar = /^(mercury|venus|earth|mars|jupiter|saturn|uranus|neptune|moon|ดาวพุธ|ดาวศุกร์|โลก|ดาวอังคาร|ดาวพฤหัส|ดาวเสาร์|ดาวยูเรนัส|ดาวเนปจูน|ดวงจันทร์)/i.test(planet?.name || "");
     let seen = null;
-    if (!solar && planet && window.get3DPlanetTexture) {
+    if (!solar && planet && window.get3DPlanetTexture && !window.hzSampling) { // กันเรียกวนกับตัวสร้างพื้นผิว
       const one = document.createElement("canvas"); one.width = one.height = 1;
-      const g = one.getContext("2d"); g.drawImage(window.get3DPlanetTexture(planet).image, 0, 0, 1, 1);
+      const g = one.getContext("2d"); window.hzSampling = true;
+      try { g.drawImage(window.get3DPlanetTexture(planet).image, 0, 0, 1, 1); } finally { window.hzSampling = false; }
       seen = "#" + [...g.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((v) => v.toString(16).padStart(2, "0")).join("");
       base.ground = seen; base.secondary = blendHex(seen, "#000000", 0.35);
       if (!base.solid) { base.sky = blendHex(seen, "#000000", 0.15); base.skyHorizon = blendHex(seen, "#ffffff", 0.3); }
