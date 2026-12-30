@@ -117,8 +117,7 @@
 
     if (innerWidth < 600) { info.style.bottom = "185px"; info.style.whiteSpace = "normal"; info.style.width = "94vw"; } // จอมือถือ: ไม่ให้ข้อความทับจอยสติ๊ก
 
-    let scene, bodies = [], orbitLines = [], sys, target = null, trip = null, follow = null, simDays = 0, clock = 0, rate = 0, yaw = 0, pitch = 0, extent = 1, raf, last = performance.now();
-    let showFlyLabels = true, showFlyOrbits = true;
+    let scene, bodies = [], sys, target = null, trip = null, follow = null, simDays = 0, clock = 0, rate = 0, yaw = 0, pitch = 0, extent = 1, raf, last = performance.now();
     const vel = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), pos = new THREE.Vector3(), tmp = new THREE.Vector3(), prev = new THREE.Vector3(), stick = { x: 0, y: 0 }, keys = {};
     let lock = null, lockRange = 0, lift = 0, watch = false, hz = null, hzKind = "cons", spinRate = 0, sky = null;
 
@@ -185,7 +184,7 @@
 
     function load(id) {
       scene?.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
-      scene = new THREE.Scene(); bodies = []; orbitLines = []; labels.innerHTML = ""; follow = trip = target = lock = null; watch = false; vel.set(0, 0, 0); hz = null;
+      scene = new THREE.Scene(); bodies = []; labels.innerHTML = ""; follow = trip = target = lock = null; watch = false; vel.set(0, 0, 0); hz = null;
       sys = systemsData[id];
       const color = sys.star.color || "#ffd27d", R = (num(sys.star.realRadiusSolar) || 1) * RS, M = num(sys.star.mass) || 1;
       const sol = id === "sol";
@@ -243,7 +242,7 @@
         const b = addBody(getDisplayPlanetName(p), size, group, { spin: globe, rot: spinData[1], a, e, w: p._omegaRad || 0, inc: p._incRad || 0, phase: i * 2.4, period: num(p.periodDays) || 365.25 * Math.sqrt(a ** 3 / M) });
         const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.BufferAttribute(new Float32Array((ORBIT_N + 1) * 3), 3));
         b.line = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0x4b5563, transparent: true, opacity: 0.55 }));
-        b.line.frustumCulled = false; scene.add(b.line); orbitLines.push(b.line);
+        b.line.frustumCulled = false; scene.add(b.line);
         b.dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: glare("#9ecbff"), transparent: true, depthWrite: false, sizeAttenuation: false }));
         b.dot.scale.set(0.03, 0.03, 1); b.dot.visible = false; group.add(b.dot);
         place(b); extent = Math.max(extent, a * (1 + e));
@@ -264,7 +263,7 @@
           place(addBody(L(th, eng), r * KM, moon, { parent: b, am, plane, phase: n * 2.1, days: Math.abs(period), lapSec: (LAP * period) / first }));
           const ring = []; for (let k = 0; k <= 512; k++) ring.push(new THREE.Vector3(am * Math.cos((k / 512) * Math.PI * 2), 0, -am * Math.sin((k / 512) * Math.PI * 2)));
           const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ring), new THREE.LineBasicMaterial({ color: 0x4b5563, transparent: true, opacity: 0.4 }));
-          line.quaternion.copy(plane); group.add(line); orbitLines.push(line);
+          line.quaternion.copy(plane); group.add(line);
         });
       });
       extent = extent || R * 40;
@@ -345,22 +344,6 @@
       watch = true; trip = follow = lock = null; target = pl;
       pos.set(0, d * 0.87, d * 0.5); yaw = 0; pitch = -Math.atan2(0.87, 0.5);
     });
-    const labelsBtn = btn("🏷️ " + L("แท็กชื่อ: เปิด", "Labels: ON"), bar, () => {
-      showFlyLabels = !showFlyLabels;
-      labelsBtn.innerHTML = "🏷️ " + L(showFlyLabels ? "แท็กชื่อ: เปิด" : "แท็กชื่อ: ปิด", showFlyLabels ? "Labels: ON" : "Labels: OFF");
-      labelsBtn.setAttribute("aria-pressed", String(showFlyLabels));
-      labelsBtn.style.opacity = showFlyLabels ? "1" : "0.65";
-      if (!showFlyLabels) bodies.forEach((b) => { b.tag.style.display = "none"; });
-    });
-    labelsBtn.title = L("เปิด/ปิดแท็กชื่อดาว", "Toggle star and planet labels");
-    const orbitsBtn = btn("🪐 " + L("เส้นวงโคจร: เปิด", "Orbits: ON"), bar, () => {
-      showFlyOrbits = !showFlyOrbits;
-      orbitLines.forEach((line) => { line.visible = showFlyOrbits; });
-      orbitsBtn.innerHTML = "🪐 " + L(showFlyOrbits ? "เส้นวงโคจร: เปิด" : "เส้นวงโคจร: ปิด", showFlyOrbits ? "Orbits: ON" : "Orbits: OFF");
-      orbitsBtn.setAttribute("aria-pressed", String(showFlyOrbits));
-      orbitsBtn.style.opacity = showFlyOrbits ? "1" : "0.65";
-    });
-    orbitsBtn.title = L("เปิด/ปิดเส้นวงโคจร", "Toggle orbital paths");
     const camIcon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" style="display:inline-block;vertical-align:-4px;margin-right:7px"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
     let shooting = false;
     let bg = typeof hzBg !== "undefined" && hzBg === "real" ? "real" : typeof hzBg !== "undefined" && !hzBg ? "black" : "stars", realSky = null;
@@ -559,9 +542,6 @@
       if (!star.r0) { const orbits = bodies.filter((b) => b.a && !b.parent).map((b) => b.a); star.r0 = Math.max(60, Math.min(600, orbits.length ? (7 * Math.min(...orbits)) / star.radius : 400)); }
       const size = Math.min(0.5, 1.05 * Math.pow(Math.max(far, 1), -0.12), 1.05 * Math.pow(star.r0, -0.12)) * Math.pow(Math.min(1, star.r0 / far), 0.65);
       const near = Math.max(0, Math.min(1, (far - 8) / 45)); // ยิ่งเข้าใกล้ แฉกยิ่งจาง เห็นพื้นผิวแทน
-      // ย้ายแผ่น flare มาไว้บนผิวด้านที่หันเข้ากล้อง เพื่อให้ depth test ทำงานกับดาวที่บังได้จริง
-      tmp.copy(pos).sub(star.obj.position).normalize().multiplyScalar(star.radius * 1.015);
-      star.halo.position.copy(tmp); star.soft.position.copy(tmp); star.point.position.copy(tmp);
       star.halo.scale.setScalar(size); star.halo.material.opacity = near;
       star.soft.scale.setScalar(size * 1.6); star.soft.material.opacity = near;
       star.point.scale.setScalar(Math.max(0.022, size * 0.06)); star.point.material.opacity = near * Math.max(0, Math.min(1, (0.2 - size) / 0.14));
@@ -576,33 +556,37 @@
     });
     if (eclipsed) star.halo.material.opacity = star.soft.material.opacity = star.point.material.opacity = 0;
     renderer.render(scene, camera);
-      // ป้ายชื่อ: เรียงจากใกล้ไปไกล ถ้าทับกันหรือถูกดาวอื่นบัง ให้ซ่อนของดวงที่ไกลกว่า
+      // ป้ายชื่อ: ดวงอาทิตย์มีสิทธิ์ก่อนเสมอ จากนั้นเรียงตามระยะกล้องใกล้ไปไกล
+      // หากผิววัตถุด้านหน้าบังแม้เพียงบางส่วนของป้าย ให้ซ่อนทั้งป้ายจนกว่าจะพ้นการบัง
       const shown = [];
-      bodies.map((b) => ({ b, d: pos.distanceTo(b.obj.position) })).sort((m, n) => (n.b === bodies[0]) - (m.b === bodies[0]) || m.d - n.d).forEach(({ b, d }) => {
-        tmp.copy(b.obj.position).project(camera);
-        let show = showFlyLabels && (!b.parent || pos.distanceTo(b.parent.obj.position) < b.am * 6) && tmp.z > -1 && tmp.z < 1 && Math.abs(tmp.x) < 1 && Math.abs(tmp.y) < 1;
-        const cx = (tmp.x + 1) * innerWidth / 2, cy = (1 - tmp.y) * innerHeight / 2;
-        let x = cx - 4.5, y = cy - 8;
+      const projected = bodies.map((b) => {
+        const d = pos.distanceTo(b.obj.position);
+        const v = b.obj.position.clone().project(camera);
+        const cx = (v.x + 1) * innerWidth / 2, cy = (1 - v.y) * innerHeight / 2;
         const rpx = (b.radius / Math.sqrt(Math.max(d * d - b.radius * b.radius, 1e-20))) * pxPer;
-        const big = rpx > 8 && tmp.z > -1 && tmp.z < 1 && cx + rpx > 0 && cx - rpx < innerWidth && cy - rpx < innerHeight && cy + rpx > 0;
-        if (big && showFlyLabels) show = true;
+        return { b, d, v, cx, cy, rpx };
+      });
+      projected.sort((m, n) => (n.b === bodies[0]) - (m.b === bodies[0]) || m.d - n.d);
+      projected.forEach(({ b, d, v, cx, cy, rpx }) => {
+        let show = (!b.parent || pos.distanceTo(b.parent.obj.position) < b.am * 6) && v.z > -1 && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1;
+        let x = cx - 4.5, y = cy - 8;
+        const big = rpx > 8 && v.z > -1 && v.z < 1 && cx + rpx > 0 && cx - rpx < innerWidth && cy - rpx < innerHeight && cy + rpx > 0;
+        if (big) show = true;
         if (show) {
+          b.tag.style.display = "block";
           const w = b.tw || (b.tw = b.tag.offsetWidth), h = 18;
           if (big) { x = Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2)); y = Math.min(innerHeight - info.offsetHeight - 40, cy + rpx + 8); }
-          // ซ่อนป้ายทั้งป้ายทันที หากดิสก์ของวัตถุที่อยู่ใกล้กล้องกว่าทับพื้นที่ป้ายแม้เพียงบางส่วน
-          show = !bodies.some((o) => {
-            if (o === b) return false;
-            const od = pos.distanceTo(o.obj.position);
-            if (od >= d) return false;
-            tmp.copy(o.obj.position).project(camera);
-            if (tmp.z <= -1 || tmp.z >= 1) return false;
-            const ox = (tmp.x + 1) * innerWidth / 2, oy = (1 - tmp.y) * innerHeight / 2;
-            const rr = (o.radius / Math.sqrt(Math.max(od * od - o.radius * o.radius, 1e-20))) * pxPer;
-            const qx = Math.max(x, Math.min(ox, x + w)), qy = Math.max(y, Math.min(oy, y + h));
-            return (ox - qx) ** 2 + (oy - qy) ** 2 <= rr * rr;
+          const left = x, right = x + w, top = y, bottom = y + h;
+          // ซ่อนป้ายทั้งอันหากวงฉายของดาวที่อยู่หน้าแตะ/ทับพื้นที่ข้อความแม้เพียงนิดเดียว
+          if (show) show = !projected.some((o) => {
+            if (o.b === b || o.d >= d) return false;
+            const nearestX = Math.max(left, Math.min(o.cx, right));
+            const nearestY = Math.max(top, Math.min(o.cy, bottom));
+            return Math.hypot(nearestX - o.cx, nearestY - o.cy) <= Math.max(0, o.rpx);
           });
-          if (show) show = !shown.some((r) => x < r.x + r.w && x + w > r.x && y < r.y + h && y + h > r.y);
-          if (show) shown.push({ x, y, w, h });
+          // เมื่อชื่อซ้อนกัน ให้ดวงอาทิตย์ก่อน แล้วจึงเป็นวัตถุที่อยู่ใกล้กล้องกว่า
+          if (show) show = !shown.some((r) => left < r.x + r.w && right > r.x && top < r.y + r.h && bottom > r.y);
+          if (show) shown.push({ x: left, y: top, w, h });
         }
         b.tag.style.display = show ? "block" : "none";
         if (show) b.tag.style.transform = `translate(${x}px,${y}px)`;
