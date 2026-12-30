@@ -13,6 +13,15 @@
     [/\bneptune\b|ดาวเนปจูน/i, "https://upload.wikimedia.org/wikipedia/commons/1/1e/Solarsystemscope_texture_2k_neptune.jpg"]
   ];
   const done = new WeakSet();
+  // ภาพความละเอียดสูง (กว้าง 3840 px) โหลดเฉพาะดวงที่กล้องเข้าใกล้ เพื่อประหยัดหน่วยความจำของ iPad ; โหลดไม่ได้จะใช้ภาพเดิม
+  const HI = [
+    [/earth_atmos/, "https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Solarsystemscope_texture_8k_earth_daymap.jpg/3840px-Solarsystemscope_texture_8k_earth_daymap.jpg"],
+    [/2k_mercury/, "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Solarsystemscope_texture_8k_mercury.jpg/3840px-Solarsystemscope_texture_8k_mercury.jpg"],
+    [/2k_mars/, "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Solarsystemscope_texture_8k_mars.jpg/3840px-Solarsystemscope_texture_8k_mars.jpg"],
+    [/2k_jupiter/, "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Solarsystemscope_texture_8k_jupiter.jpg/3840px-Solarsystemscope_texture_8k_jupiter.jpg"],
+    [/2k_saturn/, "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Solarsystemscope_texture_8k_saturn.jpg/3840px-Solarsystemscope_texture_8k_saturn.jpg"],
+    [/2k_venus/, "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Solarsystemscope_texture_4k_venus_atmosphere.jpg/3840px-Solarsystemscope_texture_4k_venus_atmosphere.jpg"]
+  ];
 
   // วาดภาพจริงทับ canvas เดิม วัสดุที่ใช้ texture นี้จะอัปเดตเอง
   function swap(tex, url) {
@@ -30,9 +39,12 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
 try { const g = c.getContext("2d"), d = g.getImageData(0, 0, c.width, c.height), q = d.data; // เพิ่มคอนทราสต์ให้เห็นลายชัดขึ้น
 for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 122; g.putImageData(d, 0, 0); } catch (e) {}
       tex.dispose();
+      tex.anisotropy = 16;
       tex.needsUpdate = true;
     };
     img.src = url;
+    const big = HI.find(([re]) => re.test(url));
+    if (big) tex.userData.hzHi = () => { delete tex.userData.hzHi; const h = new Image(); h.crossOrigin = "anonymous"; h.onload = img.onload; h.src = big[1]; };
     return tex;
   }
 
@@ -265,6 +277,22 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
   // โลกตอนกลางคืน: ฝั่งที่หันหนีดาวฤกษ์ (อยู่ที่จุดกำเนิดของฉาก) มืดลง และเห็นแสงไฟเมืองจากภาพถ่ายดาวเทียม
   let lightsTex = null, specTex = null;
   window.HZNight = function (mesh, p, clouds) {
+    // เมื่อเข้าใกล้ดาว: เปลี่ยนเป็นภาพความละเอียดสูง และคำนวณว่าดาวฤกษ์ถูกดาวดวงนี้บังแค่ไหน
+    if (!clouds && !mesh.userData.hzVis) {
+      const vis = (mesh.userData.hzVis = { value: 1 }), before = mesh.onBeforeRender;
+      const P = new THREE.Vector3(), C = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), S = new THREE.Vector3();
+      mesh.onBeforeRender = function (renderer, scene, camera) {
+        before.apply(this, arguments);
+        P.setFromMatrixPosition(mesh.matrixWorld); C.setFromMatrixPosition(camera.matrixWorld);
+        if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+        const R = mesh.geometry.boundingSphere.radius * S.setFromMatrixScale(mesh.matrixWorld).x, d = P.distanceTo(C);
+        const map = mesh.material.map;
+        if (map && map.userData.hzHi && d < R * 9) map.userData.hzHi();
+        const alpha = Math.asin(Math.min(0.999, R / d)), theta = a.copy(C).negate().angleTo(b.copy(P).sub(C));
+        const t = Math.max(0, Math.min(1, (theta - alpha) / Math.max(0.07, alpha * 0.2)));
+        vis.value = C.length() < d ? 1 : t * t * (3 - 2 * t);
+      };
+    }
     if (![p?.name, p?.id].some((t) => /\bearth\b|^โลก( |$)/i.test(String(t || "").trim()))) return;
     const m = mesh.material;
     if (!clouds) {
@@ -278,7 +306,8 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
       if (!specTex) specTex = new THREE.TextureLoader().load(CDN + "earth_specular_2048.jpg");
       sh.uniforms.hzSpecMap = { value: specTex };
       sh.uniforms.hzGround = { value: clouds ? 0 : 1 };
-      sh.fragmentShader = `uniform float hzReal, hzGround; uniform sampler2D hzSpecMap;
+      sh.uniforms.hzVis = mesh.userData.hzVis || { value: 1 };
+      sh.fragmentShader = `uniform float hzReal, hzGround, hzVis; uniform sampler2D hzSpecMap;
         float hzHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
         float hzNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(hzHash(i), hzHash(i + vec2(1.0, 0.0)), f.x), mix(hzHash(i + vec2(0.0, 1.0)), hzHash(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -292,15 +321,19 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
           reflectedLight.directSpecular *= hzDay;
           #ifdef USE_MAP
           // ผิวน้ำจาก specular map (ขาว = ทะเล) ; เมฆไม่สะท้อนแบบน้ำ
-          float hzSea = smoothstep(0.1, 0.6, texture2D(hzSpecMap, vUv).r) * hzGround;
+          // เกลี่ยขอบชายฝั่งด้วยการสุ่มอ่าน 5 จุด ไม่ให้เป็นขั้นบันได
+          vec2 hzPx = vec2(1.0 / 2048.0, 1.0 / 1024.0);
+          float hzMask = (texture2D(hzSpecMap, vUv).r * 2.0 + texture2D(hzSpecMap, vUv + hzPx).r + texture2D(hzSpecMap, vUv - hzPx).r
+            + texture2D(hzSpecMap, vUv + vec2(hzPx.x, -hzPx.y)).r + texture2D(hzSpecMap, vUv - vec2(hzPx.x, -hzPx.y)).r) / 6.0;
+          float hzSea = smoothstep(0.05, 0.75, hzMask) * hzGround;
           vec3 hzV = normalize(vViewPosition), hzL = normalize((viewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz + vViewPosition), hzHalf = normalize(hzL + hzV);
           float hzNH = max(dot(normal, hzHalf), 0.001);
           float hzTan = (1.0 - hzNH * hzNH) / (hzNH * hzNH);   // ความชันของผิวคลื่นที่ต้องใช้สะท้อนเข้ากล้อง
-          float hzWind = hzNoise(vUv * vec2(46.0, 34.0)) * 0.65 + hzNoise(vUv * vec2(140.0, 90.0)) * 0.35; // บริเวณลมแรง/ลมสงบ
-          float hzGrain = hzNoise(vUv * vec2(900.0, 500.0));    // ประกายระยิบ
-          float hzGlint = exp(-hzTan / mix(0.008, 0.034, hzWind)) * 0.3 + exp(-hzTan / 0.11) * 0.13 + exp(-hzTan / 0.5) * 0.035;
-          hzGlint *= (0.7 + 0.6 * hzWind) * (0.85 + 0.3 * hzGrain);
-          hzGlint *= 1.0 + 7.0 * pow(1.0 - max(dot(hzV, hzHalf), 0.0), 5.0);   // แดดเฉียงสะท้อนแรงขึ้น (Fresnel)
+          // ลมสงบ/ลมแรงเป็นหย่อมกว้างแบบนุ่ม (ไม่มีเม็ดรบกวนระดับพิกเซล)
+          float hzWind = hzNoise(vUv * vec2(23.0, 13.0)) * 0.6 + hzNoise(mat2(0.8, -0.6, 0.6, 0.8) * vUv * 41.0) * 0.4;
+          float hzGlint = exp(-hzTan / mix(0.009, 0.022, hzWind)) * 0.42 + exp(-hzTan / 0.07) * 0.14 + exp(-hzTan / 0.32) * 0.04;
+          hzGlint *= (0.85 + 0.3 * hzWind) * (1.0 + 5.0 * pow(1.0 - max(dot(hzV, hzHalf), 0.0), 5.0)); // Fresnel
+          hzGlint *= hzVis; // ดาวฤกษ์ถูกบัง แสงสะท้อนหายตาม
           vec3 hzTint = mix(vec3(1.0, 0.6, 0.3), vec3(1.0, 0.93, 0.8), smoothstep(0.08, 0.5, hzSun));
           float hzSky = pow(1.0 - max(dot(normal, hzV), 0.0), 4.0);             // ท้องฟ้าสะท้อนบนน้ำบริเวณขอบดาว
           reflectedLight.directSpecular += (hzTint * hzGlint + vec3(0.25, 0.42, 0.7) * hzSky * 0.22) * hzSea * hzDay;
@@ -322,6 +355,7 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
           }`);
     };
     m.customProgramCacheKey = () => "hz-night";
+    m.dithering = true;
     m.needsUpdate = true;
   };
 
