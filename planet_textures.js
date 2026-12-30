@@ -173,6 +173,29 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
     ring.add(dust);
   };
 
+  // เงาของดาวเคราะห์ที่ทอดลงบนวงแหวน (หาตำแหน่งดาวฤกษ์จากแหล่งกำเนิดแสงในฉาก)
+  const lights = new WeakMap();
+  window.HZRing = function (ring) {
+    const u = { hzC: { value: new THREE.Vector3() }, hzS: { value: new THREE.Vector3() }, hzR: { value: 0 } };
+    const inner = ring.geometry.parameters.innerRadius, scale = new THREE.Vector3();
+    ring.onBeforeRender = (r, scene) => {
+      let light = lights.get(scene);
+      if (!light) { scene.traverse((o) => { if (!light && o.isPointLight) light = o; }); if (light) lights.set(scene, light); }
+      u.hzC.value.setFromMatrixPosition(ring.matrixWorld);
+      u.hzR.value = light ? (inner / 1.24) * scale.setFromMatrixScale(ring.matrixWorld).x : 0;
+      if (light) u.hzS.value.setFromMatrixPosition(light.matrixWorld);
+    };
+    ring.material.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, u);
+      sh.vertexShader = "varying vec3 hzW;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n hzW = (modelMatrix * vec4(transformed, 1.0)).xyz - (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;");
+      sh.fragmentShader = "varying vec3 hzW; uniform vec3 hzC, hzS; uniform float hzR;\n" + sh.fragmentShader.replace("#include <dithering_fragment>", `#include <dithering_fragment>
+        vec3 L = normalize(hzS - hzC);
+        float along = dot(hzW, L), off = length(hzW - L * along);
+        if (hzR > 0.0 && along < 0.0) gl_FragColor.rgb *= mix(0.15, 1.0, smoothstep(hzR * 0.96, hzR * 1.04, off));`);
+    };
+    ring.material.customProgramCacheKey = () => "hz-ring";
+  };
+
   const originalRing = window.get3DPlanetaryRingTexture;
   window.get3DPlanetaryRingTexture = function (p) {
     const tex = originalRing.apply(this, arguments), name = `${p?.id || ""} ${p?.name || ""}`;
@@ -189,12 +212,24 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
       alpha = 0.25 + rand() * 0.6;
       bands = Array.from({ length: 1 + Math.floor(rand() * 4) }, () => { const a = rand() * 0.85; return [a, a + 0.01 + rand() * rand() * 0.35]; });
     }
-    const c = tex.image, ctx = c.getContext("2d");
-    ctx.clearRect(0, 0, c.width, c.height);
-    for (const [a, b] of bands) {
-      ctx.fillStyle = `rgba(200,190,175,${alpha})`;
-      ctx.fillRect(a * c.width, 0, Math.max(2, (b - a) * c.width), c.height);
+    const c = tex.image;
+    c.width = 2048; c.height = 4;
+    const ctx = c.getContext("2d"), img = ctx.createImageData(2048, 4);
+    const noise = (cells) => { const v = Array.from({ length: cells + 2 }, rand); return (t) => { const x = t * cells, i = Math.floor(x); return v[i] + (v[i + 1] - v[i]) * (x - i); }; };
+    const wide = noise(14), mid = noise(90), fine = noise(520), hue = noise(9);
+    const dusty = [150, 128, 108], icy = [226, 216, 200];
+    for (let x = 0; x < 2048; x++) {
+      const t = x / 2047;
+      const inBand = bands.some(([a, b]) => t >= a && t <= Math.max(b, a + 0.004));
+      const narrow = /uranus|neptune|ยูเรนัส|เนปจูน/i.test(name);
+      let d = narrow ? (inBand ? 0.75 + 0.25 * fine(t) : 0.025) : (inBand ? 1 : 0.3) * Math.max(0, wide(t) * 1.1 + mid(t) * 0.6 + fine(t) * 0.5 - 0.6);
+      d *= Math.min(1, t / 0.04, (1 - t) / 0.03);
+      const k = hue(t), shade = 0.8 + 0.35 * fine(t);
+      const px = [0, 1, 2].map((j) => (dusty[j] + (icy[j] - dusty[j]) * k) * shade);
+      for (let y = 0; y < 4; y++) img.data.set([...px, 255 * Math.min(0.95, d * (0.55 + alpha))], (y * 2048 + x) * 4);
     }
+    ctx.putImageData(img, 0, 0);
+    tex.anisotropy = 8;
     tex.needsUpdate = true;
     return tex;
   };
@@ -239,6 +274,8 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
       m.emissiveIntensity = 1.7;
     }
     m.onBeforeCompile = (sh) => {
+      sh.uniforms.hzReal = { get value() { return typeof realisticLighting !== "undefined" && realisticLighting ? 1 : 0; } };
+      sh.fragmentShader = "uniform float hzReal;\n" + sh.fragmentShader;
       sh.fragmentShader = sh.fragmentShader
         .replace("#include <aomap_fragment>", `#include <aomap_fragment>
           float hzSun = dot(normal, normalize((viewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz + vViewPosition));
@@ -249,7 +286,13 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
           #ifdef USE_EMISSIVEMAP
           // ใช้เฉพาะจุดที่เป็นแสงไฟจริง พื้นหลังสีม่วงน้ำเงินของภาพไม่นำมาเรืองแสง
           totalEmissiveRadiance = emissive * smoothstep(0.22, 0.8, texture2D(emissiveMap, vUv).r) * (1.0 - smoothstep(-0.2, 0.08, hzSun));
-          #endif`);
+          #endif
+          if (hzReal < 0.5) {
+            reflectedLight.directDiffuse = vec3(0.0);
+            reflectedLight.directSpecular = vec3(0.0);
+            reflectedLight.indirectDiffuse = diffuseColor.rgb;
+            totalEmissiveRadiance = vec3(0.0);
+          }`);
     };
     m.customProgramCacheKey = () => "hz-night";
     m.needsUpdate = true;
@@ -275,5 +318,128 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
   const clouds = window.get3DEarthCloudTexture;
   window.get3DEarthCloudTexture = function () {
     return swap(clouds.apply(this, arguments), CDN + "earth_clouds_1024.png");
+  };
+})();
+
+// ชั้นบรรยากาศเรืองแสงรอบดาว และแสงแฟลร์เลนส์ (เป็นภาพจำลองตามชนิดของดาว)
+(() => {
+  const planets = new Set(), lights = new WeakMap();
+  const lightOf = (scene) => {
+    let l = lights.get(scene);
+    if (!l) { scene.traverse((o) => { if (!l && o.isPointLight) l = o; }); if (l) lights.set(scene, l); }
+    return l;
+  };
+  // [สีชั้นนอก, สีชั้นล่าง, สีตอนแสงเฉียงช่วงรุ่ง/พลบ, ความหนา (เท่าของรัศมี), ความเข้ม]
+  const AIR = {
+    earth: [0x4f9dff, 0xbfe0ff, 0xff6a2a, 0.014, 1.0], venus: [0xf0d9a0, 0xfff1cc, 0xffa24a, 0.022, 0.95],
+    mars: [0xc98a66, 0xe8b896, 0x6f9cff, 0.009, 0.6], jupiter: [0x9fb8d8, 0xe6cda6, 0xff9050, 0.012, 0.8],
+    saturn: [0xb9c4d6, 0xf0dcae, 0xff9a55, 0.014, 0.75], uranus: [0x7fe0ea, 0xc8f4f6, 0x9fd8c8, 0.016, 0.85],
+    neptune: [0x4f86ff, 0x9cc4ff, 0x8a9cff, 0.016, 0.9], hot: [0xff5a30, 0xffb070, 0xff3010, 0.014, 0.85],
+  };
+  const kind = (p) => {
+    const n = `${p?.name || ""}`.trim();
+    const solar = [["earth", /^(earth|โลก)( |$)/i], ["venus", /^(venus|ดาวศุกร์)/i], ["mars", /^(mars|ดาวอังคาร)/i], ["jupiter", /^(jupiter|ดาวพฤหัส)/i],
+      ["saturn", /^(saturn|ดาวเสาร์)/i], ["uranus", /^(uranus|ดาวยูเรนัส)/i], ["neptune", /^(neptune|ดาวเนปจูน)/i]].find(([, re]) => re.test(n));
+    if (solar) return solar[0];
+    if (/^(mercury|ดาวพุธ|moon|ดวงจันทร์)/i.test(n)) return null;
+    const c = window.analyzePlanetComposition?.(p);
+    if (!c) return null;
+    if (/lava/.test(c.biome)) return "hot";
+    if (/gas|jupiter/.test(c.biome)) return c.tempK > 900 ? "hot" : c.tempK < 200 ? "saturn" : "jupiter";
+    if (/saturn|uranus|neptune|venus/.test(c.biome)) return c.biome;
+    if (/ice_giant/.test(c.biome)) return "uranus";
+    return null; // ดาวหินที่ไม่มีข้อมูลบรรยากาศ ไม่ใส่
+  };
+
+  function addAir(mesh, p) {
+    planets.add(mesh);
+    const air = AIR[kind(p)], R = mesh.geometry?.parameters?.radius;
+    if (!air || !R) return;
+    const [outer, inner, dusk, thick, power] = air;
+    const u = { hzCam: { value: new THREE.Vector3() }, hzSun: { value: new THREE.Vector3(1, 0, 0) }, hzR: { value: R }, hzH: { value: R * thick },
+      cOut: { value: new THREE.Color(outer) }, cIn: { value: new THREE.Color(inner) }, cDusk: { value: new THREE.Color(dusk) }, hzP: { value: power } };
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(R * (1 + thick * 5), 64, 48), new THREE.ShaderMaterial({
+      uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: "varying vec3 w; void main(){ w = (modelMatrix * vec4(position, 1.0)).xyz - (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: `uniform vec3 hzCam, hzSun, cOut, cIn, cDusk; uniform float hzR, hzH, hzP; varying vec3 w;
+        void main(){
+          vec3 d = normalize(w - hzCam);
+          vec3 q = hzCam - d * dot(hzCam, d);          // จุดบนแนวมองที่ใกล้ศูนย์กลางดาวที่สุด
+          float h = (length(q) - hzR) / hzH;           // ความสูงเหนือผิว หน่วยเป็นความหนาชั้นบรรยากาศ
+          float a = h > 0.0 ? exp(-h * 1.1) : pow(clamp(1.0 + h * hzH / hzR, 0.0, 1.0), 14.0);
+          vec3 n = h > 0.0 ? normalize(q) : normalize(q - d * sqrt(max(0.0, hzR * hzR - dot(q, q))));
+          float s = dot(n, hzSun);
+          float day = smoothstep(-0.25, 0.3, s), tw = exp(-s * s / 0.035);
+          float back = pow(max(dot(d, hzSun), 0.0), 6.0);  // แสงส่องทะลุชั้นบรรยากาศเมื่อมองย้อนแสง
+          vec3 col = mix(cIn, cOut, smoothstep(0.2, 1.8, h));
+          col = mix(col, cDusk, clamp(tw + back * (1.0 - smoothstep(0.6, 2.2, h)), 0.0, 1.0));
+          float ring = step(-0.0001, h) * back * exp(-h * 0.8) * 1.6;
+          gl_FragColor = vec4(col, clamp(a * (day + tw * 0.45) * hzP + ring * hzP, 0.0, 1.0));
+        }`,
+    }));
+    shell.raycast = () => {};
+    const c = new THREE.Vector3(), s = new THREE.Vector3();
+    shell.onBeforeRender = (r, scene, camera) => {
+      c.setFromMatrixPosition(shell.matrixWorld);
+      const k = s.setFromMatrixScale(shell.matrixWorld).x;
+      u.hzR.value = R * k; u.hzH.value = R * thick * k;
+      u.hzCam.value.setFromMatrixPosition(camera.matrixWorld).sub(c);
+      const l = lightOf(scene);
+      if (l) u.hzSun.value.setFromMatrixPosition(l.matrixWorld).sub(c).normalize();
+    };
+    mesh.add(shell);
+  }
+  const night = window.HZNight;
+  window.HZNight = function (mesh, p, clouds) {
+    night.apply(this, arguments);
+    if (!clouds) addAir(mesh, p);
+  };
+
+  // แสงแฟลร์เมื่อกล้องส่องเห็นดาวฤกษ์ (ใช้ในโหมดผู้ชมและทัวร์)
+  window.HZFlare = function (scene) {
+    const u = { sun: { value: new THREE.Vector2() }, asp: { value: 1 }, k: { value: 0 } };
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      uniforms: u, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: "varying vec2 v; void main(){ v = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+      fragmentShader: `uniform vec2 sun; uniform float asp, k; varying vec2 v;
+        float spot(vec2 p, float at, float r){ float d = length(p - sun * vec2(asp, 1.0) * at); return smoothstep(r, r * 0.75, d) * (0.35 + 0.65 * smoothstep(r * 0.2, r, d)); }
+        void main(){
+          vec2 p = v * vec2(asp, 1.0), q = p - sun * vec2(asp, 1.0);
+          float d = length(q), a = atan(q.y, q.x);
+          vec3 c = vec3(1.0, 0.85, 0.6) * (0.22 * exp(-d * 7.0) + 0.07 * exp(-d * 1.8));
+          c += vec3(1.0, 0.92, 0.8) * pow(abs(cos(a * 3.0 + 0.3)), 90.0) * exp(-d * 4.5) * 0.35;   // แฉกแสง
+          c += vec3(0.45, 0.65, 1.0) * exp(-abs(q.y) * 160.0) * exp(-abs(q.x) * 1.6) * 0.3;         // เส้นแสงแนวนอน
+          c += vec3(0.3, 0.6, 1.0) * spot(p, 0.45, 0.05) * 0.09 + vec3(0.4, 1.0, 0.6) * spot(p, -0.2, 0.09) * 0.06;
+          c += vec3(1.0, 0.55, 0.25) * spot(p, -0.55, 0.035) * 0.14 + vec3(0.7, 0.45, 1.0) * spot(p, -0.95, 0.16) * 0.05;
+          gl_FragColor = vec4(c * k, 1.0);
+        }`,
+    }));
+    quad.frustumCulled = false; quad.renderOrder = 1000; quad.raycast = () => {};
+    const sun = new THREE.Vector3(), cam = new THREE.Vector3(), dir = new THREE.Vector3(), c = new THREE.Vector3(), s = new THREE.Vector3(), ndc = new THREE.Vector3();
+    quad.onBeforeRender = (r, sc, camera) => {
+      const l = lightOf(sc);
+      let want = 0;
+      if (l) {
+        sun.setFromMatrixPosition(l.matrixWorld); cam.setFromMatrixPosition(camera.matrixWorld);
+        ndc.copy(sun).applyMatrix4(camera.matrixWorldInverse);
+        if (ndc.z < 0) {
+          ndc.applyMatrix4(camera.projectionMatrix);
+          u.sun.value.set(ndc.x, ndc.y);
+          want = Math.max(0, Math.min(1, (1.35 - Math.max(Math.abs(ndc.x), Math.abs(ndc.y))) / 0.45));
+          const dist = dir.copy(sun).sub(cam).length();
+          dir.divideScalar(dist || 1);
+          planets.forEach((m) => {
+            let root = m; while (root.parent) root = root.parent;
+            if (root !== sc) return;
+            c.setFromMatrixPosition(m.matrixWorld).sub(cam);
+            const along = c.dot(dir), rad = m.geometry.parameters.radius * s.setFromMatrixScale(m.matrixWorld).x;
+            if (along > 0 && along < dist) want *= Math.max(0, Math.min(1, (Math.sqrt(Math.max(0, c.lengthSq() - along * along)) / rad - 0.97) / 0.08));
+          });
+        }
+      }
+      u.k.value += (want - u.k.value) * 0.2; // ค่อย ๆ สว่างและจาง
+      u.asp.value = camera.aspect || 1;
+    };
+    scene.add(quad);
   };
 })();
