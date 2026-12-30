@@ -193,7 +193,11 @@
       // ไกล: แสงจ้ามีแฉก 6 แฉกแบบภาพจากกล้องเจมส์ เว็บบ์
       const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: window.hzStarGlare(color), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, sizeAttenuation: false }));
       halo.scale.set(0.5, 0.5, 1); star.add(halo);
-      addBody(sol ? L("ดวงอาทิตย์", "Sun") : getDisplayStarName(sys), R, star, { plasma, corona, loops, halo, spin: star.children[0], rot: sol ? 25.38 : 0 });
+      // แสงฟุ้งกลมจาง ๆ รอบนอกแฉก และจุดสีดาวตอนอยู่ไกลมาก
+      const flare = (stops) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: window.hzGlowTexture(color, stops), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, sizeAttenuation: false, opacity: 0 })); star.add(s); return s; };
+      const soft = flare([[0, 0.2], [0.15, 0.14], [0.35, 0.07], [0.65, 0.022], [1, 0]]);
+      const point = flare([[0, 1, 1], [0.28, 1], [0.5, 0.45], [1, 0]]); point.renderOrder = 10; // อยู่เหนือจุดบอกตำแหน่งดาวเคราะห์
+      addBody(sol ? L("ดวงอาทิตย์", "Sun") : getDisplayStarName(sys), R, star, { plasma, corona, loops, halo, soft, point, spin: star.children[0], rot: sol ? 25.38 : 0 });
       scene.add(new THREE.PointLight(0xffffff, 1.02, 0, 0), new THREE.AmbientLight(0xffffff, 0.14));
 
       extent = 0;
@@ -500,8 +504,13 @@
       const star = bodies[0], t = now / 1000;
       star.plasma.uniforms.t.value = t;
       const far = pos.length() / star.radius;
-      star.halo.scale.setScalar(window.hzStarGlareSize(far)); // เข้าใกล้แล้วเหลือแต่พื้นผิวดาว
-      star.halo.material.opacity = Math.max(0, Math.min(1, (far - 8) / 45)); // ยิ่งเข้าใกล้ แฉกยิ่งจาง เห็นพื้นผิวแทน
+      // ใกล้: แฉกขนาดเกือบคงที่บนจอ / ไกลเกินระยะ r0: หดตามระยะ ไม่ให้บังดาวเคราะห์ จนเหลือเป็นจุดสีดาว
+      if (!star.r0) { const orbits = bodies.filter((b) => b.a && !b.parent).map((b) => b.a); star.r0 = Math.max(60, Math.min(600, orbits.length ? (7 * Math.min(...orbits)) / star.radius : 400)); }
+      const size = Math.min(0.5, 1.05 * Math.pow(Math.max(far, 1), -0.12), 1.05 * Math.pow(star.r0, -0.12)) * Math.pow(Math.min(1, star.r0 / far), 0.65);
+      const near = Math.max(0, Math.min(1, (far - 8) / 45)); // ยิ่งเข้าใกล้ แฉกยิ่งจาง เห็นพื้นผิวแทน
+      star.halo.scale.setScalar(size); star.halo.material.opacity = near;
+      star.soft.scale.setScalar(size * 1.6); star.soft.material.opacity = near;
+      star.point.scale.setScalar(Math.max(0.022, size * 0.06)); star.point.material.opacity = near * Math.max(0, Math.min(1, (0.2 - size) / 0.14));
       star.corona.material.uniforms.t.value = t;
       star.loops.forEach((l) => { const k = (t / l.life + l.offset) % 1; l.mesh.material.uniforms.o.value = Math.max(0, Math.min(1, k * 4, (1 - k) * 3)); l.mesh.material.uniforms.t.value = t; });
       const sun = bodies[0].obj.position, sx = sun.x - pos.x, sy = sun.y - pos.y, sz = sun.z - pos.z, far2 = sx * sx + sy * sy + sz * sz;
@@ -511,7 +520,7 @@
       const k = (sx * ox + sy * oy + sz * oz) / far2;
       return k > 0 && k < 1 && Math.hypot(ox - sx * k, oy - sy * k, oz - sz * k) < o.radius;
     });
-    if (eclipsed) star.halo.material.opacity = 0;
+    if (eclipsed) star.halo.material.opacity = star.soft.material.opacity = star.point.material.opacity = 0;
     renderer.render(scene, camera);
       // ป้ายชื่อ: เรียงจากใกล้ไปไกล ถ้าทับกันหรือถูกดาวอื่นบัง ให้ซ่อนของดวงที่ไกลกว่า
       const shown = [];
