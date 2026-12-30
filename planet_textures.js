@@ -117,6 +117,13 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
   // ดาวอื่น ๆ: เลือกลายจากชนิดดาวและสีเดิมของดาวในข้อมูล
   const shade = (color, to, t) => "#" + new THREE.Color(color).lerp(new THREE.Color(to), t).getHexString();
   function autoStyle(p) {
+    const sys = Object.values(systemsData).find((x) => x.planets?.includes(p)) || systemsData[currentSystemId];
+    if (window.getSurfaceProfile || typeof getSurfaceProfile === "function") {
+      const f = getSurfaceProfile(p, sys), g = f.ground;
+      if (!f.solid) return [/ice|neptune|uranus/.test(f.biome) ? "ice" : "gas", g, f.sky, f.skyHorizon];
+      if (f.biome === "lava") return ["lava", f.ground, f.secondary, "#ffb020"];
+      return ["rock", f.secondary, g, shade(g, "#ffffff", 0.3)];
+    }
     const b = analyzePlanetComposition(p).biome, c = p?.color || "#8a7a6a";
     const trio = [shade(c, "#000000", 0.45), shade(c, c, 0), shade(c, "#ffffff", 0.55)];
     if (["gas_giant", "jupiter", "saturn"].includes(b)) return ["gas", ...trio];
@@ -225,7 +232,7 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
     const tex = original.apply(this, arguments);
     const name = String(p?.name || "").trim(), id = String(p?.id || "").trim();
     const key = [name, id].map((t) => t.toLowerCase().replace(/[^a-z0-9]/g, "")).find((k) => Object.hasOwn(EXO, k));
-    if (key) return paint(tex, key);
+    if (key && /^(sol)$/.test(String(p?.systemId || ""))) return paint(tex, key);
     const hit = MAPS.find(([re]) => re.test(name) || re.test(id));
     return hit ? swap(tex, hit[1]) : paint(tex, name || id, autoStyle(p));
   };
