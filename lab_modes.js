@@ -102,7 +102,8 @@ function sources() {
   const item = (title, body) => `<div style="${FRAME}"><b>${title}</b><br>${body}</div>`;
   const group = (title, body) => `<div style="margin-top:12px;padding:10px;border:1px solid #94a3b8;border-radius:12px"><b style="font-size:13px">${title}</b>${body}</div>`;
   return `<h3><b>ที่มาของข้อมูลและสูตร</b></h3>` +
-    group("แหล่งข้อมูล", item("NASA Exoplanet Archive", `วันที่ดึงข้อมูล: ${DATA_DATE}`)) +
+    group("แหล่งข้อมูล", item("NASA Exoplanet Archive", `วันที่ดึงข้อมูล: ${DATA_DATE}`) +
+      item("ความเอียงวงโคจร: NASA Exoplanet Archive (ตาราง pscomppars)", "วันที่ดึงข้อมูล: 30/12/69<br>แสดงเป็นค่า pl_orbincl − 90° ดวงที่ไม่มีข้อมูลแสดงเป็น 0° ส่วนระบบสุริยะใช้ค่าเดิม")) +
     group("ข้อมูลระยะและวงโคจร", item("ค่าที่ใช้", "ครึ่งแกนเอก (a), ความรี (e), คาบการโคจร (P)")) +
     group("ข้อมูลระบบดาว", item("ดาวฤกษ์แม่", "อุณหภูมิผิว (Teff), รัศมี, มวล, กำลังส่องสว่าง (L), ชนิดสเปกตรัม")) +
     group("ข้อมูลดาวเคราะห์", item("ค่าที่ใช้", "รัศมี, มวล, อุณหภูมิ บางค่าอาจเป็นค่าประมาณ")) +
