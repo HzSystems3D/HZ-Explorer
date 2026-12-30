@@ -101,8 +101,16 @@
     box = div("position:fixed;inset:0;z-index:9999;background:#000;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden", "", document.body);
     box.id = "ff-root";
     const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight); box.appendChild(renderer.domElement);
-    const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 1e-6, 1e5); camera.rotation.order = "YXZ";
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const getFlySize = () => {
+      const r = box.getBoundingClientRect(), v = window.visualViewport;
+      return { w: Math.max(1, Math.floor(r.width || v?.width || innerWidth)), h: Math.max(1, Math.floor(r.height || v?.height || innerHeight)) };
+    };
+    const flySize = getFlySize();
+    renderer.setSize(flySize.w, flySize.h, false);
+    renderer.domElement.style.cssText = "display:block;width:100%;height:100%";
+    box.appendChild(renderer.domElement);
+    const camera = new THREE.PerspectiveCamera(60, flySize.w / flySize.h, 1e-6, 1e5); camera.rotation.order = "YXZ";
     const labels = div("position:absolute;inset:0;pointer-events:none", "", box);
     const bar = div("position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap", "", box);
     const info = div("position:absolute;bottom:14px;left:50%;transform:translateX(-50%);color:#c9d1d9;font-size:12px;text-align:center;white-space:nowrap;pointer-events:none;text-shadow:0 0 4px #000", "", box);
@@ -411,8 +419,18 @@
     };
     cv.onpointerup = cv.onpointercancel = () => (drag = null);
     const onKey = (e) => { keys[e.code] = e.type === "keydown"; if (e.code === "Escape") leave(); else if (/^(Key[WASDQE])$/.test(e.code)) move(); };
-    const onSize = () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
-    addEventListener("keydown", onKey); addEventListener("keyup", onKey); addEventListener("resize", onSize);
+    const onSize = () => {
+      if (!box?.isConnected || document.hidden) return;
+      const size = getFlySize();
+      camera.aspect = size.w / size.h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(size.w, size.h, false);
+    };
+    addEventListener("keydown", onKey); addEventListener("keyup", onKey);
+    addEventListener("resize", onSize, { passive: true });
+    addEventListener("pageshow", onSize);
+    document.addEventListener("visibilitychange", onSize);
+    window.visualViewport?.addEventListener("resize", onSize, { passive: true });
 
     // ความเร็วบินตามระยะ: ใกล้ผิว (ไม่เกิน 4 รัศมี) = 1 รัศมีต่อวินาที • ในระบบดาวบริวารช้าลง 2 เท่า • เขตรอบนอกช้าลง 1.5 เท่า • อวกาศไกลคงเดิม
     function flySpeed(starDist) {
