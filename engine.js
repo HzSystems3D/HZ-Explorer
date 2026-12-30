@@ -3550,7 +3550,27 @@ function render3D(dt) {
   if (showLabels) {
     const widthHalf = window.innerWidth / 2, heightHalf = window.innerHeight / 2;
     const placedLabels = [];
-    const projectToScreen = (pos, el) => {
+    // ดาวที่อยู่ใกล้กล้องกว่า จะบังป้ายชื่อของดาวที่อยู่ข้างหลัง
+    const pxPerUnit = heightHalf / Math.tan((camera3D.fov * Math.PI) / 360);
+    const discs = [];
+    const addDisc = mesh => {
+      if (!mesh || !mesh.visible) return;
+      const c = mesh.getWorldPosition(new THREE.Vector3()), dist = camera3D.position.distanceTo(c);
+      const r = (mesh.geometry.parameters?.radius || 0) * mesh.getWorldScale(new THREE.Vector3()).x;
+      c.project(camera3D);
+      if (!r || c.z > 1 || dist <= r) return;
+      discs.push({ mesh, dist, x: c.x * widthHalf + widthHalf, y: -(c.y * heightHalf) + heightHalf, r: (r / Math.sqrt(dist * dist - r * r)) * pxPerUnit });
+    };
+    camera3D.updateMatrixWorld();
+    addDisc(starMesh3D);
+    planetMeshes3D.forEach(item => { addDisc(item.mesh); item.moonMeshes?.forEach(mm => addDisc(mm.mesh)); });
+    const isCovered = (box, own) => {
+      if (!own) return false;
+      const ownDist = camera3D.position.distanceTo(own.getWorldPosition(tempVec3A));
+      return discs.some(d => d.mesh !== own && d.dist < ownDist &&
+        Math.hypot(d.x - Math.max(box.left, Math.min(d.x, box.right)), d.y - Math.max(box.top, Math.min(d.y, box.bottom))) < d.r);
+    };
+    const projectToScreen = (pos, el, own) => {
       if (!el) return;
       tempVec3A.copy(pos).project(camera3D);
       if (tempVec3A.z > 1) { el.style.display = "none"; return; }
@@ -3560,13 +3580,14 @@ function render3D(dt) {
       el.style.transform = "translate(-50%, 4px)"; el.style.pointerEvents = "auto";
       // ป้ายที่ชนกันจะถูกซ่อนจนกว่าจะซูมเข้าใกล้ (ยกเว้นดาวฤกษ์ แสดงเสมอ)
       const w = el.offsetWidth, h = el.offsetHeight, box = { left: x - w / 2, right: x + w / 2, top: y + 4, bottom: y + 4 + h };
+      if (isCovered(box, own)) { el.style.display = "none"; return; }
       if (el !== starLabel3D && placedLabels.some(b => box.left < b.right && box.right > b.left && box.top < b.bottom && box.bottom > b.top)) { el.style.display = "none"; return; }
       placedLabels.push(box);
     };
     const screenDown = new THREE.Vector3(0, -1, 0).applyQuaternion(camera3D.quaternion);
-    projectToScreen(tempVec3B.copy(screenDown).multiplyScalar(starMesh3D?.userData.baseRadius || 0), starLabel3D);
+    projectToScreen(tempVec3B.copy(screenDown).multiplyScalar(starMesh3D?.userData.baseRadius || 0), starLabel3D, starMesh3D);
     const rank = item => (trackedObject && trackedObject.id === item.data?.id) ? 0 : (selectedObject && selectedObject.id === item.data?.id) ? 1 : 2;
-    planetMeshes3D.map((item, idx) => ({ item, idx, data: planetLabels3D[idx]?.data })).sort((a, b) => rank(a) - rank(b)).forEach(({ item, idx }) => { const lbl = planetLabels3D[idx]?.el; if (!lbl) return; tempVec3B.copy(item.pivot.position); tempVec3B.addScaledVector(screenDown, item.currentWorldRadius * 1.15); projectToScreen(tempVec3B, lbl); });
+    planetMeshes3D.map((item, idx) => ({ item, idx, data: planetLabels3D[idx]?.data })).sort((a, b) => rank(a) - rank(b)).forEach(({ item, idx }) => { const lbl = planetLabels3D[idx]?.el; if (!lbl) return; tempVec3B.copy(item.pivot.position); tempVec3B.addScaledVector(screenDown, item.currentWorldRadius * 1.15); projectToScreen(tempVec3B, lbl, item.mesh); });
   } else {
     if (starLabel3D) starLabel3D.style.display = "none";
     planetLabels3D.forEach(item => { if (item.el) item.el.style.display = "none"; });
