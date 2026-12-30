@@ -274,7 +274,7 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
       m.emissiveIntensity = 1.7;
     }
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.hzReal = { get value() { return typeof realisticLighting !== "undefined" && realisticLighting ? 1 : 0; } };
+      sh.uniforms.hzReal = { get value() { return mesh.userData.hzReal || (typeof realisticLighting !== "undefined" && realisticLighting) ? 1 : 0; } };
       sh.fragmentShader = "uniform float hzReal;\n" + sh.fragmentShader;
       sh.fragmentShader = sh.fragmentShader
         .replace("#include <aomap_fragment>", `#include <aomap_fragment>
