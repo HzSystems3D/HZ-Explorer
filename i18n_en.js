@@ -712,6 +712,9 @@ const rules = [
   [/ดาวฤกษ์ (.+?) จัดอยู่ในกลุ่มสเปกตรัม (.+?) มีอุณหภูมิผิว ([\d.]+) เท่าของดวงอาทิตย์ และกำลังส่องสว่าง (.+?) เท่าของดวงอาทิตย์/g, "$1 belongs to spectral class $2, with a surface temperature $3 times the Sun's and a luminosity $4 times the Sun's"],
   // TRAPPIST-1 note: hz_analysis.js rewrites the planet count/list at runtime, so match any count
   [/ระบบดาวแคระแดงสุดโด่งดัง มีดาวเคราะห์หินขนาดเท่าโลกถึง 7 ดวง และอยู่ใน HZ (?:ถึง )?(\d+) ดวง \(([^)]*)\)/g, "A famous red dwarf system with 7 Earth-sized rocky planets, $1 of them in the HZ ($2)"],
+  [/ความเอียงวงโคจร: NASA Exoplanet Archive \(ตาราง pscomppars\)/g, "Orbital inclination: NASA Exoplanet Archive (pscomppars table)"],
+  [/วันที่ดึงข้อมูล: (\d{1,2})\/(\d{1,2})\/69/g, (m, day, month) => `Data retrieved: ${day} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][month - 1]} 2026`],
+  [/แสดงเป็นค่า pl_orbincl − 90° ดวงที่ไม่มีข้อมูลแสดงเป็น 0° ส่วนระบบสุริยะใช้ค่าเดิม/g, "Shown as pl_orbincl − 90°. Planets without data are shown as 0°; the Solar System keeps its original values."],
   [/โลก \(Earth\)/g, "Earth"],
   [/([\d.]+) วันโลก/g, "$1 Earth days"],
   [/(\d+) ชม\./g, "$1 h"],
