@@ -178,7 +178,7 @@ function getDisplayRotation(item, type, sys) {
   if (type === "star") {
     if (currentLang === "en" && item.rotationEn) return item.rotationEn;
     if (item.rotation) return item.rotation;
-    return currentLang === "en" ? "~25.4 days (Equator)" : "ประมาณ 25.4 วัน (เส้นศูนย์สูตร)";
+    return sys && sys.id !== "sol" ? "-" : currentLang === "en" ? "~25.4 days (Equator)" : "ประมาณ 25.4 วัน (เส้นศูนย์สูตร)";
   }
   if (currentLang === "en" && item.rotationEn) return item.rotationEn;
   if (item.rotation) return item.rotation;
@@ -2541,6 +2541,7 @@ function autoFitCameraForSystem() {
 }
 
 function getHZBounds(sys) {
+  if (sys.hzInvalid) return { min: 0, max: 0 }; // ไม่วาดวง HZ เมื่ออยู่นอกช่วงสูตร
   if (!isRealisticScale) return { min: sys._safeHzMin ?? sys.hzMin, max: sys._safeHzMax ?? sys.hzMax };
   const scale = getAuScale(sys);
   if (sys.hzMinAU !== undefined && sys.hzMaxAU !== undefined) return { min: sys.hzMinAU * scale, max: sys.hzMaxAU * scale };
