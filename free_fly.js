@@ -120,6 +120,7 @@
     let scene, bodies = [], sys, target = null, trip = null, follow = null, simDays = 0, clock = 0, rate = 0, yaw = 0, pitch = 0, extent = 1, raf, last = performance.now();
     const vel = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), pos = new THREE.Vector3(), tmp = new THREE.Vector3(), prev = new THREE.Vector3(), stick = { x: 0, y: 0 }, keys = {};
     let lock = null, lockRange = 0, lift = 0, watch = false, hz = null, hzKind = "cons", spinRate = 0, sky = null;
+    let labelsEnabled = true, orbitsEnabled = true;
 
     // แสงรอบดาวฤกษ์ไล่เฉดต่อเนื่อง (คำนวณทีละพิกเซลและใส่นอยส์ละเอียด ไม่เห็นเป็นชั้น)
     const softGlow = (color, limb) => {
@@ -242,7 +243,7 @@
         const b = addBody(getDisplayPlanetName(p), size, group, { spin: globe, rot: spinData[1], a, e, w: p._omegaRad || 0, inc: p._incRad || 0, phase: i * 2.4, period: num(p.periodDays) || 365.25 * Math.sqrt(a ** 3 / M) });
         const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.BufferAttribute(new Float32Array((ORBIT_N + 1) * 3), 3));
         b.line = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0x4b5563, transparent: true, opacity: 0.55 }));
-        b.line.frustumCulled = false; scene.add(b.line);
+        b.line.frustumCulled = false; b.line.visible = orbitsEnabled; scene.add(b.line);
         b.dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: glare("#9ecbff"), transparent: true, depthWrite: false, sizeAttenuation: false }));
         b.dot.scale.set(0.03, 0.03, 1); b.dot.visible = false; group.add(b.dot);
         place(b); extent = Math.max(extent, a * (1 + e));
@@ -298,6 +299,16 @@
 
     const icon = (name, color = "#fff") => `<i class="fa-solid fa-${name}" style="color:${color};margin-right:7px"></i>`;
     btn(icon("xmark") + L("ออก", "Exit"), bar, leave);
+    const labelsBtn = btn(icon("tag") + L("แท็กชื่อ: เปิด", "Name tags: ON"), bar, () => {
+      labelsEnabled = !labelsEnabled;
+      labelsBtn.innerHTML = icon("tag") + L(`แท็กชื่อ: ${labelsEnabled ? "เปิด" : "ปิด"}`, `Name tags: ${labelsEnabled ? "ON" : "OFF"}`);
+      labels.style.display = labelsEnabled ? "block" : "none";
+    });
+    const orbitBtn = btn(icon("circle", "#fff") + L("เส้นวงโคจร: เปิด", "Orbits: ON"), bar, () => {
+      orbitsEnabled = !orbitsEnabled;
+      orbitBtn.innerHTML = icon("circle", "#fff") + L(`เส้นวงโคจร: ${orbitsEnabled ? "เปิด" : "ปิด"}`, `Orbits: ${orbitsEnabled ? "ON" : "OFF"}`);
+      bodies.forEach((b) => { if (b.line) b.line.visible = orbitsEnabled; });
+    });
     let hzOn = false, hzRange = "";
     function drawHZ() {
       if (hz) { scene.remove(hz); hz.geometry.dispose(); hz.material.dispose(); hz = null; }
@@ -536,8 +547,16 @@
       camera.near = Math.max(1e-7, nearest * 0.2); camera.far = 2e5; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
 
       const star = bodies[0], t = now / 1000;
-      star.plasma.uniforms.t.value = t;
       const far = pos.length() / star.radius;
+      // ระยะไกลให้แกนกลางเป็นแสงนิ่ง ไม่ให้แอนิเมชันพื้นผิวกระพริบในระดับพิกเซล
+      // เมื่อเข้าใกล้จึงค่อยคืนเวลาให้เท็กซ์เจอร์พื้นผิวเคลื่อนไหวตามปกติ
+      const textureLod = Math.max(0, Math.min(1, (far - 8) / 45));
+      star.plasma.uniforms.t.value = t * (1 - textureLod);
+      // วางแผ่นแสงไว้ที่ผิวด้านที่หันเข้าหากล้อง เพื่อให้ดาวเคราะห์ด้านหน้าบังแฉกได้จริง
+      const towardCamera = pos.clone().normalize().multiplyScalar(star.radius * 1.002);
+      star.halo.position.copy(towardCamera);
+      star.soft.position.copy(towardCamera);
+      star.point.position.copy(towardCamera);
       // ใกล้: แฉกขนาดเกือบคงที่บนจอ / ไกลเกินระยะ r0: หดตามระยะ ไม่ให้บังดาวเคราะห์ จนเหลือเป็นจุดสีดาว
       if (!star.r0) { const orbits = bodies.filter((b) => b.a && !b.parent).map((b) => b.a); star.r0 = Math.max(60, Math.min(600, orbits.length ? (7 * Math.min(...orbits)) / star.radius : 400)); }
       const size = Math.min(0.5, 1.05 * Math.pow(Math.max(far, 1), -0.12), 1.05 * Math.pow(star.r0, -0.12)) * Math.pow(Math.min(1, star.r0 / far), 0.65);
@@ -547,17 +566,11 @@
       star.point.scale.setScalar(Math.max(0.022, size * 0.06)); star.point.material.opacity = near * Math.max(0, Math.min(1, (0.2 - size) / 0.14));
       star.corona.material.uniforms.t.value = t;
       star.loops.forEach((l) => { const k = (t / l.life + l.offset) % 1; l.mesh.material.uniforms.o.value = Math.max(0, Math.min(1, k * 4, (1 - k) * 3)); l.mesh.material.uniforms.t.value = t; });
-      const sun = bodies[0].obj.position, sx = sun.x - pos.x, sy = sun.y - pos.y, sz = sun.z - pos.z, far2 = sx * sx + sy * sy + sz * sz;
-    const eclipsed = bodies.some((o, i) => { // มีดาวเคราะห์หรือบริวารขวางแนวสายตาไปดาวฤกษ์
-      if (!i) return false;
-      const ox = o.obj.position.x - pos.x, oy = o.obj.position.y - pos.y, oz = o.obj.position.z - pos.z;
-      const k = (sx * ox + sy * oy + sz * oz) / far2;
-      return k > 0 && k < 1 && Math.hypot(ox - sx * k, oy - sy * k, oz - sz * k) < o.radius;
-    });
-    if (eclipsed) star.halo.material.opacity = star.soft.material.opacity = star.point.material.opacity = 0;
-    renderer.render(scene, camera);
-      // ป้ายชื่อ: ดวงอาทิตย์มีสิทธิ์ก่อนเสมอ จากนั้นเรียงตามระยะกล้องใกล้ไปไกล
-      // หากผิววัตถุด้านหน้าบังแม้เพียงบางส่วนของป้าย ให้ซ่อนทั้งป้ายจนกว่าจะพ้นการบัง
+      // ไม่ปิดแฟลร์ทั้งชุดเมื่อเกิดคราส: depthTest ของสไปรต์จะให้ผิวดาวด้านหน้าบังเฉพาะพิกเซลที่ทับกัน
+      // เรนเดอร์ทรงกลมทึบก่อน แล้วจึงเรนเดอร์แฟลร์โปร่งใสเพื่อรักษาแฉกทั้งหกส่วนที่ยังมองเห็น
+      renderer.render(scene, camera);
+      // ป้ายชื่อ: ดวงอาทิตย์เป็นป้ายหลักเสมอ ส่วนดาวเคราะห์ทุกดวงที่ไม่ถูกบังยังแสดงได้
+      // ซ่อนป้ายเฉพาะเมื่อผิววัตถุที่อยู่ใกล้กล้องกว่าบังพื้นที่ป้าย หรือมีป้ายลำดับสูงกว่าทับกัน
       const shown = [];
       const projected = bodies.map((b) => {
         const d = pos.distanceTo(b.obj.position);
@@ -568,24 +581,25 @@
       });
       projected.sort((m, n) => (n.b === bodies[0]) - (m.b === bodies[0]) || m.d - n.d);
       projected.forEach(({ b, d, v, cx, cy, rpx }) => {
-        let show = (!b.parent || pos.distanceTo(b.parent.obj.position) < b.am * 6) && v.z > -1 && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1;
+        const isSun = b === bodies[0];
+        let show = labelsEnabled && (!b.parent || pos.distanceTo(b.parent.obj.position) < b.am * 6) && v.z > -1 && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1;
         let x = cx - 4.5, y = cy - 8;
         const big = rpx > 8 && v.z > -1 && v.z < 1 && cx + rpx > 0 && cx - rpx < innerWidth && cy - rpx < innerHeight && cy + rpx > 0;
-        if (big) show = true;
+        if (big) show = labelsEnabled;
         if (show) {
           b.tag.style.display = "block";
           const w = b.tw || (b.tw = b.tag.offsetWidth), h = 18;
           if (big) { x = Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2)); y = Math.min(innerHeight - info.offsetHeight - 40, cy + rpx + 8); }
           const left = x, right = x + w, top = y, bottom = y + h;
-          // ซ่อนป้ายทั้งอันหากวงฉายของดาวที่อยู่หน้าแตะ/ทับพื้นที่ข้อความแม้เพียงนิดเดียว
-          if (show) show = !projected.some((o) => {
+          // ดาวที่อยู่หน้าและทับป้าย: ซ่อนทั้งป้ายดาวที่อยู่หลัง ยกเว้นป้ายดวงอาทิตย์ซึ่งเป็นป้ายหลัก
+          if (!isSun) show = !projected.some((o) => {
             if (o.b === b || o.d >= d) return false;
             const nearestX = Math.max(left, Math.min(o.cx, right));
             const nearestY = Math.max(top, Math.min(o.cy, bottom));
             return Math.hypot(nearestX - o.cx, nearestY - o.cy) <= Math.max(0, o.rpx);
           });
-          // เมื่อชื่อซ้อนกัน ให้ดวงอาทิตย์ก่อน แล้วจึงเป็นวัตถุที่อยู่ใกล้กล้องกว่า
-          if (show) show = !shown.some((r) => left < r.x + r.w && right > r.x && top < r.y + r.h && bottom > r.y);
+          // เมื่อป้ายชื่อซ้อนกัน: ดวงอาทิตย์มาก่อน จากนั้นดาวที่ใกล้กล้องกว่า
+          if (!isSun && show) show = !shown.some((r) => left < r.x + r.w && right > r.x && top < r.y + r.h && bottom > r.y);
           if (show) shown.push({ x: left, y: top, w, h });
         }
         b.tag.style.display = show ? "block" : "none";
