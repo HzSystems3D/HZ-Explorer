@@ -284,15 +284,30 @@
     const plasma = createSolarSurfaceMaterial3D(sys.star.color, sol);
     const star = new THREE.Mesh(new THREE.SphereGeometry(Rs, 96, 96), plasma.material);
     const corona = createSolarCoronaMesh3D(Rs, sys.star.color, sol); scene.add(corona);
+    // แฉกแสง 6 แฉกและวงสนามแม่เหล็ก แบบเดียวกับโหมดผู้ชม
     const glareMap = (() => {
-      const c = document.createElement("canvas"); c.width = c.height = 256;
-      const g = c.getContext("2d"), col = new THREE.Color(starColor), rgb = [col.r, col.g, col.b].map((x) => Math.round(x * 255)).join(",");
-      const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-      [[0, "rgba(255,255,255,1)"], [0.06, "rgba(255,255,255,.8)"], [0.14, `rgba(${rgb},.38)`], [0.4, `rgba(${rgb},.09)`], [1, `rgba(${rgb},0)`]].forEach(([at, val]) => gr.addColorStop(at, val));
-      g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c);
+      const n = 512, h = n / 2, c = document.createElement("canvas"); c.width = c.height = n;
+      const g = c.getContext("2d"), col = new THREE.Color(starColor).lerp(new THREE.Color(0xffffff), 0.35);
+      const rgba = (a) => `rgba(${Math.round(col.r * 255)},${Math.round(col.g * 255)},${Math.round(col.b * 255)},${a})`;
+      const core = g.createRadialGradient(h, h, 0, h, h, h * 0.45);
+      core.addColorStop(0, "#fff"); core.addColorStop(0.07, "rgba(255,255,255,0.9)"); core.addColorStop(0.18, rgba(0.4)); core.addColorStop(0.45, rgba(0.1)); core.addColorStop(1, rgba(0));
+      g.fillStyle = core; g.fillRect(0, 0, n, n);
+      g.globalCompositeOperation = "lighter"; g.translate(h, h);
+      for (let k = 0; k < 6; k++) {
+        g.save(); g.rotate(-Math.PI / 2 + (k * Math.PI) / 3);
+        const ray = g.createLinearGradient(0, 0, h, 0);
+        ray.addColorStop(0, "rgba(255,255,255,0.95)"); ray.addColorStop(0.3, rgba(0.55)); ray.addColorStop(1, rgba(0));
+        g.fillStyle = ray; g.beginPath(); g.moveTo(0, -5); g.lineTo(h, 0); g.lineTo(0, 5); g.fill(); g.restore();
+      }
+      return new THREE.CanvasTexture(c);
     })();
+    const loops = Array.from({ length: 16 }, (_, k) => {
+      const mesh = new THREE.LineSegments(createSolarBundleGeometry(Rs, randomUnitVec3(), 0.2 + Math.random() * 0.45, 0.03 + Math.random() * Math.random() * 0.2, 14 + (Math.random() * 14 | 0)), createSolarBundleMaterial(sys.star.color));
+      mesh.renderOrder = 3; star.add(mesh);
+      return { mesh, life: 7 + Math.random() * 9, offset: k / 16 };
+    });
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glareMap, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, sizeAttenuation: false }));
-    halo.scale.set(0.14, 0.14, 1); scene.add(star, halo);
+    halo.scale.set(0.5, 0.5, 1); scene.add(star, halo);
 
     const planets = list.map((p, i) => {
       const R = num(p.realRadiusEarth) || 1, size = R * 4.2635e-5 * unit, r = auOf(sys, p) * unit, a = i * 2.4;
@@ -450,7 +465,11 @@
       const now = performance.now() / 1000; plasma.uniforms.t.value = now; star.rotation.y = now * 0.3;
       if (corona.material && corona.material.uniforms) corona.material.uniforms.t.value = now;
       let gap = camera.position.length() - Rs;
-      halo.material.opacity = Math.max(0, Math.min(1, (camera.position.length() / Rs - 4) / 30)); // ใกล้ดาวใช้โคโรนาแทน
+      halo.material.opacity = Math.max(0, Math.min(1, (camera.position.length() / Rs - 8) / 45)); // ยิ่งเข้าใกล้ แฉกยิ่งจาง
+      loops.forEach((l) => { const k = (now / l.life + l.offset) % 1; l.mesh.material.uniforms.o.value = Math.max(0, Math.min(1, k * 4, (1 - k) * 3)); l.mesh.material.uniforms.t.value = now; });
+      // มีดาวเคราะห์บังดาวฤกษ์ ต้องไม่เห็นแฉกทะลุออกมา
+      const sunward = camera.position.clone().negate(), far2 = sunward.lengthSq();
+      if (planets.some((o) => { const p = o.group.position.clone().sub(camera.position), k = sunward.dot(p) / far2; return k > 0 && k < 1 && p.addScaledVector(sunward, -k).length() < o.size; })) halo.material.opacity = 0;
       planets.forEach((o) => {
         // ดาวปลายทาง: เห็นเป็นจุดแสงนิ่ง แล้วค่อยจางเมื่อเข้าใกล้จนเห็นตัวดาว
         const app = o.size / camera.position.distanceTo(o.group.position);
@@ -461,7 +480,7 @@
           o.dot.scale.setScalar(0.012 + near * 0.02);
         } gap = Math.min(gap, camera.position.distanceTo(o.group.position) - o.size); });
       if (calm && (t.phase === "warp" || t.phase === "arrive")) halo.material.opacity *= sunGlow;
-      halo.visible = !!t.belt || t.phase === "arrive" || (calm && t.phase === "warp"); // ตอนมาถึง: เห็นแสงดาวแม่ก่อน // แสงจ้าเล็ก ๆ รอบดาวฤกษ์เมื่อมองจากแถบ // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล ยกเว้นตอนชมแถบดาวเคราะห์น้อย
+      halo.visible = t.phase !== "warp" || calm; // ตอนมาถึง: เห็นแสงดาวแม่ก่อน // แสงจ้าเล็ก ๆ รอบดาวฤกษ์เมื่อมองจากแถบ // ไม่ใช้แสงเรืองรอบดาวฤกษ์เมื่อมองจากระยะไกล ยกเว้นตอนชมแถบดาวเคราะห์น้อย
       camera.near = t.belt ? 0.5 : Math.max(1e-5, t.oldBelt ? Math.min(3, gap * 0.3) : gap * 0.3); camera.updateProjectionMatrix(); // ในแถบดาวต้องเห็นหินที่อยู่ใกล้กล้อง
       field.step(t.paused); // หลังตั้งค่า near แล้ว
       ringBelt?.cull(camera);
@@ -597,7 +616,7 @@
       const end = seat(1.2), u = end.clone().normalize();
       const far = calm ? Math.max(end.length(), Math.min(end.length() * 14, 3e6)) : end.length() * 8; // HZ: เริ่มไกลกว่า ดาวเคราะห์จึงเกาะกลุ่มก่อน
       const place = (a, b, k) => { camera.position.copy(u).multiplyScalar(Math.exp(Math.log(a) * (1 - k) + Math.log(b) * k)); look.copy(origin); };
-      const glowSize = (k) => { const size = 0.02 + 0.12 * k; halo.scale.set(size, size, 1); };
+      const glowSize = (k) => { const size = 0.07 + 0.43 * k; halo.scale.set(size, size, 1); };
       place(far, end.length(), 0); camera.lookAt(look); glowSize(0);
       sunGlow = 1;
       if (skyCarry) { field.load(skyCarry); skyCarry = null; }
