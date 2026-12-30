@@ -24,11 +24,15 @@ function star(sys) {
   }
   return { teff, L: sys._lum };
 }
+const teffOf = sys => star(sys).teff;
+const valid = (m, t) => m === "kas" ? t <= 7200 : t >= 2600 && t <= 7200;
+const usedMode = sys => { const t = teffOf(sys); return valid(mode, t) ? mode : valid("kas", t) ? "kas" : null; };
 function bounds(sys) {
-  const { teff, L } = star(sys), T = Math.min(7200, Math.max(2600, teff)) - 5780;
-  const d = c => Math.sqrt(L / c.reduce((s, k, i) => s + k * T ** i, 0));
-  if (mode === "kas") return { L, teff, outRange: false, min: 0.95 * Math.sqrt(L), max: 1.37 * Math.sqrt(L) };
-  return { L, teff, outRange: teff < 2600 || teff > 7200, min: d(mode === "opt" ? C.rv : C.rg), max: d(mode === "opt" ? C.em : C.mg) };
+  const { teff, L } = star(sys), T = Math.min(7200, Math.max(2600, teff)) - 5780, m = usedMode(sys);
+  const d = c => Math.sqrt(L / c.reduce((a, k, n) => a + k * T ** n, 0));
+  if (!m) return { L, teff, used: null, outRange: true, min: 0, max: 0 };
+  if (m === "kas") return { L, teff, used: m, outRange: false, min: 0.95 * Math.sqrt(L), max: 1.37 * Math.sqrt(L) };
+  return { L, teff, used: m, outRange: false, min: d(m === "opt" ? C.rv : C.rg), max: d(m === "opt" ? C.em : C.mg) };
 }
 // กลุ่มสำหรับเรียงรายชื่อ โดยยึดทฤษฎีตั้งต้น (cons) เสมอ ไม่ว่าจะเลือกทฤษฎีไหนอยู่
 // 2 = อยู่ใน HZ ตลอด, 3 = บางช่วง, 4 = เข้า HZ เฉพาะทฤษฎีอื่น, 5 = ไม่เข้าเลย
@@ -38,10 +42,9 @@ window.hzListGroup = sys => {
   const status = m => {
     mode = m;
     const b = bounds(sys);
-    return getSystemHZStatus({ hzMinAU: b.min, hzMaxAU: b.max, planets: sys.planets.map(p => ({ ...p })) });
+    return getSystemHZStatus({ hzMinAU: b.min, hzMaxAU: b.max, planets: sys.planets.map(p => ({ ...p, habitable: !b.outRange && p.realDistAU >= b.min && p.realDistAU <= b.max })) });
   };
   mode = "cons";
-  if (bounds(sys).outRange) { mode = current; return 5; }
   const base = status("cons");
   let group = base.hasPermanent ? 2 : base.hasPartial ? 3 : 5;
   if (group === 5 && ["opt", "kas"].some(m => { const s = status(m); return s.hasPermanent || s.hasPartial; })) group = 4;
@@ -68,8 +71,8 @@ function applyMode() {
     if (!sys.star || !sys.planets) return;
     const b = bounds(sys);
     sys.hzMinAU = +b.min.toFixed(4); sys.hzMaxAU = +b.max.toFixed(4);
-    sys.hzInvalid = b.outRange; // ดาวอยู่นอกช่วง 2,600–7,200 K ของสูตร
-    if (sys.star.desc) sys.star.desc = sys.star.desc.replace(/วงแหวน HZ:.*$/, b.outRange ? "วงแหวน HZ: Out of Model Validity Range" : `วงแหวน HZ: ${sys.hzMinAU} – ${sys.hzMaxAU} AU`);
+    sys.hzInvalid = b.outRange; // ไม่มีทฤษฎีใดใช้กับดาวดวงนี้ได้
+    if (sys.star.desc) sys.star.desc = sys.star.desc.replace(/วงแหวน HZ:.*$/, b.outRange ? "วงแหวน HZ: อยู่นอกเหนือทฤษฎี" : `วงแหวน HZ: ${sys.hzMinAU} – ${sys.hzMaxAU} AU`);
     sys.planets.forEach(p => {
       const a = parseFloat(p._resolvedAU || p.realDistAU) || resolvePlanetAU(sys, p);
       p.habitable = !b.outRange && a >= sys.hzMinAU && a <= sys.hzMaxAU;
@@ -104,7 +107,7 @@ function exportCSV() {
   const head = "system,planet,hz_theory,L_Lsun,Teff_K,HZ_in_AU,HZ_out_AU,a_AU,e,periastron_AU,apastron_AU,time_in_HZ_pct,radius_Rearth,radius_le_1.6,teff_out_of_range";
   const tr = window.TR || (s => s); // แปลชื่อไทยในไฟล์ CSV เมื่ออยู่โหมด English
   const cell = v => `"${tr(String(v)).replace(/"/g, '""')}"`;
-  const lines = tableRows().map(r => [r.sys.name, r.p.name, THEORY[mode], r.b.L.toPrecision(4), r.b.teff, r.b.min.toFixed(4), r.b.max.toFixed(4), r.a.toFixed(4), r.e.toFixed(3), r.q.toFixed(4), r.Q.toFixed(4), r.oor ? "" : r.pct.toFixed(1), r.R.toFixed(2), r.rocky, r.b.outRange].map(cell).join(","));
+  const lines = tableRows().map(r => [r.sys.name, r.p.name, r.b.used ? THEORY[r.b.used] : "อยู่นอกเหนือทฤษฎี", r.b.L.toPrecision(4), r.b.teff, r.b.min.toFixed(4), r.b.max.toFixed(4), r.a.toFixed(4), r.e.toFixed(3), r.q.toFixed(4), r.Q.toFixed(4), r.oor ? "" : r.pct.toFixed(1), r.R.toFixed(2), r.rocky, r.b.outRange].map(cell).join(","));
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob(["\ufeff" + [head, ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" }));
   link.download = `hz_${view}_${mode}.csv`; link.click();
@@ -122,8 +125,8 @@ function render() {
   }).join("");
   const head = ["ระบบ", "ดาวเคราะห์", "ระยะ (AU)", "เวลาใน HZ (%)", "รัศมี (R⊕)"].map(h => `<th style="${td}background:#064e3b">${h}</th>`).join("");
   const b = bounds(cur);
-  const items = menu ? `<div style="border:1px solid #10b981;border-radius:10px;padding:6px;margin-bottom:6px">${Object.entries(THEORY).map(([k, v]) => `<div>${btn("th-" + k, v, mode === k)}</div>`).join("")}</div>` : "";
-  const info = view === "sys" ? `<p>${b.outRange ? "Out of Model Validity Range (สูตร Kopparapu ใช้ได้ 2,600–7,200 K)" : `ขอบ HZ ${b.min.toFixed(3)} – ${b.max.toFixed(3)} AU`} • L ${b.L.toPrecision(3)} L☉ • Teff ${b.teff} K</p>` : `<p>${btn("hab", "ดาวเคราะห์ที่อาจอาศัยได้", habOnly)} พบ ${list.length} ดวง</p>`;
+  const items = menu ? `<div style="border:1px solid #10b981;border-radius:10px;padding:6px;margin-bottom:6px">${Object.entries(THEORY).map(([k, v]) => `<div>${valid(k, teffOf(cur)) ? btn("th-" + k, v, usedMode(cur) === k) : `<button disabled style="padding:6px 10px;margin:0 4px 6px 0;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#64748b"><span>${v}</span> • <span>อยู่นอกเหนือทฤษฎี</span></button>`}</div>`).join("")}</div>` : "";
+  const info = view === "sys" ? `<p>${b.outRange ? "อยู่นอกเหนือทฤษฎี" : `${THEORY[b.used]} • ขอบ HZ ${b.min.toFixed(3)} – ${b.max.toFixed(3)} AU`} • L ${b.L.toPrecision(3)} L☉ • Teff ${b.teff} K</p>` : `<p>${btn("hab", "ดาวเคราะห์ที่อาจอาศัยได้", habOnly)} พบ ${list.length} ดวง</p>`;
   const top = panel.scrollTop;
   panel.innerHTML = `<div>${btn("menu", `HZ: ${THEORY[mode]} ▼`, menu)}${btn("close", "✕", false)}</div>${items}<div>${btn("sys", `ระบบ | ${esc(sysName(currentSystemId, cur))}`, view === "sys")}${btn("all", `ทุกระบบ (${Object.keys(systemsData).length})`, view === "all")}${btn("csv", "ส่งออก CSV", false)}</div>${info}<table style="width:100%;border-collapse:collapse"><tr>${head}</tr>${rows}</table>`;
   panel.scrollTop = top;
@@ -162,7 +165,8 @@ window.addEventListener("load", () => setTimeout(() => {
   document.body.appendChild(list);
   pick.onclick = ev => {
     ev.stopPropagation();
-    list.innerHTML = Object.entries(THEORY).map(([k, v]) => `<button type="button" data-th="${k}" style="display:block;width:100%;text-align:left;margin:3px 0;padding:8px;border-radius:8px;color:#fff;background:${mode === k ? "#047857" : "#0f172a"}">${mode === k ? "✓ " : ""}${v}</button>`).join("") + `<div style="margin-top:8px;padding:6px;border:1px solid #94a3b8;border-radius:10px"><button type="button" data-th="cmp" style="display:block;width:100%;text-align:center;margin:3px 0;padding:8px;border-radius:8px;color:#fff;background:#334155">เปรียบเทียบทั้ง 3 ทฤษฎี</button><button type="button" data-th="hztour" style="display:block;width:100%;text-align:center;margin:3px 0;padding:8px;border-radius:8px;color:#fff;background:#334155">${window.tx ? tx("ทัวร์เฉพาะดาวใน HZ", "Tour HZ planets only") : "ทัวร์เฉพาะดาวใน HZ"}</button></div>`;
+    const cur = systemsData[currentSystemId], used = usedMode(cur);
+    list.innerHTML = Object.entries(THEORY).map(([k, v]) => { const ok = valid(k, teffOf(cur)); return `<button type="button" data-th="${k}" ${ok ? "" : "disabled"} style="display:block;width:100%;text-align:left;margin:3px 0;padding:8px;border-radius:8px;color:${ok ? "#fff" : "#64748b"};background:${used === k ? "#047857" : "#0f172a"}">${used === k ? "✓ " : ""}<span>${v}</span>${ok ? "" : "<br><span>อยู่นอกเหนือทฤษฎี</span>"}</button>`; }).join("") + `<div style="margin-top:8px;padding:6px;border:1px solid #94a3b8;border-radius:10px"><button type="button" data-th="cmp" style="display:block;width:100%;text-align:center;margin:3px 0;padding:8px;border-radius:8px;color:#fff;background:#334155">เปรียบเทียบทั้ง 3 ทฤษฎี</button><button type="button" data-th="hztour" style="display:block;width:100%;text-align:center;margin:3px 0;padding:8px;border-radius:8px;color:#fff;background:#334155">${window.tx ? tx("ทัวร์เฉพาะดาวใน HZ", "Tour HZ planets only") : "ทัวร์เฉพาะดาวใน HZ"}</button></div>`;
     const r = pick.getBoundingClientRect();
     list.style.top = `${r.bottom + 6}px`; list.style.left = `${Math.max(8, Math.min(r.left - 100, window.innerWidth - 298))}px`;
     list.hidden = !list.hidden;
