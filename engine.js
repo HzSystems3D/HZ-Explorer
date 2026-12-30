@@ -3126,6 +3126,17 @@ function select2DAtScreenPos(clientX, clientY) {
     const pSize = isRealisticScale ? Math.max(getPlanetRealRadius(p, sys) * zoom2D, 2.2) : Math.max(getPlanetSchematicSize(p) * zoom2D, 2.4);
     test(p, "planet", centerX + Math.cos(p.angle) * dist, centerY + Math.sin(p.angle) * dist, pSize);
   }
+  if (!best) { // ไม่โดนตัวดาว: ดูว่าแตะใกล้เส้นวงโคจรของดวงไหนที่สุด
+    const theta = Math.atan2(my - centerY, mx - centerX), r = Math.hypot(mx - centerX, my - centerY);
+    let near = 16;
+    for (const p of sys.planets) {
+      if (!showOrbits && selectedObject !== p && trackedObject !== p) continue;
+      const a = getPlanetSemiMajorAxis(sys, p) * zoom2D;
+      if (a < 12) continue; // วงเล็กเกินกว่าจะเลือกได้แม่น
+      const d = Math.abs(r - getEllipticalRadiusAtAngle(a, getActiveEccentricity(p), p._omegaRad || 0, theta));
+      if (d < near) { near = d; best = [p, "planet"]; }
+    }
+  }
   if (best) toggleInfoDrawer(best[0], best[1]);
 }
 function handle2DClick(e) { if (dragMovedDist > 6) return; select2DAtScreenPos(e.clientX, e.clientY); }
@@ -3389,6 +3400,7 @@ function build3DScene() {
     const baseSize = isRealisticScale ? realSize : schemSize * 0.48;
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(baseSize, 48, 48), new THREE.MeshStandardMaterial({ map: get3DPlanetTexture(p), roughness: realisticLighting ? 0.85 : 0.65, metalness: realisticLighting ? 0.03 : 0.05 }));
     mesh.userData = { type: "planet", data: p };
+    window.HZNight?.(mesh, p);
     const knownTilt = window.getAxialTilt ? window.getAxialTilt(p) : null;
     const tiltGroup = new THREE.Group(); tiltGroup.rotation.z = THREE.MathUtils.degToRad(knownTilt || 0);
     pivot.add(tiltGroup); tiltGroup.add(mesh);
@@ -3397,6 +3409,7 @@ function build3DScene() {
     if (comp.biome === "earth" || comp.biome === "ocean_world" || comp.biome === "temperate_rocky") {
       cloudMesh = new THREE.Mesh(new THREE.SphereGeometry(baseSize * 1.018, 36, 36), new THREE.MeshStandardMaterial({ map: get3DEarthCloudTexture(), transparent: true, opacity: comp.biome === "earth" ? 0.62 : 0.32, depthWrite: false, roughness: 0.9 }));
       tiltGroup.add(cloudMesh);
+      window.HZNight?.(cloudMesh, p, true);
     }
 
     let ringMesh = null;
@@ -3574,7 +3587,32 @@ function on3DClick(event) {
     const d = Math.hypot(mx - (v.x + 1) / 2 * rect.width, my - (1 - v.y) / 2 * rect.height);
     if (d <= Math.max(32, size + 18) && d < bestD) { best = mesh.userData; bestD = d; }
   });
+  if (!best) { const p = pickOrbit3D(mx, my, rect); if (p) best = { data: p, type: "planet" }; }
   if (best) toggleInfoDrawer(best.data, best.type);
+}
+
+// หาเส้นวงโคจรที่อยู่ใกล้จุดแตะที่สุดบนจอ (ไม่เกิน 16 พิกเซล) โดยใช้จุดเดียวกับเส้นที่วาด
+function pickOrbit3D(mx, my, rect) {
+  camera3D.updateMatrixWorld();
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), nearZ = -camera3D.near;
+  const screen = v => { v.applyMatrix4(camera3D.projectionMatrix); v.x = (v.x + 1) / 2 * rect.width; v.y = (1 - v.y) / 2 * rect.height; };
+  let best = null, bestD = 16;
+  orbitLines3D.forEach(line => {
+    const at = line.geometry.getAttribute("position");
+    if (!at || !line.visible || !(line.material.opacity > 0)) return;
+    const read = (v, i) => v.set(at.getX(i), at.getY(i), at.getZ(i)).add(line.position).applyMatrix4(camera3D.matrixWorldInverse);
+    for (let i = 1; i < at.count; i++) {
+      read(a, i - 1); read(b, i);
+      if (a.z > nearZ && b.z > nearZ) continue; // อยู่หลังกล้องทั้งช่วง
+      if (a.z > nearZ) a.lerp(b, (a.z - nearZ) / (a.z - b.z));
+      if (b.z > nearZ) b.lerp(a, (b.z - nearZ) / (b.z - a.z));
+      screen(a); screen(b);
+      const dx = b.x - a.x, dy = b.y - a.y, k = Math.max(0, Math.min(1, ((mx - a.x) * dx + (my - a.y) * dy) / (dx * dx + dy * dy || 1)));
+      const d = Math.hypot(mx - a.x - dx * k, my - a.y - dy * k);
+      if (d < bestD) { bestD = d; best = line.userData.planet; }
+    }
+  });
+  return best;
 }
 
 function animate(now) {
