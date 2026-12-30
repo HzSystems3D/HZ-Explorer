@@ -263,7 +263,7 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
   };
 
   // โลกตอนกลางคืน: ฝั่งที่หันหนีดาวฤกษ์ (อยู่ที่จุดกำเนิดของฉาก) มืดลง และเห็นแสงไฟเมืองจากภาพถ่ายดาวเทียม
-  let lightsTex = null;
+  let lightsTex = null, specTex = null;
   window.HZNight = function (mesh, p, clouds) {
     if (![p?.name, p?.id].some((t) => /\bearth\b|^โลก( |$)/i.test(String(t || "").trim()))) return;
     const m = mesh.material;
@@ -275,7 +275,14 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
     }
     m.onBeforeCompile = (sh) => {
       sh.uniforms.hzReal = { get value() { return mesh.userData.hzReal || (typeof realisticLighting !== "undefined" && realisticLighting) ? 1 : 0; } };
-      sh.fragmentShader = "uniform float hzReal;\n" + sh.fragmentShader;
+      if (!specTex) specTex = new THREE.TextureLoader().load(CDN + "earth_specular_2048.jpg");
+      sh.uniforms.hzSpecMap = { value: specTex };
+      sh.uniforms.hzGround = { value: clouds ? 0 : 1 };
+      sh.fragmentShader = `uniform float hzReal, hzGround; uniform sampler2D hzSpecMap;
+        float hzHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+        float hzNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hzHash(i), hzHash(i + vec2(1.0, 0.0)), f.x), mix(hzHash(i + vec2(0.0, 1.0)), hzHash(i + vec2(1.0, 1.0)), f.x), f.y); }
+        ` + sh.fragmentShader;
       sh.fragmentShader = sh.fragmentShader
         .replace("#include <aomap_fragment>", `#include <aomap_fragment>
           float hzSun = dot(normal, normalize((viewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz + vViewPosition));
@@ -284,12 +291,19 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
           reflectedLight.indirectDiffuse *= mix(0.012, 1.0, hzDay);
           reflectedLight.directSpecular *= hzDay;
           #ifdef USE_MAP
-          // แสงแดดสะท้อนบนทะเล: แยกผืนน้ำจากสีน้ำเงินของภาพถ่าย
-          float hzSea = smoothstep(1.35, 2.2, diffuseColor.b / (diffuseColor.r + 0.001)) * (1.0 - smoothstep(0.35, 0.6, diffuseColor.r));
+          // ผิวน้ำจาก specular map (ขาว = ทะเล) ; เมฆไม่สะท้อนแบบน้ำ
+          float hzSea = smoothstep(0.1, 0.6, texture2D(hzSpecMap, vUv).r) * hzGround;
           vec3 hzV = normalize(vViewPosition), hzL = normalize((viewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz + vViewPosition), hzHalf = normalize(hzL + hzV);
-          float hzNH = max(dot(normal, hzHalf), 0.0);
-          float hzFres = 1.0 + 3.0 * pow(1.0 - max(dot(hzV, hzHalf), 0.0), 5.0);
-          reflectedLight.directSpecular += vec3(1.0, 0.9, 0.72) * (pow(hzNH, 160.0) * 0.45 + pow(hzNH, 24.0) * 0.14) * hzFres * hzSea * hzDay;
+          float hzNH = max(dot(normal, hzHalf), 0.001);
+          float hzTan = (1.0 - hzNH * hzNH) / (hzNH * hzNH);   // ความชันของผิวคลื่นที่ต้องใช้สะท้อนเข้ากล้อง
+          float hzWind = hzNoise(vUv * vec2(46.0, 34.0)) * 0.65 + hzNoise(vUv * vec2(140.0, 90.0)) * 0.35; // บริเวณลมแรง/ลมสงบ
+          float hzGrain = hzNoise(vUv * vec2(900.0, 500.0));    // ประกายระยิบ
+          float hzGlint = exp(-hzTan / mix(0.008, 0.034, hzWind)) * 0.3 + exp(-hzTan / 0.11) * 0.13 + exp(-hzTan / 0.5) * 0.035;
+          hzGlint *= (0.7 + 0.6 * hzWind) * (0.85 + 0.3 * hzGrain);
+          hzGlint *= 1.0 + 7.0 * pow(1.0 - max(dot(hzV, hzHalf), 0.0), 5.0);   // แดดเฉียงสะท้อนแรงขึ้น (Fresnel)
+          vec3 hzTint = mix(vec3(1.0, 0.6, 0.3), vec3(1.0, 0.93, 0.8), smoothstep(0.08, 0.5, hzSun));
+          float hzSky = pow(1.0 - max(dot(normal, hzV), 0.0), 4.0);             // ท้องฟ้าสะท้อนบนน้ำบริเวณขอบดาว
+          reflectedLight.directSpecular += (hzTint * hzGlint + vec3(0.25, 0.42, 0.7) * hzSky * 0.22) * hzSea * hzDay;
           #endif
           #ifdef USE_EMISSIVEMAP
           // ใช้เฉพาะจุดที่เป็นแสงไฟจริง พื้นหลังสีม่วงน้ำเงินของภาพไม่นำมาเรืองแสง
@@ -297,8 +311,8 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
           #endif
           #ifdef USE_MAP
           // แสงสลัวฝั่งกลางคืน: ป่าเป็นเขียวเข้มมาก ทะเลเป็นน้ำเงินเกือบดำ
-          float hzLand = (1.0 - hzSea) * (1.0 - smoothstep(0.2, 0.6, diffuseColor.r));
-          totalEmissiveRadiance += (diffuseColor.rgb * 0.13 + vec3(0.016, 0.05, 0.018) * hzLand + vec3(0.005, 0.01, 0.026) * hzSea) * (1.0 - hzDay);
+          float hzLand = (1.0 - hzSea) * (1.0 - smoothstep(0.2, 0.6, diffuseColor.r)) * hzGround;
+          totalEmissiveRadiance += (diffuseColor.rgb * mix(0.03, 0.13, hzGround) + vec3(0.016, 0.05, 0.018) * hzLand + vec3(0.005, 0.01, 0.026) * hzSea) * (1.0 - smoothstep(0.02, 0.3, hzSun));
           #endif
           if (hzReal < 0.5) {
             reflectedLight.directDiffuse = vec3(0.0);
