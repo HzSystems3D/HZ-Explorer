@@ -246,7 +246,10 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
           reflectedLight.directDiffuse *= mix(0.07, 1.0, hzDay);
           reflectedLight.indirectDiffuse *= mix(0.07, 1.0, hzDay);
           reflectedLight.directSpecular *= hzDay;
-          totalEmissiveRadiance *= 1.0 - smoothstep(-0.2, 0.08, hzSun);`);
+          #ifdef USE_EMISSIVEMAP
+          // ใช้เฉพาะจุดที่เป็นแสงไฟจริง พื้นหลังสีม่วงน้ำเงินของภาพไม่นำมาเรืองแสง
+          totalEmissiveRadiance = emissive * smoothstep(0.22, 0.8, texture2D(emissiveMap, vUv).r) * (1.0 - smoothstep(-0.2, 0.08, hzSun));
+          #endif`);
     };
     m.customProgramCacheKey = () => "hz-night";
     m.needsUpdate = true;
