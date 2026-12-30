@@ -347,6 +347,7 @@ const dict = Object.entries({
   "แสงที่ได้รับ (โลก = 1": "Insolation (Earth = 1",
   "แสงที่ได้รับ (โลก = 1)": "Insolation (Earth = 1)",
   "อยู่นอกเหนือทฤษฎี": "Outside theory range",
+  "ดาวที่อยู่นอกช่วงคำนวณต่อแบบประมาณ": "Stars outside this range are extrapolated as estimates",
   "วงแหวน HZ: อยู่นอกเหนือทฤษฎี": "HZ ring: outside theory range",
   "อยู่ในช่วง Conservative HZ (ที่ระยะ a": "Within the Conservative HZ (at distance a",
   "อยู่ในช่วง Conservative HZ (ที่ระยะ a)": "Within the Conservative HZ (at distance a)",
