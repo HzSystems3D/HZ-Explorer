@@ -33,6 +33,7 @@
   let currentProfile = null;
   let dayTick = null;
   let currentGroundMesh = null;
+  let villageLights = null;
   let boundLookCleanup = null;
 
   // --------------------------------------------------------------------------
@@ -699,6 +700,41 @@
     geo.computeVertexNormals(); return geo;
   }
   const leafGeo = lumpy(1), pineGeo = new THREE.ConeGeometry(1, 1, 11, 3), trunkGeo = new THREE.CylinderGeometry(0.6, 1, 1, 7);
+  // บ้านคนริมแม่น้ำ (เฉพาะโลก): หน้าต่างและแสงไฟติดตอนกลางคืน
+  function createVillages(profile) {
+    const rand = seededRandom("village");
+    const wall = new THREE.MeshStandardMaterial({ color: 0xb9a58c, roughness: 0.9 });
+    const roof = new THREE.MeshStandardMaterial({ color: 0x6e3b2e, roughness: 0.85 });
+    const pane = new THREE.MeshBasicMaterial({ color: 0xffc978, transparent: true, opacity: 0 });
+    const c = document.createElement("canvas"); c.width = c.height = 64;
+    const g = c.getContext("2d"), fill = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    fill.addColorStop(0, "rgba(255,205,130,0.9)"); fill.addColorStop(0.3, "rgba(255,180,90,0.28)"); fill.addColorStop(1, "rgba(255,160,60,0)");
+    g.fillStyle = fill; g.fillRect(0, 0, 64, 64);
+    const halo = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
+    const body = new THREE.BoxGeometry(3.2, 2, 2.6), top = new THREE.ConeGeometry(2.45, 1.4, 4), win = new THREE.PlaneGeometry(0.55, 0.65);
+    // กลุ่มบ้าน 8 กลุ่ม กระจายรอบจุดยืน ไม่อยู่ในแม่น้ำ
+    for (let v = 0; v < 8; v++) {
+      const a = (v / 8) * Math.PI * 2 + rand() * 0.5, r = 40 + rand() * 150;
+      for (let n = 0, made = 0; n < 40 && made < 6; n++) {
+        const x = Math.cos(a) * r + (rand() - 0.5) * 44, z = Math.sin(a) * r + (rand() - 0.5) * 44;
+        if (Math.hypot(x, z) < 22 || riverOffset(x, z) < 24) continue;
+        made++;
+        const house = new THREE.Group();
+        const walls = new THREE.Mesh(body, wall); walls.position.y = 1;
+        const cap = new THREE.Mesh(top, roof); cap.position.y = 2.7; cap.rotation.y = Math.PI / 4;
+        house.add(walls, cap);
+        [-0.8, 0.8].forEach((wx) => [1, -1].forEach((side) => {
+          const w = new THREE.Mesh(win, pane); w.position.set(wx, 1.05, side * 1.32); w.rotation.y = side > 0 ? 0 : Math.PI; house.add(w);
+        }));
+        const light = new THREE.Sprite(halo); light.position.set(0, 1.3, 0); light.scale.set(7, 7, 1); house.add(light);
+        house.position.set(x, sampleTerrainHeight(x, z, profile) - 0.15, z);
+        house.rotation.y = Math.atan2(-x, -z) + (rand() - 0.5) * 1.2;
+        surfaceScene.add(house);
+      }
+    }
+    return (night) => { pane.opacity = night; halo.opacity = night * 0.85; };
+  }
+
   function createTree() {
     const group = new THREE.Group(), kind = Math.floor(Math.random() * 4), leaf = leafMats[Math.floor(Math.random() * 4)];
     const add = (geo, mat, x, y, z, sx, sy, sz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); group.add(m); };
@@ -1103,6 +1139,8 @@ function exitSurfaceView() {
       }
     }
 
+    villageLights = profile.isEarth ? createVillages(profile) : null;
+
     // === ROCKS (Solid non-ocean, non-Earth) ===
     if (profile.solid && !profile.oceanOnly && !profile.isEarth) {
       for (let i = 0; i < 190; i++) {
@@ -1446,6 +1484,7 @@ function exitSurfaceView() {
         if (waveMesh) waveMesh.material.emissiveIntensity = 0.05 + 0.95 * day;
         ambient.intensity = base.amb * (0.3 + 0.7 * day);
         clouds.forEach(c => { c.material.color.setScalar(0.08 + 0.92 * day); });
+        villageLights?.(1 - day);
       };
     }
 
