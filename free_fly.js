@@ -114,12 +114,20 @@
     const labels = div("position:absolute;inset:0;pointer-events:none", "", box);
     const bar = div("position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap", "", box);
     const info = div("position:absolute;bottom:14px;left:50%;transform:translateX(-50%);color:#c9d1d9;font-size:12px;text-align:center;white-space:nowrap;pointer-events:none;text-shadow:0 0 4px #000", "", box);
+    const viewerToggleStyle = "background:rgba(22,27,34,.92);color:#fff;border:1px solid #64748b;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;min-height:40px;display:flex;align-items:center;gap:7px";
+    const orbitToggle = btn('<i class="fa-solid fa-circle-notch"></i> เส้นวงโคจร: เปิด', bar, () => { orbitsEnabled = !orbitsEnabled; updateViewerToggles(); }, viewerToggleStyle);
+    const labelToggle = btn('<i class="fa-solid fa-tag"></i> แท็กดาว: เปิด', bar, () => { labelsEnabled = !labelsEnabled; updateViewerToggles(); }, viewerToggleStyle);
+    function updateViewerToggles() {
+      orbitToggle.innerHTML = `<i class="fa-solid fa-circle-notch"></i> เส้นวงโคจร: ${orbitsEnabled ? "เปิด" : "ปิด"}`;
+      labelToggle.innerHTML = `<i class="fa-solid fa-tag"></i> แท็กดาว: ${labelsEnabled ? "เปิด" : "ปิด"}`;
+      bodies.forEach((b) => { if (b.line) b.line.visible = orbitsEnabled; if (b.tag) b.tag.style.display = labelsEnabled ? "block" : "none"; });
+    }
 
     if (innerWidth < 600) { info.style.bottom = "185px"; info.style.whiteSpace = "normal"; info.style.width = "94vw"; } // จอมือถือ: ไม่ให้ข้อความทับจอยสติ๊ก
 
     let scene, bodies = [], sys, target = null, trip = null, follow = null, simDays = 0, clock = 0, rate = 0, yaw = 0, pitch = 0, extent = 1, raf, last = performance.now();
     const vel = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), pos = new THREE.Vector3(), tmp = new THREE.Vector3(), prev = new THREE.Vector3(), stick = { x: 0, y: 0 }, keys = {};
-    let lock = null, lockRange = 0, lift = 0, watch = false, hz = null, hzKind = "cons", spinRate = 0, sky = null;
+    let lock = null, lockRange = 0, lift = 0, watch = false, hz = null, hzKind = "cons", spinRate = 0, sky = null, labelsEnabled = true, orbitsEnabled = true;
 
     // แสงรอบดาวฤกษ์ไล่เฉดต่อเนื่อง (คำนวณทีละพิกเซลและใส่นอยส์ละเอียด ไม่เห็นเป็นชั้น)
     const softGlow = (color, limb) => {
@@ -242,7 +250,7 @@
         const b = addBody(getDisplayPlanetName(p), size, group, { spin: globe, rot: spinData[1], a, e, w: p._omegaRad || 0, inc: p._incRad || 0, phase: i * 2.4, period: num(p.periodDays) || 365.25 * Math.sqrt(a ** 3 / M) });
         const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.BufferAttribute(new Float32Array((ORBIT_N + 1) * 3), 3));
         b.line = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0x4b5563, transparent: true, opacity: 0.55 }));
-        b.line.frustumCulled = false; scene.add(b.line);
+        b.line.frustumCulled = false; b.line.visible = orbitsEnabled; scene.add(b.line);
         b.dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: glare("#9ecbff"), transparent: true, depthWrite: false, sizeAttenuation: false }));
         b.dot.scale.set(0.03, 0.03, 1); b.dot.visible = false; group.add(b.dot);
         place(b); extent = Math.max(extent, a * (1 + e));
@@ -582,6 +590,7 @@
       };
 
       projected.forEach(({ b, d, v, cx, cy, rpx }) => {
+        if (!labelsEnabled) { b.tag.style.display = "none"; return; }
         let show = v.z > -1 && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1;
         // ดวงจันทร์แสดงชื่อเมื่ออยู่ในระยะที่มองเห็นใกล้ดาวแม่เท่านั้น
         if (b.parent && pos.distanceTo(b.parent.obj.position) >= b.am * 6) show = false;
@@ -594,10 +603,12 @@
         const labelDepth = camera.position.distanceTo(depthPoint);
 
         // วัตถุอื่นที่อยู่หน้ากล้องต้องบังป้ายจริง จึงค่อยซ่อนป้ายทั้งอัน
-        if (show && b !== bodies[0] && labelOccluded(b, x, y, w, h, labelDepth)) show = false;
+        if (show && b !== bodies[0] && !big && labelOccluded(b, x, y, w, h, labelDepth)) show = false;
 
-        // เมื่อป้ายชื่อทับกัน ให้ดวงอาทิตย์ชนะก่อน แล้วจึงดาวที่ใกล้กล้องกว่า
-        if (show && shown.some((r) => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y)) show = false;
+        // ป้ายที่วางใต้ดาวดวงใหญ่ (ระยะใกล้) ต้องไม่ถูกซ่อนเพราะกรอบป้ายอื่นทับกัน
+        // ป้ายของดาวเองไม่ถูกตรวจเป็นสิ่งบัง และให้คงแสดงเมื่อเข้าใกล้ดาว
+        const overlapsOtherLabel = shown.some((r) => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y);
+        if (show && !big && overlapsOtherLabel) show = false;
         if (show) shown.push({ x, y, w, h });
         b.tag.style.display = show ? "block" : "none";
         if (show) b.tag.style.transform = `translate(${x}px,${y}px)`;
