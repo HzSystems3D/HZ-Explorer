@@ -3,7 +3,7 @@
   const CDN = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/planets/";
   // ภาพจาก Solar System Scope (CC BY 4.0) ผ่าน Wikimedia Commons และ three.js
   const MAPS = [
-    [/\bearth\b|^โลก( |$)/i, CDN + "earth_atmos_2048.jpg"],
+    [/\bearth\b|^โลก( |$)/i, "textures/tex_earth_day.jpg?v=2"], // NASA Blue Marble (สาธารณสมบัติ) เกลี่ยทะเลให้เรียบ
     [/\bmoon\b|^ดวงจันทร์( |$)/i, CDN + "moon_1024.jpg"],
     [/\bmercury\b|ดาวพุธ/i, "https://upload.wikimedia.org/wikipedia/commons/9/92/Solarsystemscope_texture_2k_mercury.jpg"],
     [/\bvenus\b|ดาวศุกร์/i, "https://upload.wikimedia.org/wikipedia/commons/6/63/Solarsystemscope_texture_2k_venus_atmosphere.jpg"],
@@ -15,7 +15,6 @@
   const done = new WeakSet();
   // ภาพความละเอียดสูง (กว้าง 3840 px) โหลดเฉพาะดวงที่กล้องเข้าใกล้ เพื่อประหยัดหน่วยความจำของ iPad ; โหลดไม่ได้จะใช้ภาพเดิม
   const HI = [
-    [/earth_atmos/, "https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Solarsystemscope_texture_8k_earth_daymap.jpg/3840px-Solarsystemscope_texture_8k_earth_daymap.jpg"],
     [/2k_mercury/, "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Solarsystemscope_texture_8k_mercury.jpg/3840px-Solarsystemscope_texture_8k_mercury.jpg"],
     [/2k_mars/, "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Solarsystemscope_texture_8k_mars.jpg/3840px-Solarsystemscope_texture_8k_mars.jpg"],
     [/2k_jupiter/, "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Solarsystemscope_texture_8k_jupiter.jpg/3840px-Solarsystemscope_texture_8k_jupiter.jpg"],
@@ -35,14 +34,17 @@
       c.width = src.width; c.height = src.height;
       c.getContext("2d").drawImage(src, 0, 0);
       c._real = true;
-try { const g = c.getContext("2d"), d = g.getImageData(0, 0, c.width, c.height), q = d.data; // เพิ่มคอนทราสต์ให้เห็นลายชัดขึ้น
+if (!/tex_earth|earth_atmos/.test(src.src)) try { const g = c.getContext("2d"), d = g.getImageData(0, 0, c.width, c.height), q = d.data; // เพิ่มคอนทราสต์ให้เห็นลายชัดขึ้น
 for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 122; g.putImageData(d, 0, 0); } catch (e) {}
-try { const g = c.getContext("2d"), d = g.getImageData(0, 0, c.width, c.height), q = d.data; // เพิ่มคอนทราสต์ให้เห็นลายชัดขึ้น
+if (!/tex_earth|earth_atmos/.test(src.src)) try { const g = c.getContext("2d"), d = g.getImageData(0, 0, c.width, c.height), q = d.data; // เพิ่มคอนทราสต์ให้เห็นลายชัดขึ้น
 for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 122; g.putImageData(d, 0, 0); } catch (e) {}
       tex.dispose();
       tex.anisotropy = 16;
       tex.needsUpdate = true;
     };
+    // ถ้ายังไม่ได้อัปโหลดไฟล์ในโฟลเดอร์ textures ให้ใช้ภาพสำรองจาก CDN
+    const spare = /tex_earth_day/.test(url) ? CDN + "earth_atmos_2048.jpg" : /tex_earth_clouds/.test(url) ? CDN + "earth_clouds_1024.png" : "";
+    if (spare) img.onerror = () => { img.onerror = null; img.src = spare; };
     img.src = url;
     const big = HI.find(([re]) => re.test(url));
     if (big) tex.hzHi = () => { delete tex.hzHi; const h = new Image(); h.crossOrigin = "anonymous"; h.onload = img.onload; h.src = big[1]; };
@@ -277,6 +279,21 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
 
   // โลกตอนกลางคืน: ฝั่งที่หันหนีดาวฤกษ์ (อยู่ที่จุดกำเนิดของฉาก) มืดลง และเห็นแสงไฟเมืองจากภาพถ่ายดาวเทียม
   let lightsTex = null, specTex = null;
+  // ภาพโลก 8K แบ่งเป็น 2 แผ่น (ซีกตะวันตก/ตะวันออก แผ่นละ 4096x4096) โหลดเมื่อกล้องเข้าใกล้โลก
+  // ส่งเข้าการ์ดจอตรง ๆ ไม่ผ่าน canvas เพราะ iPad จำกัดขนาด canvas ; ถ้าโหลดไม่ได้ ใช้ภาพ 4K ต่อไป
+  const tileU = { hzTileW: { value: null }, hzTileE: { value: null }, hzTileOn: { value: 0 } };
+  let tilesAsked = false;
+  function loadTiles() {
+    if (tilesAsked) return;
+    tilesAsked = true;
+    let left = 2;
+    for (const [key, file] of [["hzTileW", "west"], ["hzTileE", "east"]]) {
+      new THREE.TextureLoader().load(`textures/tex_earth_${file}.jpg?v=1`, (t) => {
+        t.anisotropy = 8; tileU[key].value = t;
+        if (!--left) tileU.hzTileOn.value = 1;
+      });
+    }
+  }
   window.HZNight = function (mesh, p, clouds) {
     // เมื่อเข้าใกล้ดาว: เปลี่ยนเป็นภาพความละเอียดสูง และคำนวณว่าดาวฤกษ์ถูกดาวดวงนี้บังแค่ไหน
     if (!clouds && !mesh.userData.hzVis) {
@@ -289,6 +306,7 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
         const R = mesh.geometry.boundingSphere.radius * S.setFromMatrixScale(mesh.matrixWorld).x, d = P.distanceTo(C);
         const map = mesh.material.map;
         if (map && map.hzHi && d < R * 9) map.hzHi();
+        if (mesh.userData.hzEarth && d < R * 9) loadTiles();
         const alpha = Math.asin(Math.min(0.999, R / d)), theta = a.copy(C).negate().angleTo(b.copy(P).sub(C));
         const t = Math.max(0, Math.min(1, (theta - alpha) / Math.max(0.07, alpha * 0.2)));
         vis.value = C.length() < d ? 1 : t * t * (3 - 2 * t);
@@ -297,6 +315,7 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
     if (![p?.name, p?.id].some((t) => /\bearth\b|^โลก( |$)/i.test(String(t || "").trim()))) return;
     const m = mesh.material;
     if (!clouds) {
+      mesh.userData.hzEarth = true;
       if (!lightsTex) lightsTex = new THREE.TextureLoader().load(CDN + "earth_lights_2048.png");
       m.emissiveMap = lightsTex;
       m.emissive.set(0xffd7a0);
@@ -306,14 +325,23 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
       sh.uniforms.hzReal = { get value() { return mesh.userData.hzReal || (typeof realisticLighting !== "undefined" && realisticLighting) ? 1 : 0; } };
       if (!specTex) specTex = new THREE.TextureLoader().load(CDN + "earth_specular_2048.jpg");
       sh.uniforms.hzSpecMap = { value: specTex };
+      Object.assign(sh.uniforms, clouds ? { hzTileW: { value: null }, hzTileE: { value: null }, hzTileOn: { value: 0 } } : tileU);
       sh.uniforms.hzGround = { value: clouds ? 0 : 1 };
       sh.uniforms.hzVis = mesh.userData.hzVis || { value: 1 };
-      sh.fragmentShader = `uniform float hzReal, hzGround, hzVis; uniform sampler2D hzSpecMap;
+      sh.fragmentShader = `uniform float hzReal, hzGround, hzVis, hzTileOn; uniform sampler2D hzSpecMap, hzTileW, hzTileE;
         float hzHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
         float hzNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(hzHash(i), hzHash(i + vec2(1.0, 0.0)), f.x), mix(hzHash(i + vec2(0.0, 1.0)), hzHash(i + vec2(1.0, 1.0)), f.x), f.y); }
         ` + sh.fragmentShader;
       sh.fragmentShader = sh.fragmentShader
+        .replace("#include <map_fragment>", `#include <map_fragment>
+          #ifdef USE_MAP
+          if (hzTileOn > 0.5) { // อ่านทั้งสองแผ่นแล้วเลือก จึงไม่มีเส้นรอยต่อ
+            vec3 hzHiW = texture2D(hzTileW, vec2(vUv.x * 2.0, vUv.y)).rgb;
+            vec3 hzHiE = texture2D(hzTileE, vec2(vUv.x * 2.0 - 1.0, vUv.y)).rgb;
+            diffuseColor.rgb = diffuse * mix(hzHiW, hzHiE, step(0.5, vUv.x));
+          }
+          #endif`)
         .replace("#include <aomap_fragment>", `#include <aomap_fragment>
           float hzSun = dot(normal, normalize((viewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz + vViewPosition));
           float hzDay = smoothstep(-0.12, 0.18, hzSun);
@@ -332,12 +360,12 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
           float hzTan = (1.0 - hzNH * hzNH) / (hzNH * hzNH);   // ความชันของผิวคลื่นที่ต้องใช้สะท้อนเข้ากล้อง
           // ลมสงบ/ลมแรงเป็นหย่อมกว้างแบบนุ่ม (ไม่มีเม็ดรบกวนระดับพิกเซล)
           float hzWind = hzNoise(vUv * vec2(23.0, 13.0)) * 0.6 + hzNoise(mat2(0.8, -0.6, 0.6, 0.8) * vUv * 41.0) * 0.4;
-          float hzGlint = exp(-hzTan / mix(0.009, 0.022, hzWind)) * 0.42 + exp(-hzTan / 0.07) * 0.14 + exp(-hzTan / 0.32) * 0.04;
-          hzGlint *= (0.85 + 0.3 * hzWind) * (1.0 + 5.0 * pow(1.0 - max(dot(hzV, hzHalf), 0.0), 5.0)); // Fresnel
+          float hzGlint = exp(-hzTan / mix(0.007, 0.02, hzWind)) * 0.22 + exp(-hzTan / 0.045) * 0.07 + exp(-hzTan / 0.2) * 0.012;
+          hzGlint *= (0.85 + 0.3 * hzWind) * (1.0 + 3.0 * pow(1.0 - max(dot(hzV, hzHalf), 0.0), 5.0)); // Fresnel
           hzGlint *= hzVis; // ดาวฤกษ์ถูกบัง แสงสะท้อนหายตาม
-          vec3 hzTint = mix(vec3(1.0, 0.6, 0.3), vec3(1.0, 0.93, 0.8), smoothstep(0.08, 0.5, hzSun));
+          vec3 hzTint = mix(vec3(1.0, 0.55, 0.25), vec3(1.0, 0.9, 0.72), smoothstep(0.08, 0.5, hzSun));
           float hzSky = pow(1.0 - max(dot(normal, hzV), 0.0), 4.0);             // ท้องฟ้าสะท้อนบนน้ำบริเวณขอบดาว
-          reflectedLight.directSpecular += (hzTint * hzGlint + vec3(0.25, 0.42, 0.7) * hzSky * 0.22) * hzSea * hzDay;
+          reflectedLight.directSpecular += (hzTint * hzGlint + vec3(0.25, 0.42, 0.7) * hzSky * 0.08) * hzSea * hzDay;
           #endif
           #ifdef USE_EMISSIVEMAP
           // ใช้เฉพาะจุดที่เป็นแสงไฟจริง พื้นหลังสีม่วงน้ำเงินของภาพไม่นำมาเรืองแสง
@@ -348,6 +376,11 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
           float hzLand = (1.0 - hzSea) * (1.0 - smoothstep(0.2, 0.6, diffuseColor.r)) * hzGround;
           totalEmissiveRadiance += (diffuseColor.rgb * mix(0.03, 0.13, hzGround) + vec3(0.016, 0.05, 0.018) * hzLand + vec3(0.005, 0.01, 0.026) * hzSea) * (1.0 - smoothstep(0.02, 0.3, hzSun));
           #endif
+          // ม่านอากาศสีฟ้าบาง ๆ บนผิวดาว เข้มขึ้นเมื่อมองเฉียงเข้าหาขอบ
+          float hzHaze = pow(1.0 - max(dot(normal, normalize(vViewPosition)), 0.0), 2.2) * 0.7 + 0.04;
+          reflectedLight.directDiffuse *= 0.93 * (1.0 - 0.45 * hzHaze);
+          reflectedLight.directSpecular *= 1.0 - 0.45 * hzHaze;
+          totalEmissiveRadiance += vec3(0.11, 0.25, 0.5) * hzHaze * smoothstep(-0.05, 0.45, hzSun) * hzGround;
           if (hzReal < 0.5) {
             reflectedLight.directDiffuse = vec3(0.0);
             reflectedLight.directSpecular = vec3(0.0);
@@ -355,7 +388,7 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
             totalEmissiveRadiance = vec3(0.0);
           }`);
     };
-    m.customProgramCacheKey = () => "hz-night";
+    m.customProgramCacheKey = () => "hz-night3";
     m.dithering = true;
     m.needsUpdate = true;
   };
@@ -379,7 +412,7 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
 
   const clouds = window.get3DEarthCloudTexture;
   window.get3DEarthCloudTexture = function () {
-    return swap(clouds.apply(this, arguments), CDN + "earth_clouds_1024.png");
+    return swap(clouds.apply(this, arguments), "textures/tex_earth_clouds.webp?v=1");
   };
 })();
 
