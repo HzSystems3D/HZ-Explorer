@@ -279,6 +279,7 @@
     let sunGlow = 1; // ความแรงแสงดวงอาทิตย์ตอนมองทั้งระบบ
     const Rs = parseStarSolarRadius(sys) * 0.00465047 * unit;
     scene.add(new THREE.AmbientLight(0xffffff, 0.22), new THREE.PointLight(0xfff4e0, 1.7, 0, 0));
+    window.HZFlare?.(scene);
     const starColor = sys.star.color || "#ffd27a", sol = sys.id === "sol";
     const plasma = createSolarSurfaceMaterial3D(sys.star.color, sol);
     const star = new THREE.Mesh(new THREE.SphereGeometry(Rs, 96, 96), plasma.material);
@@ -305,6 +306,7 @@
         const geo = new THREE.RingGeometry(size * 1.24, size * 2.28, 96), pos = geo.attributes.position, uv = geo.attributes.uv;
         for (let n = 0; n < pos.count; n++) uv.setXY(n, (Math.hypot(pos.getX(n), pos.getY(n)) / size - 1.24) / 1.04, 0.5);
         const ring = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: get3DPlanetaryRingTexture(p), transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+      window.HZRing?.(ring);
         ring.rotation.x = Math.PI / 2; tilt.add(ring);
         window.HZRingDust?.(ring, p, size);
       }
