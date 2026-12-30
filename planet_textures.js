@@ -29,10 +29,11 @@
     done.add(tex);
     const img = new Image();
     img.crossOrigin = "anonymous";
-    img.onload = () => {
+    img.onload = (event) => {
+      const src = event.target; // ภาพที่เพิ่งโหลดเสร็จ (2k หรือ 4k)
       const c = tex.image;
-      c.width = img.width; c.height = img.height;
-      c.getContext("2d").drawImage(img, 0, 0);
+      c.width = src.width; c.height = src.height;
+      c.getContext("2d").drawImage(src, 0, 0);
       c._real = true;
 try { const g = c.getContext("2d"), d = g.getImageData(0, 0, c.width, c.height), q = d.data; // เพิ่มคอนทราสต์ให้เห็นลายชัดขึ้น
 for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 122; g.putImageData(d, 0, 0); } catch (e) {}
@@ -44,7 +45,7 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
     };
     img.src = url;
     const big = HI.find(([re]) => re.test(url));
-    if (big) tex.userData.hzHi = () => { delete tex.userData.hzHi; const h = new Image(); h.crossOrigin = "anonymous"; h.onload = img.onload; h.src = big[1]; };
+    if (big) tex.hzHi = () => { delete tex.hzHi; const h = new Image(); h.crossOrigin = "anonymous"; h.onload = img.onload; h.src = big[1]; };
     return tex;
   }
 
@@ -287,7 +288,7 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
         if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
         const R = mesh.geometry.boundingSphere.radius * S.setFromMatrixScale(mesh.matrixWorld).x, d = P.distanceTo(C);
         const map = mesh.material.map;
-        if (map && map.userData.hzHi && d < R * 9) map.userData.hzHi();
+        if (map && map.hzHi && d < R * 9) map.hzHi();
         const alpha = Math.asin(Math.min(0.999, R / d)), theta = a.copy(C).negate().angleTo(b.copy(P).sub(C));
         const t = Math.max(0, Math.min(1, (theta - alpha) / Math.max(0.07, alpha * 0.2)));
         vis.value = C.length() < d ? 1 : t * t * (3 - 2 * t);
