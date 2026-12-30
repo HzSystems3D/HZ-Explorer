@@ -210,7 +210,17 @@
       }
     }
 
-    if (!isEarth && window.HZSoil && ["rocky", "temperate_rocky", "arid_terran", "tundra_world"].includes(biome)) {
+    // ดาวนอกระบบสุริยะ: ใช้สีเฉลี่ยจากพื้นผิวเดียวกับที่เห็นจากอวกาศ
+    const solar = /^(mercury|venus|earth|mars|jupiter|saturn|uranus|neptune|moon|ดาวพุธ|ดาวศุกร์|โลก|ดาวอังคาร|ดาวพฤหัส|ดาวเสาร์|ดาวยูเรนัส|ดาวเนปจูน|ดวงจันทร์)/i.test(planet?.name || "");
+    let seen = null;
+    if (!solar && planet && window.get3DPlanetTexture) {
+      const one = document.createElement("canvas"); one.width = one.height = 1;
+      const g = one.getContext("2d"); g.drawImage(window.get3DPlanetTexture(planet).image, 0, 0, 1, 1);
+      seen = "#" + [...g.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((v) => v.toString(16).padStart(2, "0")).join("");
+      base.ground = seen; base.secondary = blendHex(seen, "#000000", 0.35);
+      if (!base.solid) { base.sky = blendHex(seen, "#000000", 0.15); base.skyHorizon = blendHex(seen, "#ffffff", 0.3); }
+    }
+    if (!isEarth && window.HZSoil && ["rocky", "temperate_rocky", "arid_terran", "tundra_world"].includes(biome) && !seen) {
       const soil = window.HZSoil(planet?.name || planet?.id || biome);
       base.ground = soil[1]; base.secondary = soil[0];
     }
@@ -260,6 +270,7 @@
       starName: rawSys?.star?.name || rawSys?.name || sys?.star?.name || sys?.name || "ดาวฤกษ์",
       walkLimit: 600,
       ringStyle,
+      planet,
       seedName: String(planet?.id || planet?.name || biome),
       biome,
       isEarth,
@@ -678,6 +689,10 @@
     });
     if (profile.biome === "jupiter") { // วงแหวนดาวพฤหัสบดี: 3 ชั้นจาง ๆ
       mat.fragmentShader = "uniform vec3 uColor; uniform float uOpacity, uInner, uOuter; varying float vR; void main(){ float t = (vR - uInner) / (uOuter - uInner); float a = step(0.0, t) * (1.0 - step(0.25, t)) * 0.4 + step(0.45, t) * (1.0 - step(0.65, t)) + step(0.8, t) * (1.0 - step(0.9, t)) * 0.6; if (a <= 0.0) discard; gl_FragColor = vec4(uColor, a * min(1.0, uOpacity * 1.6)); }";
+    }
+    if (profile.ringMap) {
+      mat.uniforms.uMap = { value: profile.ringMap };
+      mat.fragmentShader = "uniform sampler2D uMap; uniform float uInner, uOuter; varying float vR; varying float vY; void main(){ float t = (vR - uInner) / (uOuter - uInner); vec4 c = texture2D(uMap, vec2(t, 0.5)); gl_FragColor = vec4(c.rgb, c.a * 0.85 * smoothstep(-4.0, 70.0, vY)); }";
     }
     const ring = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 256, 8), mat);
     ring.rotation.x = -lat;
@@ -1480,7 +1495,11 @@ function exitSurfaceView() {
     }
 
     // === RING ARCH ===
-    if (profile.ringStyle) skyScene.add(createRingArch(profile));
+    if (profile.ringStyle) {
+      const p = profile.planet;
+      if (p && window.get3DPlanetaryRingTexture) profile.ringMap = window.get3DPlanetaryRingTexture(p);
+      skyScene.add(createRingArch(profile));
+    }
 
     // === DUST / POWDER PARTICLES ===
     if (profile.hasDust && !profile.isGas) {
