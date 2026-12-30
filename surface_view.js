@@ -557,9 +557,6 @@
       h += (valueNoise(x * 0.35, z * 0.35) - 0.5) * 1.1 + (valueNoise(x * 0.9, z * 0.9) - 0.5) * 0.45;
     }
     if (profile.isEarth) {
-      // เทือกเขาไกลล้อมรอบ เปิดเป็นหุบตามแนวแม่น้ำ
-      const rise = Math.min(1, Math.max(0, (dist - 190) / 190)), valley = Math.min(1, Math.max(0, (riverOffset(x, z) - 20) / 90));
-      h += 30 * rise * rise * (3 - 2 * rise) * valley * (0.35 + Math.pow(ridge(0.011), 2) * 0.8 + Math.pow(ridge(0.033), 2) * 0.22);
       const k = Math.min(1, Math.max(0, (riverOffset(x, z) - 9) / 12));
       h = -1.6 + (Math.max(h, 1.1) + 1.6) * k * k * (3 - 2 * k);
     }
@@ -573,8 +570,7 @@
     for (let i = 0; i < pos.count; i++) {
       const h = pos.getZ(i);
       let v = Math.max(0.55, Math.min(1.18, 0.95 + h * 0.012)), b = v;
-      const snowLine = profile.biome === "earth" ? 36 : 14;
-      if (snowy && h > snowLine) { const k = Math.min(1, (h - snowLine) / 12); v += k * 0.9; b += k * 1.2; }
+      if (snowy && h > 14) { const k = Math.min(1, (h - 14) / 12); v += k * 0.9; b += k * 1.2; }
       if (profile.biome === "cratered") { // ก้นหลุมเข้ม ขอบและเศษดินกระเด็นสว่าง
         const x = pos.getX(i), z = -pos.getY(i);
         for (const c of getTerrainFeatures(profile).craters) {
@@ -703,40 +699,6 @@
     geo.computeVertexNormals(); return geo;
   }
   const leafGeo = lumpy(1), pineGeo = new THREE.ConeGeometry(1, 1, 11, 3), trunkGeo = new THREE.CylinderGeometry(0.6, 1, 1, 7);
-  // แนวป่าสนบนเนินและเชิงเขา (เฉพาะโลก) ใช้ InstancedMesh จึงมีต้นไม้ได้มากโดยไม่หน่วง
-  function createForest(profile) {
-    const rand = seededRandom("forest"), MAX = 7000;
-    const parts = [
-      [new THREE.CylinderGeometry(0.16, 0.24, 1.6, 5), 0x4a3526, 0.8],
-      [new THREE.ConeGeometry(1.5, 2.8, 7), 0x2c5230, 2.6],
-      [new THREE.ConeGeometry(1.05, 2.4, 7), 0x35603a, 4.0]
-    ].map(([geo, color, y]) => {
-      geo.translate(0, y, 0);
-      const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true }), MAX);
-      mesh.frustumCulled = false;
-      surfaceScene.add(mesh);
-      return mesh;
-    });
-    const o = new THREE.Object3D();
-    let n = 0;
-    for (let i = 0; i < 60000 && n < MAX; i++) {
-      const a = rand() * Math.PI * 2, r = 42 + rand() * 540;
-      const x = Math.cos(a) * r, z = Math.sin(a) * r;
-      // จับกลุ่มเป็นผืนป่า เว้นที่โล่งและริมแม่น้ำ
-      if (riverOffset(x, z) < 22 || valueNoise(x * 0.018 + 7, z * 0.018 + 3) < 0.52) continue;
-      const y = sampleTerrainHeight(x, z, profile);
-      if (y > 30) continue; // สูงเกินแนวต้นไม้
-      o.position.set(x, y - 0.3, z);
-      o.rotation.y = rand() * 6.28;
-      const size = 0.7 + rand() * 0.9;
-      o.scale.set(size, size * (0.85 + rand() * 0.4), size);
-      o.updateMatrix();
-      parts.forEach((mesh) => mesh.setMatrixAt(n, o.matrix));
-      n++;
-    }
-    parts.forEach((mesh) => (mesh.count = n));
-  }
-
   function createTree() {
     const group = new THREE.Group(), kind = Math.floor(Math.random() * 4), leaf = leafMats[Math.floor(Math.random() * 4)];
     const add = (geo, mat, x, y, z, sx, sy, sz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); group.add(m); };
@@ -1140,8 +1102,6 @@ function exitSurfaceView() {
         trees.push(tree);
       }
     }
-
-    if (profile.isEarth) createForest(profile);
 
     // === ROCKS (Solid non-ocean, non-Earth) ===
     if (profile.solid && !profile.oceanOnly && !profile.isEarth) {
