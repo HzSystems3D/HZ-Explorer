@@ -120,7 +120,7 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
     const sys = Object.values(systemsData).find((x) => x.planets?.includes(p)) || systemsData[currentSystemId];
     if (window.getSurfaceProfile || typeof getSurfaceProfile === "function") {
       const f = getSurfaceProfile(p, sys), g = f.ground;
-      if (!f.solid) return [/ice|neptune|uranus/.test(f.biome) ? "ice" : "gas", g, f.sky, f.skyHorizon];
+      if (!f.solid) return [/ice|neptune|uranus/.test(f.biome) ? "ice" : "gas", shade(g, f.skyHorizon, 0.3), shade(f.secondary, f.skyHorizon, 0.55), shade(f.skyHorizon, "#ffffff", 0.3)];
       if (f.biome === "lava") return ["lava", f.ground, f.secondary, "#ffb020"];
       return ["rock", f.secondary, g, shade(g, "#ffffff", 0.3)];
     }
@@ -255,14 +255,21 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
     m.needsUpdate = true;
   };
 
-  const original = window.get3DPlanetTexture;
+  const original = window.get3DPlanetTexture, ownMaps = new Map();
   window.get3DPlanetTexture = function (p) {
     const tex = original.apply(this, arguments);
     const name = String(p?.name || "").trim(), id = String(p?.id || "").trim();
     const key = [name, id].map((t) => t.toLowerCase().replace(/[^a-z0-9]/g, "")).find((k) => Object.hasOwn(EXO, k));
     if (key && /^(sol)$/.test(String(p?.systemId || ""))) return paint(tex, key);
     const hit = MAPS.find(([re]) => re.test(name) || re.test(id));
-    return hit ? swap(tex, hit[1]) : paint(tex, name || id, autoStyle(p));
+    if (hit) return swap(tex, hit[1]);
+    const style = autoStyle(p), own = [name, id, ...style].join("|");
+    if (!ownMaps.has(own)) {
+      const map = new THREE.CanvasTexture(document.createElement("canvas"));
+      map.wrapS = tex.wrapS; map.wrapT = tex.wrapT; map.anisotropy = tex.anisotropy; map.encoding = tex.encoding;
+      ownMaps.set(own, paint(map, name || id, style));
+    }
+    return ownMaps.get(own);
   };
 
   const clouds = window.get3DEarthCloudTexture;
