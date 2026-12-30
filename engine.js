@@ -2451,9 +2451,9 @@ function setRealisticLighting(enabled) {
 
 function apply3DLightingSettings() {
   if (!systemsData[currentSystemId]) return;
-  if (ambientLight3D) ambientLight3D.intensity = realisticLighting ? 0.15 : 1.35;
-  if (dirLight3D) dirLight3D.intensity = realisticLighting ? 0.0 : 0.65;
-  if (starLight3D) { starLight3D.color.setHex(0xffffff); starLight3D.intensity = realisticLighting ? 2.4 : 1.5; }
+  if (ambientLight3D) ambientLight3D.intensity = realisticLighting ? 0.15 : 0.85;
+  if (dirLight3D) dirLight3D.intensity = realisticLighting ? 0.0 : 0.25;
+  if (starLight3D) { starLight3D.color.setHex(0xffffff); starLight3D.intensity = realisticLighting ? 2.4 : 0.45; }
   if (starGlowMesh3D) starGlowMesh3D.visible = false;
   planetMeshes3D.forEach(item => {
     if (item.mesh?.material) { item.mesh.material.roughness = realisticLighting ? 0.85 : 0.65; item.mesh.material.metalness = realisticLighting ? 0.03 : 0.05; item.mesh.material.needsUpdate = true; }
@@ -3418,6 +3418,7 @@ function build3DScene() {
       const ringGeo = new THREE.RingGeometry(baseSize * 1.24, baseSize * 2.28, 128), posAttr = ringGeo.attributes.position, uvAttr = ringGeo.attributes.uv;
       for (let i = 0; i < posAttr.count; i++) { const vx = posAttr.getX(i), vy = posAttr.getY(i), rLen = Math.hypot(vx, vy); uvAttr.setXY(i, Math.max(0, Math.min(1, (rLen - baseSize * 1.24) / Math.max(0.0001, baseSize * 1.04))), 0.5); }
       ringMesh = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ map: get3DPlanetaryRingTexture(p), side: THREE.DoubleSide, transparent: true, opacity: realisticLighting ? 0.72 : 0.94, depthWrite: false }));
+      window.HZRing?.(ringMesh);
       ringMesh.rotation.x = Math.PI / 2;
       window.HZRingDust?.(ringMesh, p, baseSize);
       if (knownTilt !== null) { /* วงแหวนอยู่ในระนาบเส้นศูนย์สูตร */ }
