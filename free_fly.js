@@ -295,28 +295,38 @@
       if (hz) { scene.remove(hz); hz.geometry.dispose(); hz.material.dispose(); hz = null; }
       hzRange = "";
       if (!hzOn || !window.HZA) return;
-      const { min, max, outRange } = window.HZA.boundsFor(sys, hzKind);
+      const { min, max, extrapolated } = window.HZA.boundsFor(sys, hzKind);
       hz = new THREE.Mesh(new THREE.RingGeometry(min, max, 720, 1), new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
       hz.rotation.x = -Math.PI / 2; scene.add(hz);
-      hzRange = `${L("เขตเอื้อชีวิต", "Habitable zone")} ${min.toFixed(3)}–${max.toFixed(3)} AU${outRange ? L(" (อุณหภูมิดาวอยู่นอกช่วงของสูตร)", " (star temperature outside model range)") : ""}`;
+      hzRange = `${L("เขตเอื้อชีวิต", "Habitable zone")} ${min.toFixed(3)}–${max.toFixed(3)} AU${extrapolated ? L(" (อุณหภูมิดาวอยู่นอกช่วงของสูตร กด ! ในเมนู HZ)", " (outside the model's range, see ! in the HZ menu)") : ""}`;
     }
     // เมนู HZ แบบเดียวกับหน้าเว็บหลัก: ปุ่มเปิด/ปิด + ▼ เลือกทฤษฎี
     const group = div("display:flex;gap:4px;padding:3px;border:1px solid #475569;border-radius:12px;background:#0d1117", "", bar);
     const hzBtn = btn("", group, () => { hzOn = !hzOn; syncHZ(); }, "min-height:34px;padding:5px 12px;border:0;");
-    const pickBtn = btn("▼", group, () => { menu.hidden = !menu.hidden; const r = group.getBoundingClientRect(); menu.style.top = `${r.bottom + 8}px`; menu.style.left = `${Math.max(8, Math.min(r.left, innerWidth - 328))}px`; }, "min-height:34px;padding:5px 11px;");
+    const pickBtn = btn("▼", group, () => { menu.hidden = !menu.hidden; paintItems(); const r = group.getBoundingClientRect(); menu.style.top = `${r.bottom + 8}px`; menu.style.left = `${Math.max(8, Math.min(r.left, innerWidth - 328))}px`; }, "min-height:34px;padding:5px 11px;");
     pickBtn.setAttribute("aria-label", L("เลือกทฤษฎี HZ", "Choose HZ model"));
     const menu = div("position:fixed;z-index:5;padding:10px;border-radius:14px;background:#161b22;border:1px solid #30363d;width:min(320px,calc(100vw - 16px));box-sizing:border-box;box-shadow:0 10px 30px #000a", "", box);
     menu.hidden = true;
     const names = window.HZA?.THEORY || {};
     const items = Object.keys(names).map((k) => [k, btn("", menu, () => { hzKind = k; hzOn = true; menu.hidden = true; syncHZ(); }, "display:block;width:100%;text-align:left;margin:4px 0;padding:10px 12px;font-weight:500;font-size:13px;background:#1d232c;border-color:#30363d;")]);
+    // ปุ่ม ! ข้างชื่อทฤษฎีที่ดาวฤกษ์ดวงนี้อยู่นอกช่วง
+    items.forEach(([, el]) => { const row = div("display:flex;align-items:center;gap:6px", "", menu); row.appendChild(el); el.style.flex = "1"; });
+    function paintItems() {
+      items.forEach(([k, el]) => {
+        el.textContent = (k === hzKind ? "✓ " : "") + names[k];
+        el.parentNode.querySelector("[data-note]")?.remove();
+        const n = sys && window.HZA.noteButton(sys, k);
+        if (n) el.parentNode.appendChild(n);
+      });
+    }
     function syncHZ() {
       hzBtn.innerHTML = `${icon("leaf", hzOn ? "#34d399" : "#fff")}HZ: ${hzOn ? "ON" : "OFF"}`;
       hzBtn.style.background = hzOn ? "#064e3b" : "#161b22";
-      items.forEach(([k, el]) => (el.textContent = (k === hzKind ? "✓ " : "") + names[k]));
+      paintItems();
       drawHZ();
     }
     hzBtn.innerHTML = `${icon("leaf")}HZ: OFF`;
-    items.forEach(([k, el]) => (el.textContent = (k === hzKind ? "✓ " : "") + names[k]));
+    paintItems();
     // ดูการโคจร: กล้องลอยนิ่งเหนือดาวฤกษ์ ดาวเคราะห์จึงเป็นฝ่ายเคลื่อนที่
     btn(icon("satellite") + L("ดูการโคจร", "Watch orbit"), bar, () => {
       const near = bodies.filter((b) => b.a).sort((m, n) => pos.distanceTo(m.obj.position) - pos.distanceTo(n.obj.position))[0];
