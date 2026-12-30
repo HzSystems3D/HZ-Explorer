@@ -42,7 +42,7 @@ function getActiveFilterCount() {
   return count;
 }
 
-function getSystemHZStatus(sys) {
+function getSystemHZStatus(sys) { if (sys.hzInvalid) return { hasPermanent: false, hasPartial: false };
   if (!sys || !Array.isArray(sys.planets)) return { hasPermanent: false, hasPartial: false };
   const hzMin = parseFloat(sys.hzMinAU ?? sys.hzInner ?? sys.star?.hzInner ?? 0);
   const hzMax = parseFloat(sys.hzMaxAU ?? sys.hzOuter ?? sys.star?.hzOuter ?? 0);
