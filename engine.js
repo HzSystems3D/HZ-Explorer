@@ -2950,10 +2950,22 @@ function init2D() {
   canvas2D.addEventListener("touchcancel", endTouch2D);
 }
 
+function getHZViewportSize(container) {
+  const rect = container?.getBoundingClientRect?.();
+  const vv = window.visualViewport;
+  const width = Math.floor((rect?.width > 0 ? rect.width : (vv?.width || document.documentElement.clientWidth || window.innerWidth || 1024)));
+  const height = Math.floor((rect?.height > 0 ? rect.height : (vv?.height || document.documentElement.clientHeight || window.innerHeight || 768)));
+  return { width: Math.max(1, width), height: Math.max(1, height) };
+}
+
 function resize2DCanvas() {
   if (!canvas2D) return;
-  canvas2D.width = Math.max(1, Math.floor(window.innerWidth || document.documentElement.clientWidth || 1024));
-  canvas2D.height = Math.max(1, Math.floor(window.innerHeight || document.documentElement.clientHeight || 768));
+  const container = document.getElementById("canvas-container-2d");
+  const { width, height } = getHZViewportSize(container);
+  if (canvas2D.width !== width || canvas2D.height !== height) {
+    canvas2D.width = width;
+    canvas2D.height = height;
+  }
 }
 
 function drawCrispScreenOrbit2D(centerX, centerY, screenRadius, strokeStyle, lineWidthPx) {
@@ -3174,6 +3186,42 @@ function create3DGalaxyTexture() {
   const tex = new THREE.CanvasTexture(canvas); tex.needsUpdate = true; return tex;
 }
 
+// --- Page lifecycle recovery (iPadOS / mobile browsers) ---
+let hzLifecycleRecoveryBound = false;
+function recoverHZViewport() {
+  if (document.hidden) return;
+  const c2d = document.getElementById("canvas-container-2d");
+  const c3d = document.getElementById("canvas-container-3d");
+  if (c2d && !c2d.classList.contains("hidden")) resize2DCanvas();
+  if (renderer3D && camera3D && c3d && !c3d.classList.contains("hidden")) {
+    const size = getHZViewportSize(c3d);
+    camera3D.aspect = size.width / size.height;
+    camera3D.updateProjectionMatrix();
+    renderer3D.setSize(size.width, size.height, false);
+    if (typeof controls3D?.update === "function") controls3D.update();
+  }
+  lastFrameTime = performance.now();
+}
+function bindHZLifecycleRecovery() {
+  if (hzLifecycleRecoveryBound) return;
+  hzLifecycleRecoveryBound = true;
+  document.addEventListener("visibilitychange", recoverHZViewport);
+  window.addEventListener("pageshow", recoverHZViewport);
+  window.addEventListener("focus", recoverHZViewport);
+  window.addEventListener("orientationchange", () => setTimeout(recoverHZViewport, 220), { passive: true });
+  window.visualViewport?.addEventListener("resize", recoverHZViewport, { passive: true });
+  if (typeof ResizeObserver !== "undefined") {
+    const observer = new ResizeObserver(() => {
+      if (!document.hidden) recoverHZViewport();
+    });
+    ["canvas-container-2d", "canvas-container-3d"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+  }
+}
+bindHZLifecycleRecovery();
+
 // --- 3D Engine ---
 function init3D() {
   const container = document.getElementById("canvas-container-3d");
@@ -3183,8 +3231,12 @@ function init3D() {
   camera3D.position.set(0, 450, 650);
 
   renderer3D = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
-  renderer3D.setSize(window.innerWidth, window.innerHeight);
+  const initialViewport = getHZViewportSize(container);
   renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer3D.setSize(initialViewport.width, initialViewport.height, false);
+  renderer3D.domElement.style.width = "100%";
+  renderer3D.domElement.style.height = "100%";
+  renderer3D.domElement.style.display = "block";
   renderer3D.setClearColor(showStarfield ? 0x010206 : 0x000000, 1);
   renderer3D.toneMapping = THREE.ACESFilmicToneMapping; renderer3D.toneMappingExposure = 1.05;
   container.appendChild(renderer3D.domElement);
@@ -3282,12 +3334,32 @@ function init3D() {
     if (tapStart && e.target === renderer3D.domElement && Math.hypot(e.clientX - tapStart[0], e.clientY - tapStart[1]) < 10) on3DClick(e);
     tapStart = null;
   }, true);
-  window.addEventListener("resize", () => {
+  const resize3D = () => {
     if (!renderer3D || !camera3D) return;
-    camera3D.aspect = Math.max(1, window.innerWidth) / Math.max(1, window.innerHeight);
-    camera3D.updateProjectionMatrix(); renderer3D.setSize(window.innerWidth, window.innerHeight);
+    const size = getHZViewportSize(container);
+    camera3D.aspect = size.width / size.height;
+    camera3D.updateProjectionMatrix();
+    renderer3D.setSize(size.width, size.height, false);
     clampViewZoomAndCamera();
-  });
+  };
+  window.addEventListener("resize", resize3D, { passive: true });
+  window.addEventListener("orientationchange", () => setTimeout(resize3D, 180), { passive: true });
+  window.visualViewport?.addEventListener("resize", resize3D, { passive: true });
+
+  // iPadOS อาจพัก WebGL เมื่อสลับแอป/ล็อกจอ ให้สร้างฉากกลับหลัง context คืนมา
+  renderer3D.domElement.addEventListener("webglcontextlost", event => {
+    event.preventDefault();
+    window.hzWebGLContextLost = true;
+  }, false);
+  renderer3D.domElement.addEventListener("webglcontextrestored", () => {
+    window.hzWebGLContextLost = false;
+    resize3D();
+    if (typeof build3DScene === "function") build3DScene();
+    if (window.showOrbitRuler && typeof build3DOrbitRuler === "function") {
+      build3DOrbitRuler(systemsData[currentSystemId]);
+      if (typeof update3DRulerLabels === "function") update3DRulerLabels();
+    }
+  }, false);
 }
 
 function clear3DScene() {
@@ -3639,6 +3711,12 @@ function pickOrbit3D(mx, my, rect) {
 }
 
 function animate(now) {
+  // ไม่วาดฉากขณะอยู่เบื้องหลัง ป้องกัน iPad ค้างสะสมงาน GPU
+  if (document.hidden || window.hzWebGLContextLost) {
+    lastFrameTime = now;
+    requestAnimationFrame(animate);
+    return;
+  }
   // ระหว่างนำชม ฉากหลักถูกบังอยู่ จึงหยุดวาดเพื่อลดการกระตุก
   if (document.body.classList.contains("hz-touring")) { lastFrameTime = now; requestAnimationFrame(animate); return; }
   const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
@@ -3810,7 +3888,12 @@ function switchViewMode(mode) {
     document.getElementById("labels-container-3d")?.classList.remove("hidden");
     btn3d.className = "px-2.5 py-1 text-xs font-semibold rounded-md bg-blue-600 text-white shadow transition-all";
     btn2d.className = "px-2.5 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition-all";
-    if (renderer3D && camera3D) { camera3D.aspect = Math.max(1, window.innerWidth) / Math.max(1, window.innerHeight); camera3D.updateProjectionMatrix(); renderer3D.setSize(window.innerWidth, window.innerHeight); }
+    if (renderer3D && camera3D) {
+      const size = getHZViewportSize(c3d);
+      camera3D.aspect = size.width / size.height;
+      camera3D.updateProjectionMatrix();
+      renderer3D.setSize(size.width, size.height, false);
+    }
     build3DScene();
     if (window.showOrbitRuler && typeof build3DOrbitRuler === "function") { build3DOrbitRuler(systemsData[currentSystemId]); if (typeof update3DRulerLabels === "function") update3DRulerLabels(); }
   }
