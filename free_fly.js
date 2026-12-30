@@ -183,6 +183,7 @@
         const axis = new THREE.Group(); axis.rotation.x = (-spinData[2] * Math.PI) / 180; group.add(axis);
         const globe = new THREE.Mesh(new THREE.SphereGeometry(size, 64, 64), new THREE.MeshStandardMaterial({ map: get3DPlanetTexture(p), roughness: 0.95 }));
         axis.add(globe);
+        window.HZNight?.(globe, p);
         const pname = sol ? Object.keys(OBLATE).find((k) => SPIN.find(([re]) => re.test(k))[0].test(`${p.name} ${p.nameEn || ""}`)) : null;
         if (pname) globe.scale.y = 1 - OBLATE[pname];
         const saturn = pname === "Saturn";
