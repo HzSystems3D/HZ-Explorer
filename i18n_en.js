@@ -346,6 +346,8 @@ const dict = Object.entries({
   "แรงโน้มถ่วง (คำนวณ)": "Gravity (calculated)",
   "แสงที่ได้รับ (โลก = 1": "Insolation (Earth = 1",
   "แสงที่ได้รับ (โลก = 1)": "Insolation (Earth = 1)",
+  "อยู่นอกเหนือทฤษฎี": "Outside theory range",
+  "วงแหวน HZ: อยู่นอกเหนือทฤษฎี": "HZ ring: outside theory range",
   "อยู่ในช่วง Conservative HZ (ที่ระยะ a": "Within the Conservative HZ (at distance a",
   "อยู่ในช่วง Conservative HZ (ที่ระยะ a)": "Within the Conservative HZ (at distance a)",
   "ใช่": "Yes",
