@@ -48,7 +48,9 @@ function noteButton(sys, k) {
   b.onclick = ev => { ev.stopPropagation(); showNote(sys, k); };
   return b;
 }
+let openNote = null;
 function showNote(sys, k) {
+  openNote = [sys, k];
   const { teff, L } = star(sys), b = window.HZA.boundsFor(sys, k), [lo, hi] = RANGE[k], T = modelTeff(teff) - 5780;
   const box = body => `<div style="border:1px solid #475569;border-radius:10px;padding:10px;margin-top:10px">${body}</div>`;
   const head = t => `<div style="font-weight:700;margin-bottom:4px">${t}</div>`;
@@ -81,7 +83,7 @@ function showNote(sys, k) {
     box(head(L2("แหล่งอ้างอิง", "References")) +
       `<a href="https://arxiv.org/abs/1301.6674" target="_blank" rel="noopener" style="color:#60a5fa">Kopparapu et al. 2013</a> (${L2("ช่วง 2600–7200 K และช่วงของ Kasting 1993", "the 2600–7200 K range, and the range of Kasting 1993")})<br>` +
       `<a href="https://arxiv.org/abs/1404.5292" target="_blank" rel="noopener" style="color:#60a5fa">Kopparapu et al. 2014</a> (${L2("ค่าสัมประสิทธิ์", "coefficients")})`);
-  el.querySelector("button").onclick = () => el.remove();
+  el.querySelector("button").onclick = () => { el.remove(); openNote = null; };
 }
 // กลุ่มสำหรับเรียงรายชื่อ โดยยึดทฤษฎีตั้งต้น (cons) เสมอ ไม่ว่าจะเลือกทฤษฎีไหนอยู่
 // 2 = อยู่ใน HZ ตลอด, 3 = บางช่วง, 4 = เข้า HZ เฉพาะทฤษฎีอื่น, 5 = ไม่เข้าเลย
@@ -231,6 +233,14 @@ window.addEventListener("load", () => setTimeout(() => {
     hzCompare.toggle(false); mode = k; applyMode(); render();
   };
   document.addEventListener("click", () => { list.hidden = true; });
+  // สลับภาษาขณะหน้าต่างเปิดอยู่: สร้างเนื้อหาใหม่เป็นภาษาที่เลือกทันที
+  const setLang = window.setLanguage;
+  window.setLanguage = (...a) => {
+    setLang(...a);
+    const el = $("hz-note");
+    if (el && openNote) { const top = el.scrollTop; showNote(...openNote); el.scrollTop = top; }
+    render();
+  };
   applyMode();
 }, 0));
 })();
