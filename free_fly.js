@@ -198,7 +198,7 @@
       const soft = flare([[0, 0.2], [0.15, 0.14], [0.35, 0.07], [0.65, 0.022], [1, 0]]);
       const point = flare([[0, 1, 1], [0.28, 1], [0.5, 0.45], [1, 0]]); point.renderOrder = 10; // อยู่เหนือจุดบอกตำแหน่งดาวเคราะห์
       addBody(sol ? L("ดวงอาทิตย์", "Sun") : getDisplayStarName(sys), R, star, { plasma, corona, loops, halo, soft, point, spin: star.children[0], rot: sol ? 25.38 : 0 });
-      scene.add(new THREE.PointLight(0xffffff, 1.02, 0, 0), new THREE.AmbientLight(0xffffff, 0.14));
+      scene.add(new THREE.PointLight(0xffffff, 1.02, 0, 0), new THREE.AmbientLight(0xffffff, 0.1));
 
       extent = 0;
       (sys.planets || []).forEach((p, i) => {
