@@ -113,6 +113,23 @@
     const vel = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), pos = new THREE.Vector3(), tmp = new THREE.Vector3(), prev = new THREE.Vector3(), stick = { x: 0, y: 0 }, keys = {};
     let lock = null, lockRange = 0, lift = 0, watch = false, hz = null, hzKind = "cons", spinRate = 0, sky = null;
 
+    // แสงรอบดาวฤกษ์ไล่เฉดต่อเนื่อง (คำนวณทีละพิกเซลและใส่นอยส์ละเอียด ไม่เห็นเป็นชั้น)
+    const softGlow = (color, limb) => {
+      const n = 512, c = document.createElement("canvas"); c.width = c.height = n;
+      const g = c.getContext("2d"), img = g.createImageData(n, n), col = new THREE.Color(color);
+      const rgb = [col.r, col.g, col.b];
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const t = Math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) / (n / 2);
+        const o = Math.max(0, t - limb) / (1 - limb), end = Math.max(0, 1 - o);
+        const a = limb ? 0.9 * Math.exp(-o * 4.2) * end * end : (Math.exp(-t * 22) + 0.3 * Math.exp(-t * 6)) * Math.max(0, 1 - t);
+        const white = limb ? 0.6 * Math.exp(-o * 7) : Math.exp(-t * 18);
+        const dim = limb ? 1 - 0.35 * o : 1, i = (y * n + x) * 4;
+        rgb.forEach((v, j) => { img.data[i + j] = 255 * (v * dim + (1 - v) * white); });
+        img.data[i + 3] = Math.max(0, Math.min(255, 255 * a + (a > 0.003 ? Math.random() * 2 - 1 : 0)));
+      }
+      g.putImageData(img, 0, 0);
+      return new THREE.CanvasTexture(c);
+    };
     const glare = (color) => window.hzGlowTexture(color, [[0, 1, 1], [0.06, 0.8, 1], [0.14, 0.38], [0.4, 0.09], [1, 0]]);
 
     const limbGlow = (color) => window.hzGlowTexture(color, [[0, 0.85], [0.5, 0.85], [0.55, 0.5], [0.65, 0.2], [0.8, 0.06], [1, 0]]);
@@ -165,13 +182,13 @@
       const star = new THREE.Group();
       const plasma = createSolarSurfaceMaterial3D(color, sol);
       star.add(new THREE.Mesh(new THREE.SphereGeometry(R, 96, 96), plasma.material));
-      const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: limbGlow(color), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: softGlow(color, 0.5), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
       corona.scale.set(R * 4, R * 4, 1); star.add(corona);
-      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glare(color), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, sizeAttenuation: false }));
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: softGlow(color, 0), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, sizeAttenuation: false }));
       halo.scale.set(0.16, 0.16, 1); star.add(halo);
       addBody(sol ? L("ดวงอาทิตย์", "Sun") : getDisplayStarName(sys), R, star, { plasma, corona, halo, spin: star.children[0], rot: sol ? 25.38 : 0 });
       scene.add(new THREE.PointLight(0xffffff, 1.02, 0, 0), new THREE.AmbientLight(0xffffff, 0.14));
-      window.HZFlare?.(scene);
+      window.HZFlare?.(scene, () => (bodies[0] ? bodies[0].radius : 0));
 
       extent = 0;
       (sys.planets || []).forEach((p, i) => {
@@ -476,7 +493,9 @@
 
       const star = bodies[0], t = now / 1000;
       star.plasma.uniforms.t.value = t;
-      star.halo.material.opacity = Math.max(0, Math.min(1, (pos.length() / star.radius - 4) / 30)); // ใกล้ดาวใช้โคโรนาแทน
+      const far = pos.length() / star.radius; // เข้าใกล้แล้วเหลือแต่พื้นผิวดาว
+      star.halo.material.opacity = Math.max(0, Math.min(1, (far - 12) / 30));
+      star.corona.material.opacity = Math.max(0, Math.min(1, (far - 7) / 14)); // ใกล้ดาวใช้โคโรนาแทน
       const sun = bodies[0].obj.position, sx = sun.x - pos.x, sy = sun.y - pos.y, sz = sun.z - pos.z, far2 = sx * sx + sy * sy + sz * sz;
     const eclipsed = bodies.some((o, i) => { // มีดาวเคราะห์หรือบริวารขวางแนวสายตาไปดาวฤกษ์
       if (!i) return false;
