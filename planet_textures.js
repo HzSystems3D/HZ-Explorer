@@ -279,13 +279,26 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
       sh.fragmentShader = sh.fragmentShader
         .replace("#include <aomap_fragment>", `#include <aomap_fragment>
           float hzSun = dot(normal, normalize((viewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz + vViewPosition));
-          float hzDay = smoothstep(-0.18, 0.18, hzSun);
-          reflectedLight.directDiffuse *= mix(0.07, 1.0, hzDay);
-          reflectedLight.indirectDiffuse *= mix(0.07, 1.0, hzDay);
+          float hzDay = smoothstep(-0.12, 0.18, hzSun);
+          reflectedLight.directDiffuse *= mix(0.012, 1.0, hzDay);
+          reflectedLight.indirectDiffuse *= mix(0.012, 1.0, hzDay);
           reflectedLight.directSpecular *= hzDay;
+          #ifdef USE_MAP
+          // แสงแดดสะท้อนบนทะเล: แยกผืนน้ำจากสีน้ำเงินของภาพถ่าย
+          float hzSea = smoothstep(1.35, 2.2, diffuseColor.b / (diffuseColor.r + 0.001)) * (1.0 - smoothstep(0.35, 0.6, diffuseColor.r));
+          vec3 hzV = normalize(vViewPosition), hzL = normalize((viewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz + vViewPosition), hzHalf = normalize(hzL + hzV);
+          float hzNH = max(dot(normal, hzHalf), 0.0);
+          float hzFres = 1.0 + 3.0 * pow(1.0 - max(dot(hzV, hzHalf), 0.0), 5.0);
+          reflectedLight.directSpecular += vec3(1.0, 0.9, 0.72) * (pow(hzNH, 160.0) * 0.45 + pow(hzNH, 24.0) * 0.14) * hzFres * hzSea * hzDay;
+          #endif
           #ifdef USE_EMISSIVEMAP
           // ใช้เฉพาะจุดที่เป็นแสงไฟจริง พื้นหลังสีม่วงน้ำเงินของภาพไม่นำมาเรืองแสง
           totalEmissiveRadiance = emissive * smoothstep(0.22, 0.8, texture2D(emissiveMap, vUv).r) * (1.0 - smoothstep(-0.2, 0.08, hzSun));
+          #endif
+          #ifdef USE_MAP
+          // แสงสลัวฝั่งกลางคืน: ป่าเป็นเขียวเข้มมาก ทะเลเป็นน้ำเงินเกือบดำ
+          float hzLand = (1.0 - hzSea) * (1.0 - smoothstep(0.2, 0.6, diffuseColor.r));
+          totalEmissiveRadiance += (diffuseColor.rgb * 0.13 + vec3(0.016, 0.05, 0.018) * hzLand + vec3(0.005, 0.01, 0.026) * hzSea) * (1.0 - hzDay);
           #endif
           if (hzReal < 0.5) {
             reflectedLight.directDiffuse = vec3(0.0);
@@ -369,12 +382,10 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
           float a = h > 0.0 ? exp(-h * 1.1) : pow(clamp(1.0 + h * hzH / hzR, 0.0, 1.0), 14.0);
           vec3 n = h > 0.0 ? normalize(q) : normalize(q - d * sqrt(max(0.0, hzR * hzR - dot(q, q))));
           float s = dot(n, hzSun);
-          float day = smoothstep(-0.25, 0.3, s), tw = exp(-s * s / 0.035);
-          float back = pow(max(dot(d, hzSun), 0.0), 6.0);  // แสงส่องทะลุชั้นบรรยากาศเมื่อมองย้อนแสง
+          float day = smoothstep(-0.1, 0.3, s), tw = exp(-s * s / 0.005);   // สีสนธยาแคบ ๆ ตรงรอยต่อกลางวัน-กลางคืนเท่านั้น
           vec3 col = mix(cIn, cOut, smoothstep(0.2, 1.8, h));
-          col = mix(col, cDusk, clamp(tw + back * (1.0 - smoothstep(0.6, 2.2, h)), 0.0, 1.0));
-          float ring = step(-0.0001, h) * back * exp(-h * 0.8) * 1.6;
-          gl_FragColor = vec4(col, clamp(a * (day + tw * 0.45) * hzP + ring * hzP, 0.0, 1.0));
+          col = mix(col, cDusk, tw * (1.0 - smoothstep(0.5, 1.6, h)));
+          gl_FragColor = vec4(col, clamp(a * (day + tw * 0.25) * hzP, 0.0, 1.0));
         }`,
     }));
     shell.raycast = () => {};
