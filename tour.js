@@ -298,6 +298,7 @@
       const group = new THREE.Group(); group.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); scene.add(group);
       const tilt = new THREE.Group(); tilt.rotation.z = THREE.MathUtils.degToRad((window.getAxialTilt && window.getAxialTilt(p)) || 0); group.add(tilt);
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(size, 48, 48), new THREE.MeshStandardMaterial({ map: get3DPlanetTexture(p), roughness: 0.95 }));
+      window.HZNight?.(mesh, p);
       tilt.add(mesh);
       if (/โลก|earth/i.test(p.name) && solar) tilt.add(new THREE.Mesh(new THREE.SphereGeometry(size * 1.02, 48, 48), new THREE.MeshStandardMaterial({ map: get3DEarthCloudTexture(), transparent: true, opacity: 0.8, depthWrite: false })));
       if (p.hasRing) {
