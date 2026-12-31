@@ -141,7 +141,7 @@ window.hzCompare = { toggle };
 window.addEventListener("load", () => setTimeout(() => {
   legend = el("div", box + "padding:12px 14px;width:270px;max-height:50vh"); legend.hidden = true;
   legend.onclick = e => { if (e.target.closest("[data-x]")) toggle(false); };
-  const panel = el("div", box + "right:8px;top:max(90px,12vh);bottom:8px;width:min(460px,calc(100vw - 16px));padding:14px;z-index:88"); panel.hidden = true;
+  const panel = el("div", box + "right:8px;top:max(90px,12vh);bottom:8px;width:min(460px,calc(100vw - 16px));padding:14px;z-index:88"); panel.hidden = true; panel.id = "lab-panel";
   let open = "";
   [["สถิติ", stats], ["ที่มาและสูตร", sources]].forEach(([name, page]) => {
     const b = el("button", "", $("btn-settings-toggle").parentElement);
