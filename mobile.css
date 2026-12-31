@@ -10,18 +10,19 @@ body.hz-phone #btn-shot, body.hz-phone #btn-tour-float, body.hz-phone #btn-free-
 html.intro-on #m-ui { display: none; }
 #m-ui .m-btn { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; border: 1px solid #30363d; border-radius: 10px; background: #161b22; color: #e6edf3; font-size: 12px; line-height: 1.5; touch-action: manipulation; }
 #m-ui .m-btn i { font-size: 16px; }
-#m-ui .m-btn.on { background: #1f6feb; border-color: #58a6ff; }
+#m-ui .m-btn.on { color: #58a6ff; background: #13233a; border-color: #388bfd; }
+#m-ui .m-btn.on i, #m-ui .m-btn.on span { color: #58a6ff; }
 
 #m-top { position: fixed; z-index: 55; top: calc(6px + env(safe-area-inset-top, 0px)); left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; }
 #m-systems { height: 40px; padding: 0 14px; }
 #m-seg { display: flex; gap: 4px; }
 #m-seg .m-btn { height: 40px; width: 60px; }
 
-#m-tabs { position: fixed; z-index: 65; left: 0; right: 0; bottom: 0; height: var(--m-tabs); box-sizing: border-box; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px)); background: #0d1117; border-top: 1px solid #30363d; }
+#m-tabs { position: fixed; z-index: 91; left: 0; right: 0; bottom: 0; height: var(--m-tabs); box-sizing: border-box; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px)); background: #0d1117; border-top: 1px solid #30363d; }
 #m-tabs .m-btn { flex-direction: column; gap: 2px; font-size: 11px; white-space: nowrap; overflow: hidden; }
 
-#m-shade { display: none; position: fixed; inset: 0; z-index: 63; background: rgba(0,0,0,.6); }
-#m-menu { display: none; position: fixed; z-index: 64; left: 0; right: 0; bottom: var(--m-tabs); max-height: calc(100dvh - var(--m-tabs) - 24px); overflow-y: auto; overscroll-behavior: contain; padding: 4px 10px 12px; background: #0d1117; border-top: 1px solid #484f58; border-radius: 16px 16px 0 0; }
+#m-shade { display: none; position: fixed; inset: 0; z-index: 89; background: rgba(0,0,0,.6); }
+#m-menu { display: none; position: fixed; z-index: 90; left: 0; right: 0; bottom: var(--m-tabs); max-height: calc(100dvh - var(--m-tabs) - 24px); overflow-y: auto; overscroll-behavior: contain; padding: 4px 10px 12px; background: #0d1117; border-top: 1px solid #484f58; border-radius: 16px 16px 0 0; }
 #m-ui.open #m-shade, #m-ui.open #m-menu { display: block; }
 #m-menu h4 { margin: 10px 2px 6px; font-size: 12px; font-weight: 600; color: #8b949e; }
 #m-menu .m-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -42,7 +43,10 @@ body.hz-phone #tracking-status-banner { margin-bottom: 4px; align-self: center; 
 /* แผงข้อมูลดาว: เต็มจอระหว่างแถบบนกับปุ่มหลัก เลื่อนอ่านได้จนสุด */
 body.hz-phone #planet-drawer { position: fixed !important; left: 6px !important; right: 6px !important; top: var(--m-top) !important; bottom: calc(var(--m-tabs) + 6px) !important; width: auto !important; height: auto !important; max-height: none !important; margin: 0 !important; z-index: 60 !important; box-sizing: border-box; overflow-y: auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 0 14px 24px !important; background: #161b22 !important; }
 body.hz-phone #planet-drawer > :first-child { position: sticky; top: 0; z-index: 3; background: #161b22; padding-top: 12px; }
-body.hz-phone #btn-close-drawer { min-width: 40px; min-height: 40px; }
+body.hz-phone #btn-close-drawer { min-width: 44px; min-height: 44px; border: 1px solid #484f58; border-radius: 10px; background: #21262d; color: #fff; font-size: 18px; }
+body.hz-phone #planet-drawer.translate-x-full { visibility: hidden; }
+body.hz-phone.m-info #m-top { display: none; }
+body.hz-phone.m-info #planet-drawer { top: calc(6px + env(safe-area-inset-top, 0px)) !important; }
 body.hz-phone.m-info #bottom-unified-group { visibility: hidden; }
 
 /* รายชื่อระบบดาว */
@@ -61,4 +65,16 @@ body.hz-phone #hza-panel { top: var(--m-top) !important; bottom: calc(var(--m-ta
   #m-menu .m-grid { grid-template-columns: repeat(6, 1fr); }
   body.hz-phone #bottom-unified-group { right: auto; width: min(380px, 60vw) !important; }
   body.hz-phone #planet-drawer { left: auto !important; width: min(360px, 55vw) !important; top: 6px !important; }
+}
+
+/* ทัวร์ */
+body.hz-phone .tr-side { font-size: 12px !important; }
+body.hz-phone .tr-cap { font-size: 12px !important; max-height: 34vh; overflow-y: auto; pointer-events: auto; }
+@media (orientation: portrait) {
+  body.hz-phone .tr-exit { top: calc(8px + env(safe-area-inset-top, 0px)); bottom: auto !important; right: 8px !important; }
+  body.hz-phone .tr-nav { left: 8px !important; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important; }
+  body.hz-phone .tr-nav > button { flex: 1; min-width: 0; padding: 10px 2px !important; font-size: 12px !important; white-space: nowrap; }
+  body.hz-phone .tr-timer { left: 8px !important; right: 8px !important; height: 28px !important; bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important; }
+  body.hz-phone .tr-cap { left: 8px !important; right: 8px !important; bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+  body.hz-phone .tr-side { left: 8px !important; right: 8px !important; top: 56% !important; bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
 }
