@@ -2,6 +2,7 @@
 (function () {
   if (!("serviceWorker" in navigator) || !location.protocol.startsWith("http")) return;
   const sw = navigator.serviceWorker;
+  const L = (th, en) => { try { return localStorage.getItem("hz_explorer_lang") === "en" ? en : th; } catch (e) { return th; } };
   function toast(text) {
     const t = document.createElement("div");
     t.textContent = text;
@@ -11,9 +12,9 @@
   }
   sw.addEventListener("message", (e) => {
     const n = e.data.missing.length;
-    if (n) { console.warn("ยังไม่ได้เก็บไว้ออฟไลน์", e.data.missing); toast(`เก็บไฟล์ออฟไลน์ไม่ครบ (ขาด ${n} ไฟล์) กรุณาเปิดใหม่ขณะต่อเน็ต`); return; }
+    if (n) { console.warn("ยังไม่ได้เก็บไว้ออฟไลน์", e.data.missing); toast(L(`เก็บไฟล์ออฟไลน์ไม่ครบ (ขาด ${n} ไฟล์) กรุณาเปิดใหม่ขณะต่อเน็ต`, `Offline copy incomplete (${n} files missing). Reopen while online.`)); return; }
     try { if (localStorage.getItem("hz-offline-ok")) return; localStorage.setItem("hz-offline-ok", "1"); } catch (err) {}
-    toast("พร้อมใช้งานแบบออฟไลน์แล้ว");
+    toast(L("พร้อมใช้งานแบบออฟไลน์แล้ว", "Ready to use offline"));
   });
   addEventListener("load", async () => {
     try { await sw.register("sw.js"); (await sw.ready).active.postMessage("check"); }
