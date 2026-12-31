@@ -105,10 +105,15 @@ let b = 0, t = 0, last = performance.now(), paused = false, pts = [];
       let [g, w, h] = fit(sky, 0.8); g.clearRect(0, 0, w, h);
       const R = Math.min(w / (2 * S + 0.4), h * 0.38), cx = w / 2, cy = h / 2;
       const dpr = Math.min(devicePixelRatio, 2), glow = 1 - 0.55 * Math.min(1, (1 - f) / depth);
-      g.save(); g.shadowColor = color; g.shadowBlur = R * 0.3 * glow * dpr; g.fillStyle = color;
-      for (let i = 0; i < (glow > 0.75 ? 2 : 1); i++) { g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill(); }
-      g.restore();
-      g.drawImage(surface, cx - R, cy - R, 2 * R, 2 * R);
+      const gk = Math.round(R) + "|" + dpr;
+    if (!el.hzGlow || el.hzGlow.key !== gk) {
+      const c = document.createElement("canvas"), r = R * dpr, size = Math.ceil(r * 3.2); c.width = c.height = size;
+      const q = c.getContext("2d"); q.shadowColor = color; q.shadowBlur = r * 0.3; q.fillStyle = color;
+      for (let i = 0; i < 2; i++) { q.beginPath(); q.arc(size / 2, size / 2, r, 0, 7); q.fill(); }
+      el.hzGlow = { key: gk, c, side: size / dpr };
+    }
+    g.globalAlpha = glow; g.drawImage(el.hzGlow.c, cx - el.hzGlow.side / 2, cy - el.hzGlow.side / 2, el.hzGlow.side, el.hzGlow.side); g.globalAlpha = 1;
+    g.drawImage(surface, cx - R, cy - R, 2 * R, 2 * R);
       const px = cx + x * R, py = cy + b * R, pr = Math.max(2, k * R);
       g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip(); // แสงดาวหักเหผ่านบรรยากาศ เห็นเฉพาะตอนอยู่หน้าดาว
       const air = g.createRadialGradient(px, py, pr, px, py, pr * 1.45);
