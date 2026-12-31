@@ -86,3 +86,13 @@ body.hz-phone #sys-info, body.hz-phone #lab-panel { bottom: calc(var(--m-tabs) +
 body.hz-phone:has(#surface-time) #m-tabs, body.hz-phone:has(#surface-time) #m-top { display: none !important; }
 body.hz-phone #surface-time { flex-direction: column !important; right: calc(6px + env(safe-area-inset-right, 0px)) !important; left: auto !important; bottom: auto !important; top: 56% !important; transform: translateY(-50%); gap: 6px !important; padding: 6px !important; width: 56px; box-sizing: border-box; }
 body.hz-phone #surface-time input[type="range"] { width: 120px !important; min-width: 0 !important; height: 32px; flex: none !important; margin: 46px -40px !important; transform: rotate(-90deg); }
+
+/* แผงข้อมูลดาว: คลาส self-end เดิมทำให้แผงยืดตามเนื้อหาจนล้นจอและเลื่อนไม่ได้ */
+body.hz-phone #planet-drawer { align-self: stretch !important; }
+
+/* HR Diagram: อยู่เหนือแถบปุ่มล่าง และเลื่อนได้ทั้งกราฟกับรายละเอียด */
+body.hz-phone #hr-diagram-sidepanel { top: var(--m-top) !important; bottom: calc(var(--m-tabs) + 6px) !important; height: auto !important; max-height: none !important; z-index: 62 !important; }
+body.hz-phone #hr-panel-body { display: block !important; overflow-y: auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+body.hz-phone #hr-canvas-wrapper { min-height: 0 !important; }
+body.hz-phone #hr-details-wrapper { overflow: visible !important; width: 100% !important; }
+@media (max-height: 500px) { body.hz-phone #hr-canvas-wrapper { max-width: 420px; margin: 0 auto; } }
