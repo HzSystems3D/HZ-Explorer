@@ -9,25 +9,28 @@
   const id = (name) => () => $(name);
   const on = (name, cls) => () => !!$(name)?.className.includes(cls);
 
-  // [ไอคอน, ไทย, อังกฤษ, ปุ่มเดิม, เช็กว่าเปิดอยู่ไหม]
+  const shown = (name) => () => !!$(name) && !$(name).classList.contains("hidden");
+  const realScale = () => !!$("btn-scale-toggle")?.className.includes("amber");
+
+  // [ไอคอน, ไทย, อังกฤษ, ปุ่มเดิม, เช็กว่าเปิดอยู่ไหม, เป็นสวิตช์ (กดแล้วเมนูไม่ปิด)]
   const GROUPS = [
     ["เขตเอื้อชีวิต", "Habitable zone", [
-      ["leaf", "แสดง HZ", "Show HZ", id("btn-hz-toggle"), () => /ON/.test($("btn-hz-toggle")?.textContent)],
+      ["leaf", "แสดง HZ", "Show HZ", id("btn-hz-toggle"), () => /ON/.test($("btn-hz-toggle")?.textContent), true],
       ["list-ul", "ทฤษฎี HZ", "HZ theory", id("btn-hz-theory")],
-      ["magnifying-glass-chart", "วิเคราะห์ HZ", "HZ analysis", id("btn-hz-analysis")],
+      ["magnifying-glass-chart", "วิเคราะห์ HZ", "HZ analysis", () => { const b = $("btn-hz-analysis"); return b && { click: () => b.onclick() }; }, () => !!$("hza-panel") && !$("hza-panel").hidden],
     ]],
     ["การแสดงผล", "Display", [
-      ["circle-notch", "วงโคจร", "Orbits", id("btn-orbit-toggle"), on("btn-orbit-toggle", "text-blue-400")],
-      ["tag", "ชื่อดาว", "Labels", id("btn-label-toggle"), on("btn-label-toggle", "text-blue-400")],
-      ["ruler-combined", "สเกลระยะ", "Scale", id("btn-scale-toggle")],
+      ["circle-notch", "วงโคจร", "Orbits", id("btn-orbit-toggle"), on("btn-orbit-toggle", "bg-blue"), true],
+      ["tag", "ชื่อดาว", "Labels", id("btn-label-toggle"), on("btn-label-toggle", "bg-blue"), true],
+      ["ruler-combined", () => (realScale() ? "สเกล: จริง" : "สเกล: ปกติ"), () => (realScale() ? "Scale: Real" : "Scale: Normal"), id("btn-scale-toggle"), () => realScale(), true],
       ["arrows-to-dot", "รีเซ็ตมุม", "Reset view", id("btn-reset-camera")],
-      ["clock", "เวลาจริง", "Real time", id("btn-real-time")],
-      ["gear", "ตั้งค่า", "Settings", id("btn-settings-toggle")],
+      ["clock", "เวลาจริง", "Real time", () => (window.hzRealTime ? document.querySelector('.speed-preset-btn[data-speed="1"]') : $("btn-real-time")), () => !!window.hzRealTime, true],
+      ["gear", "ตั้งค่า", "Settings", id("btn-settings-toggle"), shown("settings-panel")],
     ]],
     ["เครื่องมือ", "Tools", [
-      ["ruler", "วัดระยะ", "Measure", id("btn-ruler-toggle")],
-      ["border-all", "แรงโน้มถ่วง", "Gravity", id("btn-gravity-grid-toggle")],
-      ["chart-line", "HR Diagram", "HR Diagram", id("btn-hr-diagram-toggle")],
+      ["ruler", "วัดระยะ", "Measure", id("btn-ruler-toggle"), () => !!window.showOrbitRuler, true],
+      ["border-all", "แรงโน้มถ่วง", "Gravity", id("btn-gravity-grid-toggle"), on("btn-gravity-grid-toggle", "bg-cyan"), true],
+      ["chart-line", "HR Diagram", "HR Diagram", id("btn-hr-diagram-toggle"), shown("hr-diagram-sidepanel")],
       ["chart-column", "สถิติ", "Statistics", byText(/สถิติ|stat/i)],
       ["book", "ที่มา/สูตร", "Sources", byText(/ที่มา|source/i)],
       ["camera", "ถ่ายรูป", "Photo", id("btn-shot")],
@@ -40,23 +43,25 @@
   ];
 
   document.body.classList.add("hz-phone");
+  // ย้ายแผงข้อมูลดาวออกมาอยู่ชั้นบนสุด ปุ่มอื่นจะได้ไม่บังปุ่มปิด
+  const drawer = $("planet-drawer"); if (drawer) document.body.appendChild(drawer);
   const make = (tag, cls, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; parent.appendChild(e); return e; };
   const root = make("div", "", document.body); root.id = "m-ui";
 
   // กดปุ่มเดิมแทนผู้ใช้ (กันไม่ให้การแตะครั้งนี้ไปปิดหน้าต่างที่เพิ่งเปิด)
-  const press = (get) => (ev) => {
+  const press = (get, keep) => (ev) => {
     ev.stopPropagation();
     const target = get();
-    closeMenu();
+    if (!keep) closeMenu();
     target?.click();
     setTimeout(paint, 80);
   };
 
   const items = [];
-  const button = (parent, [icon, th, en, get, active]) => {
+  const button = (parent, [icon, th, en, get, active, keep]) => {
     const b = make("button", "m-btn", parent); b.type = "button";
     const i = make("i", "fa-solid fa-" + icon, b), t = make("span", "", b);
-    b.onclick = press(get);
+    b.onclick = press(get, keep);
     items.push({ b, i, t, th, en, active });
     return b;
   };
@@ -93,7 +98,7 @@
 
   // อัปเดตข้อความ ภาษา และสถานะเปิด/ปิด
   function paint() {
-    items.forEach((x) => { const s = L(x.th, x.en); if (x.t.textContent !== s) x.t.textContent = s; if (x.active) x.b.classList.toggle("on", !!x.active()); });
+    items.forEach((x) => { const val = (v) => (typeof v === "function" ? v() : v), s = L(val(x.th), val(x.en)); if (x.t.textContent !== s) x.t.textContent = s; if (x.active) x.b.classList.toggle("on", !!x.active()); });
     heads.forEach((h) => { const s = L(h.th, h.en); if (h.e.textContent !== s) h.e.textContent = s; });
     menuText.textContent = L("เมนู", "Menu");
     // แผงข้อมูลดาว / รายชื่อระบบ เปิดอยู่หรือไม่
