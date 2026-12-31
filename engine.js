@@ -1236,7 +1236,7 @@ const planetTextureCache2D = new Map();
 
 // 2D Touch Gestures State
 let isTouchPanning2D = false, isTouchPinching2D = false;
-let touchStartX = 0, touchStartY = 0, touchMovedDist = 0;
+let touchStartX = 0, touchStartY = 0, touchMovedDist = 0, tapFrom2D = [0, 0];
 let lastPinchDist = 0, lastPinchCenterX = 0, lastPinchCenterY = 0;
 
 // 3D State
@@ -1722,7 +1722,11 @@ function computePlanetSurfaceRGB(comp, nx, ny, nz, baseCol, seed) {
   return [Math.min(255, Math.max(0, Math.round(r * 255))), Math.min(255, Math.max(0, Math.round(g * 255))), Math.min(255, Math.max(0, Math.round(b * 255)))];
 }
 
-function get3DPlanetTexture(p) {
+// ทำงานของ generator ให้จบทันที
+function hzDrain(gen) { let r = gen.next(); while (!r.done) r = gen.next(); return r.value; }
+function get3DPlanetTexture(p) { return hzDrain(planetTextureSteps(p)); }
+// หยุดพัก (yield) ทุก 4 แถว ให้สร้างล่วงหน้าได้โดยภาพไม่ค้าง
+function* planetTextureSteps(p) {
   const comp = analyzePlanetComposition(p), colorKey = (p.color || "#3498db").toLowerCase();
   const cacheKey = `3d_${comp.biome}_${Math.round(comp.tempK)}_${p.id || p.name}`;
   if (planetTextureCache3D.has(cacheKey)) return planetTextureCache3D.get(cacheKey);
@@ -1737,7 +1741,9 @@ function get3DPlanetTexture(p) {
       const [r, g, b] = computePlanetSurfaceRGB(comp, -sinPhi * Math.cos(theta), ny, sinPhi * Math.sin(theta), baseCol, seed);
       const idx = (y * width + x) * 4; data[idx] = r; data[idx + 1] = g; data[idx + 2] = b; data[idx + 3] = 255;
     }
+    if (y % 4 === 3) yield;
   }
+  if (planetTextureCache3D.has(cacheKey)) return planetTextureCache3D.get(cacheKey);
   ctx.putImageData(img, 0, 0);
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.ClampToEdgeWrapping; tex.needsUpdate = true;
@@ -2910,7 +2916,7 @@ function init2D() {
 
   canvas2D.addEventListener("touchstart", e => {
     e.preventDefault();
-    if (e.touches.length === 1) { isTouchPanning2D = true; isTouchPinching2D = false; touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; touchMovedDist = 0; }
+    if (e.touches.length === 1) { isTouchPanning2D = true; isTouchPinching2D = false; touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; touchMovedDist = 0; tapFrom2D = [touchStartX, touchStartY]; }
     else if (e.touches.length === 2) {
       isTouchPanning2D = false; isTouchPinching2D = true; touchMovedDist = 999;
       const [t1, t2] = e.touches;
@@ -2923,7 +2929,7 @@ function init2D() {
     e.preventDefault();
     if (e.touches.length === 1 && isTouchPanning2D) {
       const curX = e.touches[0].clientX, curY = e.touches[0].clientY;
-      touchMovedDist += Math.hypot(curX - touchStartX, curY - touchStartY);
+      touchMovedDist = Math.max(touchMovedDist, Math.hypot(curX - tapFrom2D[0], curY - tapFrom2D[1]));
       panX += curX - touchStartX; panY += curY - touchStartY; touchStartX = curX; touchStartY = curY;
       /* คงโหมดติดตามไว้จนกว่าจะกดยกเลิก */
     } else if (e.touches.length === 2) {
@@ -2942,7 +2948,7 @@ function init2D() {
 
   const endTouch2D = e => {
     if (e.touches.length === 0) {
-      if (isTouchPanning2D && !isTouchPinching2D && touchMovedDist <= 8) select2DAtScreenPos(touchStartX, touchStartY);
+      if (isTouchPanning2D && !isTouchPinching2D && touchMovedDist <= 14) select2DAtScreenPos(touchStartX, touchStartY);
       isTouchPanning2D = false; isTouchPinching2D = false; lastPinchDist = 0;
     } else if (e.touches.length === 1) { isTouchPinching2D = false; isTouchPanning2D = true; touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; }
   };
@@ -3331,7 +3337,7 @@ function init3D() {
   renderer3D.domElement.addEventListener("pointercancel", () => { tapFingers = 0; tapStart = null; });
   window.addEventListener("pointerup", e => {
     tapFingers = Math.max(0, tapFingers - 1);
-    if (tapStart && e.target === renderer3D.domElement && Math.hypot(e.clientX - tapStart[0], e.clientY - tapStart[1]) < 10) on3DClick(e);
+    if (tapStart && e.target === renderer3D.domElement && Math.hypot(e.clientX - tapStart[0], e.clientY - tapStart[1]) < 14) on3DClick(e);
     tapStart = null;
   }, true);
   const resize3D = () => {
@@ -3588,7 +3594,7 @@ function render3D(dt) {
       if (item.cloudMesh) item.cloudMesh.rotation.y = -p.angle;
     } else {
       item.mesh.rotation.y += dt * 0.35;
-      if (item.cloudMesh) item.cloudMesh.rotation.y += dt * 0.48;
+      if (item.cloudMesh) item.cloudMesh.rotation.y = item.mesh.rotation.y;
     }
     const worldScale = 1.0;
     item.mesh.scale.setScalar(worldScale);
