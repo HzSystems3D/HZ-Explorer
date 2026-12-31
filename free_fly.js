@@ -632,7 +632,8 @@
       const orbit = (body?.a && rate) || body?.parent ? `<br>${tr(body.name)}: ${L("คาบจริง", "real period")} ${days(body.parent ? body.days : body.period)} ${L("วัน", "days")} → ${L("ในแบบจำลอง", "in this view")} ${lap(body.parent ? Math.abs(body.lapSec) * rate : body.period)}` : "";
       const spin = body?.rot && spinRate ? `<br>${L("หมุนรอบตัวเอง", "Rotation")} ${days(body.rot)} ${L("วัน", "days")} → ${(body.rot / spinRate).toFixed(0)} ${L("วิ", "s")}` : "";
       const times = c >= 1 ? c.toFixed(0) : c.toFixed(2);
-      info.innerHTML = `${L("ห่างจากดาวฤกษ์", "Distance from star")} ${fmt(pos.length())} AU<br>${L("ความเร็ว", "Speed")} ${fmt(speed)} ${L("AU/วิ", "AU/s")} (≈ ${times} ${L("เท่าแสง", "× light speed")})<br>${L("ลากจอเพื่อหันมุมมอง • แตะชื่อดาวเพื่อบินไป", "Drag to look • Tap a name to fly there")}${orbit}${spin}${hzRange ? "<br>" + hzRange : ""}`;
+      const credit = bg === "real" && window.hzSkyPhoto ? `<br>${L("ภาพพื้นหลัง", "Sky image")}: NASA/Goddard SVS, Gaia DR2: ESA/Gaia/DPAC` : "";
+      info.innerHTML = `${L("ห่างจากดาวฤกษ์", "Distance from star")} ${fmt(pos.length())} AU<br>${L("ความเร็ว", "Speed")} ${fmt(speed)} ${L("AU/วิ", "AU/s")} (≈ ${times} ${L("เท่าแสง", "× light speed")})<br>${L("ลากจอเพื่อหันมุมมอง • แตะชื่อดาวเพื่อบินไป", "Drag to look • Tap a name to fly there")}${orbit}${spin}${hzRange ? "<br>" + hzRange : ""}${credit}`;
     }
 
     function leave() {
