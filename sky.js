@@ -37,5 +37,20 @@ window.buildRealSky = function () {
     uniforms: { uPole: { value: pole }, uCentre: { value: centre } },
     vertexShader: "varying vec3 q; void main(){ q = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
     fragmentShader: "uniform vec3 uPole, uCentre; varying vec3 q; float h(vec3 p){ return fract(sin(dot(p, vec3(12.99, 78.23, 37.72))) * 43758.55); } float n(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x), mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x), f.y), mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x), mix(h(i+vec3(0,1,1)),h(i+1.0),f.x), f.y), f.z); } float fbm(vec3 p){ return 0.5*n(p) + 0.25*n(p*2.1) + 0.15*n(p*4.3) + 0.1*n(p*9.0); } void main(){ vec3 d = normalize(q); float b = dot(d, uPole), c = max(0.0, dot(d, uCentre)); float band = exp(-b*b / (0.012 + 0.03 * pow(c, 4.0))); float cloud = pow(fbm(d * 9.0), 2.0) * 2.2, dust = smoothstep(0.42, 0.68, fbm(d * 14.0 + 5.0)) * exp(-b*b / 0.003); float v = band * cloud * (0.45 + 1.1 * pow(c, 3.0)) * (1.0 - 0.75 * dust); gl_FragColor = vec4(mix(vec3(0.28, 0.5, 1.0), vec3(0.55, 0.72, 1.0), pow(c, 3.0)) * v * 0.28, 1.0); }" }, flat))));
+  // ภาพถ่ายทางช้างเผือกจริง (ถ้ามีไฟล์ textures/sky_milkyway.jpg) พิกัดกาแล็กซี ใจกลางกาแล็กซีอยู่กลางภาพ
+  // เครดิตภาพ: ESO/S. Brunier
+  const drawn = [sky.children[0], sky.children[1], ...sky.children.slice(-2)]; // ดาวจาง แถบดาว ดาวกะพริบ หมอกจำลอง
+  const x = centre.clone().addScaledVector(pole, -centre.dot(pole)).normalize(), y = new THREE.Vector3().crossVectors(pole, x);
+  const photo = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), new THREE.ShaderMaterial(Object.assign({ side: THREE.BackSide,
+    uniforms: { map: { value: null }, uX: { value: x }, uY: { value: y }, uZ: { value: pole }, uBright: { value: 0.85 }, uTexel: { value: new THREE.Vector2(1 / 6000, 1 / 3000) }, uSharp: { value: 0.6 }, uContrast: { value: 1.18 }, uColor: { value: 1.15 } },
+    vertexShader: "varying vec3 q; void main(){ q = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: "uniform sampler2D map; uniform vec3 uX, uY, uZ; uniform float uBright, uSharp, uContrast, uColor; uniform vec2 uTexel; varying vec3 q; void main(){ vec3 d = normalize(q); float l = atan(dot(d, uY), dot(d, uX)), b = asin(clamp(dot(d, uZ), -1.0, 1.0)); vec2 uv = vec2(fract(0.5 - l / 6.2831853), 0.5 + b / 3.14159265); vec3 c = texture2D(map, uv).rgb; vec3 around = 0.25 * (texture2D(map, uv + vec2(uTexel.x, 0.0)).rgb + texture2D(map, uv - vec2(uTexel.x, 0.0)).rgb + texture2D(map, uv + vec2(0.0, uTexel.y)).rgb + texture2D(map, uv - vec2(0.0, uTexel.y)).rgb); c += (c - around) * uSharp; c = (c - 0.18) * uContrast + 0.18; c = mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))), c, uColor); gl_FragColor = vec4(clamp(c, 0.0, 1.0) * uBright, 1.0); }" }, flat)));
+  photo.visible = false; add(photo);
+  new THREE.TextureLoader().load("textures/sky_milkyway.jpg", (t) => {
+    t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; // กันเส้นรอยต่อของภาพ
+    photo.material.uniforms.map.value = t; photo.material.uniforms.uTexel.value.set(1 / t.image.width, 1 / t.image.height); photo.visible = true; window.hzSkyPhoto = true;
+    // ซ่อนทางช้างเผือกที่จำลองด้วยโค้ด เหลือภาพจริง
+    drawn.forEach((o) => { if (o !== photo) o.visible = false; });
+  }, undefined, () => {}); // ไม่มีไฟล์ ใช้แบบเดิม
   return sky;
 };
