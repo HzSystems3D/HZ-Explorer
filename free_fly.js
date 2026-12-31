@@ -115,11 +115,11 @@
     const bar = div("position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap", "", box);
     const info = div("position:absolute;bottom:14px;left:50%;transform:translateX(-50%);color:#c9d1d9;font-size:12px;text-align:center;white-space:nowrap;pointer-events:none;text-shadow:0 0 4px #000", "", box);
     const viewerToggleStyle = "background:rgba(22,27,34,.92);color:#fff;border:1px solid #64748b;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;min-height:40px;display:flex;align-items:center;gap:7px";
-    const orbitToggle = btn('<i class="fa-solid fa-circle-notch"></i> เส้นวงโคจร: เปิด', bar, () => { orbitsEnabled = !orbitsEnabled; updateViewerToggles(); }, viewerToggleStyle);
-    const labelToggle = btn('<i class="fa-solid fa-tag"></i> แท็กดาว: เปิด', bar, () => { labelsEnabled = !labelsEnabled; updateViewerToggles(); }, viewerToggleStyle);
+    const orbitToggle = btn('<i class="fa-solid fa-circle-notch"></i> ' + L("เส้นวงโคจร: เปิด", "Orbits: On"), bar, () => { orbitsEnabled = !orbitsEnabled; updateViewerToggles(); }, viewerToggleStyle);
+    const labelToggle = btn('<i class="fa-solid fa-tag"></i> ' + L("แท็กดาว: เปิด", "Labels: On"), bar, () => { labelsEnabled = !labelsEnabled; updateViewerToggles(); }, viewerToggleStyle);
     function updateViewerToggles() {
-      orbitToggle.innerHTML = `<i class="fa-solid fa-circle-notch"></i> เส้นวงโคจร: ${orbitsEnabled ? "เปิด" : "ปิด"}`;
-      labelToggle.innerHTML = `<i class="fa-solid fa-tag"></i> แท็กดาว: ${labelsEnabled ? "เปิด" : "ปิด"}`;
+      orbitToggle.innerHTML = `<i class="fa-solid fa-circle-notch"></i> ${L("เส้นวงโคจร", "Orbits")}: ${orbitsEnabled ? L("เปิด", "On") : L("ปิด", "Off")}`;
+      labelToggle.innerHTML = `<i class="fa-solid fa-tag"></i> ${L("แท็กดาว", "Labels")}: ${labelsEnabled ? L("เปิด", "On") : L("ปิด", "Off")}`;
       bodies.forEach((b) => { if (b.line) b.line.visible = orbitsEnabled; if (b.tag) b.tag.style.display = labelsEnabled ? "block" : "none"; });
     }
 
