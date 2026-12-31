@@ -5,10 +5,12 @@
 #tr .top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
 #tr .main{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/1.1fr 1fr;gap:10px}
 #tr .box{background:#161b22;border:1px solid #30363d;border-radius:12px;min-height:0;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+#tr .box>*{flex:none}#tr .box{overflow-anchor:none}#tr [data-now]{display:inline-block;min-width:11ch;font-variant-numeric:tabular-nums}
 #tr canvas{width:100%;display:block;border-radius:8px;background:#010409}
 #tr dl{display:grid;grid-template-columns:auto auto;gap:4px 12px;margin:0;font-size:13px}#tr dt{color:#8b949e}#tr dd{margin:0;text-align:right}
 #tr small{color:#8b949e}#tr label{font-size:13px;display:flex;gap:8px;align-items:center}
-@media(orientation:portrait){#tr .main{grid-template:minmax(0,1fr) minmax(0,1.2fr)/1fr}}`;
+@media(orientation:portrait){#tr .main{grid-template:minmax(0,1fr) minmax(0,1.2fr)/1fr}}
+@media(orientation:portrait) and (max-width:699px){#tr .main{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}#tr .box{flex:none;overflow:visible}}`;
   document.head.append(css);
 
   // ผิวดาวฤกษ์: มืดคล้ำที่ขอบ + แกรนูล + จุดมืด ปรับตามอุณหภูมิดาว
