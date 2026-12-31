@@ -3710,7 +3710,7 @@ function pickOrbit3D(mx, my, rect) {
   return best;
 }
 
-function animate(now) {
+function animate(now) { if (document.getElementById("tr")) { requestAnimationFrame(animate); return; }
   // ไม่วาดฉากขณะอยู่เบื้องหลัง ป้องกัน iPad ค้างสะสมงาน GPU
   if (document.hidden || window.hzWebGLContextLost) {
     lastFrameTime = now;
