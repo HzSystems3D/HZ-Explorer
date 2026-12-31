@@ -72,7 +72,7 @@ window.addEventListener("load", () => setTimeout(() => {
 
 (function () {
   setInterval(() => {
-    const d = document.getElementById("planet-drawer"); if (!d || !d.parentElement) return;
+    const d = document.getElementById("planet-drawer"); if (!d || !d.parentElement || document.body.classList.contains("hz-phone")) return;
     const set = (k, v) => d.style.setProperty(k, v, "important");
     if (innerWidth < 640) return ["position", "top", "bottom", "right", "height"].forEach((k) => d.style.removeProperty(k));
     const r = d.parentElement.getBoundingClientRect();
