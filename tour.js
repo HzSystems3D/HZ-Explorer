@@ -274,6 +274,15 @@
     caption.className = "tr-cap"; side.className = "tr-side"; exitBtn.className = "tr-exit";
     const t = (tour = { root, ui, renderer, raf: 0, jump: 0, locked: false, index: 0, phase: "", direct: false, started: false, from: new THREE.Vector3(), arriving: !!hz && hz.arriving !== false });
     document.body.classList.add("hz-touring");
+    // ทัวร์ HZ: เตรียมลายผิวดาวของระบบถัดไปไว้ก่อน ตอนข้ามระบบจะได้ไม่ค้าง
+    const nextSys = hz && systemsData[hz.queue[hz.n + 1]];
+    if (nextSys && window.hzPrewarmPlanet) setTimeout(async () => {
+      const pause = () => new Promise((r) => setTimeout(() => r(tour === t), 24));
+      try {
+        for (const p of nextSys.planets) { if (tour !== t) return; await window.hzPrewarmPlanet(p, pause); }
+        if (tour === t) window.hzStarGlare(nextSys.star.color || "#ffd27a").dispose();
+      } catch (e) { console.warn("เตรียมระบบถัดไปไม่ได้", e); }
+    }, 1500);
 
     if (sys.planets.some((p) => !p._moons)) window.populatePlanetaryMoons?.(sys);
     const list = [...sys.planets].sort((a, b) => auOf(sys, a) - auOf(sys, b));
@@ -306,7 +315,7 @@
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(size, 48, 48), new THREE.MeshStandardMaterial({ map: get3DPlanetTexture(p), roughness: 0.95 }));
       window.HZNight?.(mesh, p);
       tilt.add(mesh);
-      if (/โลก|earth/i.test(p.name) && solar) tilt.add(new THREE.Mesh(new THREE.SphereGeometry(size * 1.02, 48, 48), new THREE.MeshStandardMaterial({ map: get3DEarthCloudTexture(), transparent: true, opacity: 0.8, depthWrite: false })));
+      if (/โลก|earth/i.test(p.name) && solar) mesh.add(new THREE.Mesh(new THREE.SphereGeometry(size * 1.02, 48, 48), new THREE.MeshStandardMaterial({ map: get3DEarthCloudTexture(), transparent: true, opacity: 0.8, depthWrite: false })));
       if (p.hasRing) {
         const geo = new THREE.RingGeometry(size * 1.24, size * 2.28, 96), pos = geo.attributes.position, uv = geo.attributes.uv;
         for (let n = 0; n < pos.count; n++) uv.setXY(n, (Math.hypot(pos.getX(n), pos.getY(n)) / size - 1.24) / 1.04, 0.5);
