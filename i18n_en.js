@@ -3,6 +3,7 @@
 const isEn = () => { try { return currentLang === "en"; } catch (e) { try { return localStorage.getItem("hz_explorer_lang") === "en"; } catch (x) { return false; } } };
 const TH = /[\u0E01-\u0E5B]/, esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const dict = Object.entries({
+  "ทัวร์เฉพาะดาวใน HZ": "Tour HZ planets only",
   "ภาพจำลองมุมมองที่ขยายให้เห็นผิวดาว กล้องจริงเห็นดาวฤกษ์เป็นจุดแสง และวัดได้เพียงความสว่างที่ลดลง": "Magnified illustration showing the stellar surface. A real telescope sees only a point of light and measures the dimming.",
   "ความลึก ≈ (Rp/R★)² • คาบใช้ค่าจากข้อมูลดาว (ถ้าไม่มีจะคำนวณจากกฎเคปเลอร์ข้อสาม) • ลายผิวดาวเป็นภาพจำลอง ไม่นำไปคิดในกราฟ • คิดการมืดคล้ำที่ขอบดาว (limb darkening) ด้วยค่าประมาณ": "Depth ≈ (Rp/R★)² • Period from the data (otherwise Kepler's third law) • Surface texture is illustrative and not in the curve • Limb darkening uses approximate",
   "จุดข้อมูลแบบมีสัญญาณรบกวน (จำลอง)": "Noisy data points (simulated)",
