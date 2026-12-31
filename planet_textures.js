@@ -94,14 +94,15 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
     return type !== "lava" && hex.some((h) => h && greenish(h)) ? [type, ...window.HZSoil(key)] : st;
   }
 
-  function paint(tex, key, style) {
+  function paint(tex, key, style) { return hzDrain(paintSteps(tex, key, style)); }
+  function* paintSteps(tex, key, style) {
     if (done.has(tex)) return tex;
     done.add(tex);
     const [type, ...hex] = dryStyle(style || EXO[key], key), col = hex.map((h) => h && [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
     const c = tex.image, W = c.width = 512, H = c.height = 256, ctx = c.getContext("2d"), img = ctx.createImageData(W, H);
     const seed = [...key].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
     const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)));
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    for (let y = 0; y < H; y++, y % 4 || (yield)) for (let x = 0; x < W; x++) {
       const phi = (y / (H - 1)) * Math.PI, th = (x / W) * Math.PI * 2;
       const X = Math.sin(phi) * Math.cos(th) * 2 + seed, Y = Math.cos(phi) * 2, Z = Math.sin(phi) * Math.sin(th) * 2;
       const n = fbm(X, Y, Z), m = fbm(X * 2 + 9, Y * 2, Z * 2);
@@ -408,6 +409,39 @@ for (let i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = (q[i] - 128) * 1.2 + 12
       ownMaps.set(own, paint(map, name || id, style));
     }
     return ownMaps.get(own);
+  };
+
+  // สร้างลายผิวล่วงหน้าทีละนิด (ใช้ตอนทัวร์ เตรียมระบบถัดไป) pause() คืนการควบคุมให้เบราว์เซอร์วาดภาพ
+  window.hzPrewarmPlanet = async (p, pause) => {
+    const run = async (gen) => {
+      let r = gen.next(), t0 = performance.now();
+      while (!r.done) {
+        if (performance.now() - t0 > 6) { if ((await pause()) === false) return null; t0 = performance.now(); }
+        r = gen.next();
+      }
+      return r.value;
+    };
+    const base = await run(planetTextureSteps(p)), name = String(p?.name || "").trim(), id = String(p?.id || "").trim();
+    if (!base || MAPS.some(([re]) => re.test(name) || re.test(id)) || (await pause()) === false) return;
+    const build = async (style, q = p) => {
+      const name = String(q?.name || "").trim(), id = String(q?.id || "").trim(), own = [name, id, ...style].join("|");
+      if (ownMaps.has(own)) return;
+      const map = new THREE.CanvasTexture(document.createElement("canvas"));
+      map.wrapS = base.wrapS; map.wrapT = base.wrapT; map.anisotropy = base.anisotropy; map.encoding = base.encoding;
+      if ((await run(paintSteps(map, name || id, style))) && !ownMaps.has(own)) ownMaps.set(own, map);
+    };
+    // ลายชุดแรกใช้สำหรับดูดสีเฉลี่ย ต้องเตรียมก่อน ไม่งั้น autoStyle จะวาดรวดเดียวจนภาพค้าง
+    // ตัวดูดสีอาจส่งวัตถุดาวคนละตัวกับ p จึงดักดูก่อนว่าส่งตัวไหน
+    let sampled = p, first;
+    const real = window.get3DPlanetTexture, blank = document.createElement("canvas");
+    window.get3DPlanetTexture = (q) => { sampled = q; return { image: blank }; };
+    blank.width = blank.height = 1;
+    try { autoStyle(p); } finally { window.get3DPlanetTexture = real; }
+    window.hzSampling = true;
+    try { first = autoStyle(sampled); } finally { window.hzSampling = false; }
+    await build(first, sampled);
+    if ((await pause()) === false) return;
+    await build(autoStyle(p));
   };
 
   const clouds = window.get3DEarthCloudTexture;
