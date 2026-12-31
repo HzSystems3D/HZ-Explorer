@@ -267,6 +267,11 @@
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(W, H); root.appendChild(renderer.domElement);
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, W / H, 0.001, 1e7);
+    // จอโทรศัพท์แนวตั้ง: ขยายมุมกล้อง ดาวจะได้ไม่ล้นขอบจอ
+    let wide = 1;
+    const fitLens = () => { wide = document.body.classList.contains("hz-phone") && W < H ? Math.max(1, 0.85 * H / W) : 1; camera.fov = 2 * Math.atan(Math.tan(Math.PI / 8) * wide) * 180 / Math.PI; camera.updateProjectionMatrix(); };
+    fitLens();
+    caption.className = "tr-cap"; side.className = "tr-side"; exitBtn.className = "tr-exit";
     const t = (tour = { root, ui, renderer, raf: 0, jump: 0, locked: false, index: 0, phase: "", direct: false, started: false, from: new THREE.Vector3(), arriving: !!hz && hz.arriving !== false });
     document.body.classList.add("hz-touring");
 
@@ -337,7 +342,7 @@
     const offset2 = (s) => { shift = s; side.style.opacity = s; side.style.transform = `translateX(${(1 - s) * 40}px)`; if (W >= 700) camera.setViewOffset(W, H, W * 0.17 * s, 0, W, H); else camera.setViewOffset(W, H, 0, H * 0.2 * s, W, H); };
     // เลื่อนดาวไปด้านข้างพร้อมแสดงแถบข้อมูลอย่างนุ่มนวล (to = 0 คือกลับมากลางจอ)
     const slide = (to, seconds = 1.2) => { const from = shift; if (from === to) return Promise.resolve(); return animate(t, seconds, (k) => { offset2(from + (to - from) * ease(k)); render(); }); };
-    const onResize = () => { if (tour !== t) return removeEventListener("resize", onResize); W = innerWidth; H = innerHeight; renderer.setSize(W, H); camera.aspect = W / H; offset2(shift); t.layout?.(); };
+    const onResize = () => { if (tour !== t) return removeEventListener("resize", onResize); W = innerWidth; H = innerHeight; renderer.setSize(W, H); camera.aspect = W / H; fitLens(); offset2(shift); t.layout?.(); };
     addEventListener("resize", onResize);
     const UP = new THREE.Vector3(0, 1, 0);
     // ลากเพื่อหมุนดูรอบดาว
@@ -593,7 +598,7 @@
         const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x4b5563, transparent: true, opacity: 0 }));
         scene.add(l); return l;
       });
-      return { marks, D: (rmax * 3.4) / Math.min(1, camera.aspect) };
+      return { marks, D: (rmax * 3.4) / Math.min(1, camera.aspect * wide) };
     };
     const arrivalFlight = async () => {
       const { marks, D } = orbitMarks();
@@ -800,6 +805,7 @@
     const narrow = W < 500;
     const nav = el("div", "position:absolute;display:flex;gap:8px;pointer-events:auto;bottom:calc(20px + env(safe-area-inset-bottom));left:" + (narrow ? 12 : 28) + "px;", "", ui);
     const navStyle = BTN + "border-radius:12px;padding:10px " + (narrow ? 10 : 16) + "px;";
+    nav.className = "tr-nav";
     const back = el("button", navStyle, tx("‹ ย้อนกลับ", "‹ Back"), nav), next = el("button", navStyle, tx("ถัดไป ›", "Next ›"), nav);
     const pauseBtn = el("button", navStyle + "white-space:nowrap;", "", nav);
     const setPaused = (on) => {
@@ -814,6 +820,7 @@
     const track = el("div", "position:relative;flex:1;height:6px;border-radius:3px;background:#30363d;", "", timer);
     const fill = el("div", "position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#388bfd;", "", track);
     const secs = el("span", "min-width:52px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;", "", timer);
+    timer.className = "tr-timer";
     t.countdown = (left, total) => {
       timer.style.visibility = left === undefined ? "hidden" : "visible";
       if (left === undefined) return;
