@@ -1236,7 +1236,7 @@ const planetTextureCache2D = new Map();
 
 // 2D Touch Gestures State
 let isTouchPanning2D = false, isTouchPinching2D = false;
-let touchStartX = 0, touchStartY = 0, touchMovedDist = 0, tapFrom2D = [0, 0];
+let touchStartX = 0, touchStartY = 0, touchMovedDist = 0, tapFrom2D = [0, 0], tapPick2D = null;
 let lastPinchDist = 0, lastPinchCenterX = 0, lastPinchCenterY = 0;
 
 // 3D State
@@ -2916,7 +2916,7 @@ function init2D() {
 
   canvas2D.addEventListener("touchstart", e => {
     e.preventDefault();
-    if (e.touches.length === 1) { isTouchPanning2D = true; isTouchPinching2D = false; touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; touchMovedDist = 0; tapFrom2D = [touchStartX, touchStartY]; }
+    if (e.touches.length === 1) { isTouchPanning2D = true; isTouchPinching2D = false; touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; touchMovedDist = 0; tapFrom2D = [touchStartX, touchStartY]; tapPick2D = pick2DAtScreenPos(touchStartX, touchStartY); }
     else if (e.touches.length === 2) {
       isTouchPanning2D = false; isTouchPinching2D = true; touchMovedDist = 999;
       const [t1, t2] = e.touches;
@@ -2948,7 +2948,8 @@ function init2D() {
 
   const endTouch2D = e => {
     if (e.touches.length === 0) {
-      if (isTouchPanning2D && !isTouchPinching2D && touchMovedDist <= 14) select2DAtScreenPos(touchStartX, touchStartY);
+      if (isTouchPanning2D && !isTouchPinching2D && touchMovedDist <= 14 && tapPick2D && e.type === "touchend") toggleInfoDrawer(tapPick2D[0], tapPick2D[1]);
+      tapPick2D = null;
       isTouchPanning2D = false; isTouchPinching2D = false; lastPinchDist = 0;
     } else if (e.touches.length === 1) { isTouchPinching2D = false; isTouchPanning2D = true; touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; }
   };
@@ -3131,19 +3132,20 @@ function render2D() {
   if (typeof draw2DOrbitRuler === "function") draw2DOrbitRuler(sys, centerX, centerY, starRadiusScreen);
 }
 
-function select2DAtScreenPos(clientX, clientY) {
+function pick2DAtScreenPos(clientX, clientY) {
   const sys = systemsData[currentSystemId];
-  if (!sys || !canvas2D) return;
+  if (!sys || !canvas2D) return null;
   const rect = canvas2D.getBoundingClientRect(), mx = clientX - rect.left, my = clientY - rect.top;
   const centerX = canvas2D.width / 2 + panX, centerY = canvas2D.height / 2 + panY;
   const starR = Math.max(4, isRealisticScale ? getStarBaseRadius(sys) * zoom2D : Math.min(24, Math.max(16, getStarBaseRadius(sys))) * zoom2D);
   let best = null, bestD = Infinity;
-  const test = (data, type, x, y, size) => { const d = Math.hypot(mx - x, my - y); if (d <= Math.max(32, size + 18) && d < bestD) { best = [data, type]; bestD = d; } };
+  const test = (data, type, x, y, size, late = 0) => { const d = Math.hypot(mx - x, my - y); if (d <= Math.max(32, size + 18) && d + late < bestD) { best = [data, type]; bestD = d + late; } };
   test(sys.star, "star", centerX, centerY, starR);
   for (const p of sys.planets) {
     const dist = getPlanetDist(sys, p) * zoom2D;
     const pSize = isRealisticScale ? Math.max(getPlanetRealRadius(p, sys) * zoom2D, 2.2) : Math.max(getPlanetSchematicSize(p) * zoom2D, 2.4);
-    test(p, "planet", centerX + Math.cos(p.angle) * dist, centerY + Math.sin(p.angle) * dist, pSize);
+    // เทียบทั้งตำแหน่งตอนนี้และช่วง 0.3 วินาทีก่อนหน้า เพราะดาววิ่งหนีนิ้ว
+    [p.angle, ...recentTrail(p).map(s => s[1])].forEach((a, i) => test(p, "planet", centerX + Math.cos(a) * dist, centerY + Math.sin(a) * dist, pSize, i ? 12 : 0)); // ตำแหน่งเก่าเป็นตัวสำรอง
   }
   if (!best) { // ไม่โดนตัวดาว: ดูว่าแตะใกล้เส้นวงโคจรของดวงไหนที่สุด
     const theta = Math.atan2(my - centerY, mx - centerX), r = Math.hypot(mx - centerX, my - centerY);
@@ -3156,9 +3158,18 @@ function select2DAtScreenPos(clientX, clientY) {
       if (d < near) { near = d; best = [p, "planet"]; }
     }
   }
-  if (best) toggleInfoDrawer(best[0], best[1]);
+  return best;
 }
-function handle2DClick(e) { if (dragMovedDist > 6) return; select2DAtScreenPos(e.clientX, e.clientY); }
+function handle2DClick(e) { if (dragMovedDist > 6) return; const b = pick2DAtScreenPos(e.clientX, e.clientY); if (b) toggleInfoDrawer(b[0], b[1]); }
+
+// จดตำแหน่งดาวย้อนหลัง 0.3 วินาที ใช้ตอนแตะเลือกดาวที่กำลังเคลื่อนที่
+const TAP_TRAIL_MS = 300;
+function recentTrail(o) { const from = performance.now() - TAP_TRAIL_MS; return (o._tapTrail || []).filter(s => s[0] >= from); }
+function pushTrail(o, value) {
+  const now = performance.now(), t = o._tapTrail || (o._tapTrail = []);
+  t.push([now, value]);
+  while (t.length && t[0][0] < now - TAP_TRAIL_MS) t.shift();
+}
 
 // --- Soft Circular Star, Nebula & Galaxy Sprite Textures for 3D Background ---
 function create3DStarPointTexture() {
@@ -3332,12 +3343,12 @@ function init3D() {
   galaxyGroup3D.visible = showStarfield; scene3D.add(galaxyGroup3D);
 
   raycaster3D = new THREE.Raycaster(); mouse3D = new THREE.Vector2();
-  let tapStart = null, tapFingers = 0;
-  renderer3D.domElement.addEventListener("pointerdown", e => { tapStart = ++tapFingers === 1 ? [e.clientX, e.clientY] : null; });
+  let tapStart = null, tapFingers = 0, tapPick3D = null;
+  renderer3D.domElement.addEventListener("pointerdown", e => { tapStart = ++tapFingers === 1 ? [e.clientX, e.clientY] : null; tapPick3D = tapStart && pick3DAtScreenPos(e.clientX, e.clientY); });
   renderer3D.domElement.addEventListener("pointercancel", () => { tapFingers = 0; tapStart = null; });
   window.addEventListener("pointerup", e => {
     tapFingers = Math.max(0, tapFingers - 1);
-    if (tapStart && e.target === renderer3D.domElement && Math.hypot(e.clientX - tapStart[0], e.clientY - tapStart[1]) < 14) on3DClick(e);
+    if (tapStart && e.target === renderer3D.domElement && Math.hypot(e.clientX - tapStart[0], e.clientY - tapStart[1]) < 14 && tapPick3D) toggleInfoDrawer(tapPick3D.data, tapPick3D.type);
     tapStart = null;
   }, true);
   const resize3D = () => {
@@ -3674,22 +3685,25 @@ function render3D(dt) {
   if (typeof update3DRulerLabels === "function") update3DRulerLabels();
 }
 
-function on3DClick(event) {
-  if (!camera3D || !renderer3D) return;
-  const rect = renderer3D.domElement.getBoundingClientRect(), mx = event.clientX - rect.left, my = event.clientY - rect.top;
+function pick3DAtScreenPos(clientX, clientY) {
+  if (!camera3D || !renderer3D) return null;
+  const rect = renderer3D.domElement.getBoundingClientRect(), mx = clientX - rect.left, my = clientY - rect.top;
   const v = new THREE.Vector3(), scale = rect.height / 2 / Math.tan((camera3D.fov * Math.PI) / 360);
   let best = null, bestD = Infinity;
   [starMesh3D, ...planetMeshes3D.map(item => item.mesh)].forEach(mesh => {
     if (!mesh?.userData?.data) return;
     mesh.getWorldPosition(v);
     const size = ((mesh.geometry.parameters?.radius || 0) * mesh.getWorldScale(new THREE.Vector3()).x * scale) / Math.max(1e-9, camera3D.position.distanceTo(v));
-    v.project(camera3D);
-    if (v.z > 1) return;
-    const d = Math.hypot(mx - (v.x + 1) / 2 * rect.width, my - (1 - v.y) / 2 * rect.height);
-    if (d <= Math.max(32, size + 18) && d < bestD) { best = mesh.userData; bestD = d; }
+    [v, ...recentTrail(mesh.userData).map(s => s[1])].forEach((pos, i) => {
+      const q = pos.clone().project(camera3D);
+      if (q.z > 1) return;
+      const d = Math.hypot(mx - (q.x + 1) / 2 * rect.width, my - (1 - q.y) / 2 * rect.height);
+      const score = d + (i ? 12 : 0);
+      if (d <= Math.max(32, size + 18) && score < bestD) { best = mesh.userData; bestD = score; }
+    });
   });
   if (!best) { const p = pickOrbit3D(mx, my, rect); if (p) best = { data: p, type: "planet" }; }
-  if (best) toggleInfoDrawer(best.data, best.type);
+  return best;
 }
 
 // หาเส้นวงโคจรที่อยู่ใกล้จุดแตะที่สุดบนจอ (ไม่เกิน 16 พิกเซล) โดยใช้จุดเดียวกับเส้นที่วาด
@@ -3731,11 +3745,12 @@ function animate(now) { if (document.getElementById("tr")) { requestAnimationFra
   if (sys && isPlaying) {
     sys.planets.forEach(p => {
       p.angle += getPlanetAngularSpeed(sys, p) * timeSpeed * dt;
+      pushTrail(p, p.angle);
       if (Array.isArray(p._moons)) p._moons.forEach(m => { m.angle += getMoonAngularSpeed(m) * timeSpeed * dt; });
     });
     if (Array.isArray(sys._belts)) sys._belts.forEach(belt => { const baseSpd = belt.speed || 0.02; belt.particles.forEach(pt => { pt.angle += baseSpd * (pt.speedMult || 1) * timeSpeed * dt; pt.rotAngle = (pt.rotAngle || 0) + (pt.rotSpeed || 0.4) * dt; }); });
   }
-  if (viewMode === "2d") render2D(); else render3D(dt);
+  if (viewMode === "2d") render2D(); else { render3D(dt); planetMeshes3D.forEach(i => i.mesh?.userData?.data && pushTrail(i.mesh.userData, i.mesh.getWorldPosition(new THREE.Vector3()))); }
   updateScaleBar();
   requestAnimationFrame(animate);
 }
@@ -3792,10 +3807,12 @@ function ensureSurfaceViewButton() {
   return btn;
 }
 
+let drawerOpenedAt = 0;
 function toggleInfoDrawer(item, type) {
   const drawer = document.getElementById("planet-drawer");
-  if (drawer && selectedObject === item && !drawer.classList.contains("translate-x-full")) closeInfoDrawer();
-  else showInfoDrawer(item, type);
+  if (drawer && selectedObject === item && !drawer.classList.contains("translate-x-full")) {
+    if (performance.now() - drawerOpenedAt > 900) closeInfoDrawer();
+  } else { drawerOpenedAt = performance.now(); showInfoDrawer(item, type); }
 }
 
 function showInfoDrawer(item, type) {
